@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/utils/Icon";
 import Table from "../../components/Table";
@@ -6,10 +5,7 @@ import Modal from "../../components/utils/Modal";
 import TextInput from "../../components/fields/TextInput";
 import TogleInput from "../../components/fields/TogleInput";
 import Button from "../../components/utils/Button";
-import {
-  GetAllZones,
-  CreateUpdateZone,
-} from "../../api/mastersApi";
+import { GetAllZones, CreateUpdateZone } from "../../api/mastersApi";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -41,7 +37,7 @@ const ZoneMaster = () => {
       setZones(transformedData);
     } catch (error) {
       console.error("Error fetching zones:", error);
-      showValidationError(error)
+      showValidationError(error);
     } finally {
       setIsLoading(false);
     }
@@ -54,6 +50,7 @@ const ZoneMaster = () => {
     initialValues: {
       zone_name: "",
       is_active: true,
+      display_index: "",
     },
 
     enableReinitialize: true,
@@ -64,6 +61,12 @@ const ZoneMaster = () => {
         .required("Zone name is required")
         .min(2, "Zone name must be at least 2 characters")
         .max(100, "Zone name cannot exceed 100 characters"),
+
+      display_index: Yup.number()
+        .typeError("Display Index must be a number")
+        .required("Display Index is required")
+        .integer("Only whole numbers are allowed")
+        .min(0, "Display Index cannot be negative"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
@@ -72,6 +75,7 @@ const ZoneMaster = () => {
           zone_id: editingZoneId || 0,
           zone_name: values.zone_name.trim(),
           is_active: values.is_active,
+          display_index: values.display_index,
           created_by: "string",
         };
 
@@ -84,7 +88,7 @@ const ZoneMaster = () => {
             response?.message ||
               (isEdit
                 ? "Zone updated successfully!"
-                : "Zone created successfully!")
+                : "Zone created successfully!"),
           );
 
           closeModal();
@@ -92,9 +96,7 @@ const ZoneMaster = () => {
         } else {
           toast.info(
             response?.message ||
-              (isEdit
-                ? "Unable to update zone!"
-                : "Unable to create zone!")
+              (isEdit ? "Unable to update zone!" : "Unable to create zone!"),
           );
         }
       } catch (error) {
@@ -104,7 +106,7 @@ const ZoneMaster = () => {
           error?.response?.data?.title ||
             error?.response?.data?.errors?.request?.[0] ||
             error?.message ||
-            "Something went wrong!"
+            "Something went wrong!",
         );
       }
     },
@@ -121,6 +123,7 @@ const ZoneMaster = () => {
       values: {
         zone_name: "",
         is_active: true,
+        display_index: "",
       },
     });
 
@@ -136,10 +139,8 @@ const ZoneMaster = () => {
 
     zoneFormik.setValues({
       zone_name: row?.zone_name || "",
-      is_active:
-        typeof row?.is_active === "boolean"
-          ? row.is_active
-          : true,
+      display_index: row?.display_index || "",
+      is_active: typeof row?.is_active === "boolean" ? row.is_active : true,
     });
 
     setIsModalOpen(true);
@@ -156,14 +157,15 @@ const ZoneMaster = () => {
       prev.map((item) =>
         item.zone_id === row?.zone_id
           ? { ...item, is_active: nextStatus }
-          : item
-      )
+          : item,
+      ),
     );
 
     try {
       const req = {
         zone_id: row?.zone_id,
         zone_name: row?.zone_name,
+        display_index: row?.display_index,
         is_active: nextStatus,
         created_by: "string",
       };
@@ -171,24 +173,18 @@ const ZoneMaster = () => {
       const response = await CreateUpdateZone(req);
 
       if (response?.status) {
-        toast.success(
-          response?.message ||
-            "Zone status updated successfully!"
-        );
+        toast.success(response?.message || "Zone status updated successfully!");
       } else {
         // Revert on failure
         setZones((prev) =>
           prev.map((item) =>
             item.zone_id === row?.zone_id
               ? { ...item, is_active: row?.is_active }
-              : item
-          )
+              : item,
+          ),
         );
 
-        toast.info(
-          response?.message ||
-            "Unable to update zone status!"
-        );
+        toast.info(response?.message || "Unable to update zone status!");
       }
     } catch (error) {
       // Revert on error
@@ -196,8 +192,8 @@ const ZoneMaster = () => {
         prev.map((item) =>
           item.zone_id === row?.zone_id
             ? { ...item, is_active: row?.is_active }
-            : item
-        )
+            : item,
+        ),
       );
 
       console.error("Error updating zone status:", error);
@@ -206,7 +202,7 @@ const ZoneMaster = () => {
         error?.response?.data?.title ||
           error?.response?.data?.errors?.request?.[0] ||
           error?.message ||
-          "Something went wrong!"
+          "Something went wrong!",
       );
     }
   };
@@ -224,6 +220,7 @@ const ZoneMaster = () => {
       values: {
         zone_name: "",
         is_active: true,
+        display_index: "",
       },
     });
   };
@@ -262,11 +259,7 @@ const ZoneMaster = () => {
               transition
             "
           >
-            <Icon
-              name="FaEdit"
-              size={16}
-              color="5050b8"
-            />
+            <Icon name="FaEdit" size={16} color="5050b8" />
           </button>
         </div>
       ),
@@ -297,13 +290,9 @@ const ZoneMaster = () => {
         {/* HEADER */}
         <div className="flex justify-between items-center px-4">
           <div>
-            <h2 className="text-md font-medium text-slate-800">
-              Zone Master
-            </h2>
+            <h2 className="text-md font-medium text-slate-800">Zone Master</h2>
 
-            <p className="text-[11px] text-slate-400">
-              Manage zones
-            </p>
+            <p className="text-[11px] text-slate-400">Manage zones</p>
           </div>
 
           <button
@@ -323,22 +312,13 @@ const ZoneMaster = () => {
               text-white
             "
           >
-            <Icon
-              name="RiAddLine"
-              size={15}
-              color="white"
-            />
-
+            <Icon name="RiAddLine" size={15} color="white" />
             Add Zone
           </button>
         </div>
 
         {/* TABLE */}
-        <Table
-          data={zones}
-          columns={columns}
-          loading={isLoading}
-        />
+        <Table data={zones} columns={columns} loading={isLoading} />
       </div>
 
       {/* MODAL */}
@@ -347,25 +327,43 @@ const ZoneMaster = () => {
         isOpen={isModalOpen}
         onClose={closeModal}
       >
-        <form
-          onSubmit={zoneFormik.handleSubmit}
-          className="pt-2"
-        >
-          <TextInput
-            label="Zone Name"
-            name="zone_name"
-            placeholder="Enter zone name"
-            value={zoneFormik.values.zone_name}
-            onChange={zoneFormik.handleChange}
-            onBlur={zoneFormik.handleBlur}
-          />
+        <form onSubmit={zoneFormik.handleSubmit} className="pt-2">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <TextInput
+                label="Zone Name"
+                name="zone_name"
+                placeholder="Enter zone name"
+                value={zoneFormik.values.zone_name}
+                onChange={zoneFormik.handleChange}
+                onBlur={zoneFormik.handleBlur}
+              />
 
-          {zoneFormik.touched.zone_name &&
-            zoneFormik.errors.zone_name && (
-              <p className="mt-1 text-xs text-red-500">
-                {zoneFormik.errors.zone_name}
-              </p>
-            )}
+              {zoneFormik.touched.zone_name && zoneFormik.errors.zone_name && (
+                <p className="mt-1 text-xs text-red-500">
+                  {zoneFormik.errors.zone_name}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Display Index"
+                name="display_index"
+                placeholder="Enter zone name"
+                value={zoneFormik.values.display_index}
+                onChange={zoneFormik.handleChange}
+                onBlur={zoneFormik.handleBlur}
+              />
+
+              {zoneFormik.touched.display_index &&
+                zoneFormik.errors.display_index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {zoneFormik.errors.display_index}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button
@@ -382,10 +380,7 @@ const ZoneMaster = () => {
             <Button
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
-              disabled={
-                !zoneFormik.isValid ||
-                zoneFormik.isSubmitting
-              }
+              disabled={!zoneFormik.isValid || zoneFormik.isSubmitting}
               style="
                 bg-primary
                 text-white
