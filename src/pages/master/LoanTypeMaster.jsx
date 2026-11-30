@@ -72,13 +72,26 @@ const LoanTypeMaster = () => {
   // =========================================================
   const loanTypeFormik = useFormik({
     initialValues: {
+      index: "",
       loan_type: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? loanTypes?.length : loanTypes?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? loanTypes?.length : loanTypes?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       loan_type: Yup.string()
         .trim()
         .required("Loan type is required")
@@ -90,6 +103,7 @@ const LoanTypeMaster = () => {
       try {
         const req = {
           id: isEdit ? editingLoanTypeId : 0,
+          display_index: Number(values.index),
           loan_type: values.loan_type.trim(),
           is_active: values.is_active,
           created_by: getCreatedBy(),
@@ -150,8 +164,8 @@ const LoanTypeMaster = () => {
 
     loanTypeFormik.resetForm({
       values: {
-        loan_type: "",
-        is_active: true,
+        ...loanTypeFormik.initialValues,
+        index: loanTypes?.length + 1,
       },
     });
 
@@ -166,6 +180,7 @@ const LoanTypeMaster = () => {
     setEditingLoanTypeId(row?.id);
 
     loanTypeFormik.setValues({
+      index: row?.display_index ?? "",
       loan_type: row?.loan_type || "",
       is_active:
         typeof row?.is_active === "boolean" ? row.is_active : true,
@@ -195,6 +210,7 @@ const LoanTypeMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         loan_type: row?.loan_type,
         is_active: nextStatus,
         created_by: getCreatedBy(),
@@ -259,10 +275,7 @@ const LoanTypeMaster = () => {
     setEditingLoanTypeId(null);
 
     loanTypeFormik.resetForm({
-      values: {
-        loan_type: "",
-        is_active: true,
-      },
+      values: { ...loanTypeFormik.initialValues },
     });
   };
 
@@ -276,6 +289,14 @@ const LoanTypeMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -384,21 +405,45 @@ const LoanTypeMaster = () => {
           onSubmit={loanTypeFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Loan Type"
-            name="loan_type"
-            placeholder="Enter loan type"
-            value={loanTypeFormik.values.loan_type}
-            onChange={loanTypeFormik.handleChange}
-            onBlur={loanTypeFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={loanTypeFormik.values.index}
+                onChange={loanTypeFormik.handleChange}
+                onBlur={loanTypeFormik.handleBlur}
+              />
 
-          {loanTypeFormik.touched.loan_type &&
-            loanTypeFormik.errors.loan_type && (
-              <p className="mt-1 text-xs text-red-500">
-                {loanTypeFormik.errors.loan_type}
-              </p>
-            )}
+              {loanTypeFormik.touched.index &&
+                loanTypeFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {loanTypeFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Loan Type"
+                name="loan_type"
+                placeholder="Enter loan type"
+                value={loanTypeFormik.values.loan_type}
+                onChange={loanTypeFormik.handleChange}
+                onBlur={loanTypeFormik.handleBlur}
+              />
+
+              {loanTypeFormik.touched.loan_type &&
+                loanTypeFormik.errors.loan_type && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {loanTypeFormik.errors.loan_type}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

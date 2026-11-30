@@ -40,10 +40,7 @@ const DesignationMaster = () => {
 
       setDesignations(transformedData);
     } catch (error) {
-      console.error(
-        "Error fetching designations:",
-        error
-      );
+      console.error("Error fetching designations:", error);
 
       toast.error(
         error?.response?.data?.title ||
@@ -61,29 +58,37 @@ const DesignationMaster = () => {
   // =========================================================
   const designationFormik = useFormik({
     initialValues: {
+      index: "",
       designation: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? designations?.length : designations?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? designations?.length : designations?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       designation: Yup.string()
         .trim()
         .required("Designation is required")
-        .min(
-          2,
-          "Designation must be at least 2 characters"
-        )
-        .max(
-          100,
-          "Designation cannot exceed 100 characters"
-        ),
+        .min(2, "Designation must be at least 2 characters")
+        .max(100, "Designation cannot exceed 100 characters"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           designation: values.designation.trim(),
           is_active: values.is_active,
         };
@@ -146,8 +151,8 @@ const DesignationMaster = () => {
 
     designationFormik.resetForm({
       values: {
-        designation: "",
-        is_active: true,
+        ...designationFormik.initialValues,
+        index: designations?.length + 1,
       },
     });
 
@@ -162,6 +167,7 @@ const DesignationMaster = () => {
     setEditingDesignationId(row?.id);
 
     designationFormik.setValues({
+      index: row.display_index ?? "",
       designation: row?.designation || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -182,16 +188,14 @@ const DesignationMaster = () => {
     setDesignations((prev) =>
       prev.map((item) =>
         item.id === row?.id
-          ? {
-              ...item,
-              is_active: nextStatus,
-            }
+          ? { ...item, is_active: nextStatus }
           : item
       )
     );
 
     try {
       const req = {
+        display_index: Number(row.display_index) || 0,
         id: row?.id,
         designation: row?.designation,
         is_active: nextStatus,
@@ -209,10 +213,7 @@ const DesignationMaster = () => {
         setDesignations((prev) =>
           prev.map((item) =>
             item.id === row?.id
-              ? {
-                  ...item,
-                  is_active: row?.is_active,
-                }
+              ? { ...item, is_active: row?.is_active }
               : item
           )
         );
@@ -227,10 +228,7 @@ const DesignationMaster = () => {
       setDesignations((prev) =>
         prev.map((item) =>
           item.id === row?.id
-            ? {
-                ...item,
-                is_active: row?.is_active,
-              }
+            ? { ...item, is_active: row?.is_active }
             : item
         )
       );
@@ -259,10 +257,7 @@ const DesignationMaster = () => {
     setEditingDesignationId(null);
 
     designationFormik.resetForm({
-      values: {
-        designation: "",
-        is_active: true,
-      },
+      values: { ...designationFormik.initialValues },
     });
   };
 
@@ -277,7 +272,13 @@ const DesignationMaster = () => {
       width: "60px",
       center: true,
     },
-
+    {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
+    },
     {
       name: "Designation",
       selector: (row) => row?.designation || "-",
@@ -331,6 +332,17 @@ const DesignationMaster = () => {
   useEffect(() => {
     fetchAllDesignations();
   }, []);
+
+  // =========================================================
+  // ERROR TEXT HELPER
+  // =========================================================
+  const ErrorText = ({ name }) =>
+    designationFormik.touched[name] &&
+    designationFormik.errors[name] ? (
+      <p className="mt-1 text-xs text-red-500">
+        {designationFormik.errors[name]}
+      </p>
+    ) : null;
 
   return (
     <>
@@ -396,21 +408,33 @@ const DesignationMaster = () => {
           onSubmit={designationFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Designation"
-            name="designation"
-            placeholder="Enter designation"
-            value={designationFormik.values.designation}
-            onChange={designationFormik.handleChange}
-            onBlur={designationFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={designationFormik.values.index}
+                onChange={designationFormik.handleChange}
+                onBlur={designationFormik.handleBlur}
+              />
+              <ErrorText name="index" />
+            </div>
 
-          {designationFormik.touched.designation &&
-            designationFormik.errors.designation && (
-              <p className="mt-1 text-xs text-red-500">
-                {designationFormik.errors.designation}
-              </p>
-            )}
+            <div>
+              <TextInput
+                label="Designation"
+                name="designation"
+                placeholder="Enter designation"
+                value={designationFormik.values.designation}
+                onChange={designationFormik.handleChange}
+                onBlur={designationFormik.handleBlur}
+              />
+              <ErrorText name="designation" />
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

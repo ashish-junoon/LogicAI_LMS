@@ -129,15 +129,28 @@ const PDQuestionsMaster = () => {
   // =========================================================
   const questionFormik = useFormik({
     initialValues: {
+      index: "",
       categorey: "",
       type: "",
       question: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? questions?.length : questions?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? questions?.length : questions?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       categorey: Yup.string()
         .trim()
         .required("Category is required")
@@ -164,6 +177,7 @@ const PDQuestionsMaster = () => {
         if (isEdit) {
           const req = {
             id: editingQuestionId,
+            display_index: Number(values.index),
             categorey: values.categorey.trim(),
             type: values.type.trim(),
             question: values.question.trim(),
@@ -197,6 +211,7 @@ const PDQuestionsMaster = () => {
         else {
           const req = {
             id: 0,
+            display_index: Number(values.index),
             categorey: values.categorey.trim(),
             type: values.type.trim(),
             question: values.question.trim(),
@@ -250,10 +265,8 @@ const PDQuestionsMaster = () => {
 
     questionFormik.resetForm({
       values: {
-        categorey: "",
-        type: "",
-        question: "",
-        is_active: true,
+        ...questionFormik.initialValues,
+        index: questions?.length + 1,
       },
     });
 
@@ -269,6 +282,7 @@ const PDQuestionsMaster = () => {
     setEditingQuestionId(question?.id);
 
     questionFormik.setValues({
+      index: question?.display_index ?? "",
       categorey: question?.categorey || "",
       type: question?.type || "",
       question: question?.question || "",
@@ -303,6 +317,7 @@ const PDQuestionsMaster = () => {
     try {
       const response = await UpdatePDQuestion({
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         categorey: row?.categorey,
         type: row?.type,
         question: row?.question,
@@ -368,12 +383,7 @@ const PDQuestionsMaster = () => {
     setIsModalOpen(false);
 
     questionFormik.resetForm({
-      values: {
-        categorey: "",
-        type: "",
-        question: "",
-        is_active: true,
-      },
+      values: { ...questionFormik.initialValues },
     });
 
     setIsEdit(false);
@@ -400,6 +410,14 @@ const PDQuestionsMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -554,6 +572,27 @@ const PDQuestionsMaster = () => {
           className="pt-2"
         >
           <div className="grid grid-cols-2 gap-4 mt-4">
+            {/* DISPLAY INDEX */}
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={questionFormik.values.index}
+                onChange={questionFormik.handleChange}
+                onBlur={questionFormik.handleBlur}
+              />
+
+              {questionFormik.touched.index &&
+                questionFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {questionFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
             {/* CATEGORY */}
             <div>
               <SelectInput

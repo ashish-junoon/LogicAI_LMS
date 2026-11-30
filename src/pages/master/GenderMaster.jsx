@@ -52,13 +52,26 @@ const GenderMaster = () => {
   // =========================================================
   const genderFormik = useFormik({
     initialValues: {
+      index: "",
       gender: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? genders?.length : genders?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? genders?.length : genders?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       gender: Yup.string()
         .trim()
         .required("Gender is required")
@@ -69,6 +82,7 @@ const GenderMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           gender: values.gender.trim(),
           is_active: values.is_active,
         };
@@ -131,8 +145,8 @@ const GenderMaster = () => {
 
     genderFormik.resetForm({
       values: {
-        gender: "",
-        is_active: true,
+        ...genderFormik.initialValues,
+        index: genders?.length + 1,
       },
     });
 
@@ -147,6 +161,7 @@ const GenderMaster = () => {
     setEditingGenderId(row?.id);
 
     genderFormik.setValues({
+      index: row?.display_index ?? "",
       gender: row?.gender || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -178,6 +193,7 @@ const GenderMaster = () => {
     try {
       const response = await UpdateGender({
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         gender: row?.gender,
         is_active: nextStatus,
       });
@@ -238,10 +254,7 @@ const GenderMaster = () => {
     setEditingGenderId(null);
 
     genderFormik.resetForm({
-      values: {
-        gender: "",
-        is_active: true,
-      },
+      values: { ...genderFormik.initialValues },
     });
   };
 
@@ -255,6 +268,13 @@ const GenderMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Gender",
@@ -367,21 +387,45 @@ const GenderMaster = () => {
           onSubmit={genderFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Gender"
-            name="gender"
-            placeholder="Enter gender"
-            value={genderFormik.values.gender}
-            onChange={genderFormik.handleChange}
-            onBlur={genderFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={genderFormik.values.index}
+                onChange={genderFormik.handleChange}
+                onBlur={genderFormik.handleBlur}
+              />
 
-          {genderFormik.touched.gender &&
-            genderFormik.errors.gender && (
-              <p className="mt-1 text-xs text-red-500">
-                {genderFormik.errors.gender}
-              </p>
-            )}
+              {genderFormik.touched.index &&
+                genderFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {genderFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Gender"
+                name="gender"
+                placeholder="Enter gender"
+                value={genderFormik.values.gender}
+                onChange={genderFormik.handleChange}
+                onBlur={genderFormik.handleBlur}
+              />
+
+              {genderFormik.touched.gender &&
+                genderFormik.errors.gender && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {genderFormik.errors.gender}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

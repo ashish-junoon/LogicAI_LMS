@@ -21,7 +21,7 @@ const DocumentMaster = () => {
   const [isEdit, setIsEdit] = useState(false);
   const [editingDocumentId, setEditingDocumentId] = useState(null);
 
-  const {authData} = useAuthData()
+  const { authData } = useAuthData()
 
   const customStyles = {
     rows: {
@@ -56,9 +56,9 @@ const DocumentMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Unable to fetch document types",
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Unable to fetch document types",
       );
     }
   };
@@ -69,7 +69,12 @@ const DocumentMaster = () => {
   const handleAddDocument = () => {
     setIsEdit(false);
     setEditingDocumentId(null);
-    documentFormik.resetForm();
+    documentFormik.resetForm({
+      values: {
+        ...documentFormik.initialValues,
+        index: documentList?.length + 1,
+      },
+    });
     setIsModalOpen(true);
   };
 
@@ -80,6 +85,7 @@ const DocumentMaster = () => {
     setIsEdit(true);
     setEditingDocumentId(document?.id);
     documentFormik.setValues({
+      index: document?.display_index ?? "",
       document_type: document?.document_type || "",
       is_active:
         typeof document?.is_active === "boolean" ? document.is_active : true,
@@ -99,9 +105,9 @@ const DocumentMaster = () => {
       prev.map((item) =>
         item.id === row?.id
           ? {
-              ...item,
-              is_active: nextStatus,
-            }
+            ...item,
+            is_active: nextStatus,
+          }
           : item,
       ),
     );
@@ -109,6 +115,7 @@ const DocumentMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         document_type: row?.document_type,
         is_active: nextStatus,
         thumbnail_image: null
@@ -126,9 +133,9 @@ const DocumentMaster = () => {
           prev.map((item) =>
             item.id === row?.id
               ? {
-                  ...item,
-                  is_active: row?.is_active,
-                }
+                ...item,
+                is_active: row?.is_active,
+              }
               : item,
           ),
         );
@@ -141,9 +148,9 @@ const DocumentMaster = () => {
         prev.map((item) =>
           item.id === row?.id
             ? {
-                ...item,
-                is_active: row?.is_active,
-              }
+              ...item,
+              is_active: row?.is_active,
+            }
             : item,
         ),
       );
@@ -152,9 +159,9 @@ const DocumentMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Something went wrong!",
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Something went wrong!",
       );
     }
   };
@@ -164,12 +171,13 @@ const DocumentMaster = () => {
   // =========================================================
   const documentFormik = useFormik({
     initialValues: {
+      index: "",
       document_type: "",
       is_active: true,
       thumbnail_image: null,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     // validationSchema: Yup.object({
     //   document_type: Yup.string()
@@ -179,6 +187,17 @@ const DocumentMaster = () => {
     // }),
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? documentList?.length : documentList?.length + 1,
+          `Index must be between 1 and ${isEdit ? documentList?.length : documentList?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       document_type: Yup.string()
         .trim()
         .required("Document type is required")
@@ -259,19 +278,21 @@ const DocumentMaster = () => {
           //   document_type: values.document_type.trim(),
           //   is_active: values.is_active,
           // };
-          
+
           const formData = new FormData();
           formData.append("id", editingDocumentId);
+          formData.append("display_index", Number(values.index));
           formData.append("document_type", values.document_type.trim());
           formData.append("is_active", values.is_active);
           formData.append("thumbnail_image", values.thumbnail_image);
           formData.append("created_by", authData.created_by);
-          
+
           response = await UpdateDocumentType(formData);
         } else {
           // CREATE API - MULTIPART
           const formData = new FormData();
-          
+
+          formData.append("display_index", Number(values.index));
           formData.append("document_type", values.document_type.trim());
           formData.append("is_active", values.is_active);
           formData.append("thumbnail_image", values.thumbnail_image);
@@ -285,9 +306,9 @@ const DocumentMaster = () => {
 
           toast.success(
             response?.message ||
-              (isEdit
-                ? "Document type updated successfully!"
-                : "Document type created successfully!"),
+            (isEdit
+              ? "Document type updated successfully!"
+              : "Document type created successfully!"),
           );
 
           setIsModalOpen(false);
@@ -297,9 +318,9 @@ const DocumentMaster = () => {
         } else {
           toast.info(
             response?.message ||
-              (isEdit
-                ? "Unable to update document type!"
-                : "Unable to add document type!"),
+            (isEdit
+              ? "Unable to update document type!"
+              : "Unable to add document type!"),
           );
         }
       } catch (error) {
@@ -307,9 +328,9 @@ const DocumentMaster = () => {
 
         toast.error(
           error?.response?.data?.title ||
-            error?.response?.data?.errors?.request?.[0] ||
-            error?.message ||
-            "Something went wrong!",
+          error?.response?.data?.errors?.request?.[0] ||
+          error?.message ||
+          "Something went wrong!",
         );
       }
     },
@@ -332,6 +353,14 @@ const DocumentMaster = () => {
       selector: (row) => row?.sn,
       sortable: true,
       // width: "70px",
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -416,7 +445,9 @@ const DocumentMaster = () => {
   // =========================================================
   const closeModal = () => {
     setIsModalOpen(false);
-    documentFormik.resetForm();
+    documentFormik.resetForm({
+      values: { ...documentFormik.initialValues },
+    });
     setIsEdit(false);
     setEditingDocumentId(null);
   };
@@ -459,54 +490,71 @@ const DocumentMaster = () => {
         onClose={closeModal}
       >
         <form onSubmit={documentFormik.handleSubmit} className="pt-2">
-          <div>
-            <TextInput
-              label="Document Type"
-              name="document_type"
-              value={documentFormik.values.document_type}
-              onChange={documentFormik.handleChange}
-              onBlur={documentFormik.handleBlur}
-              placeholder="Select document type"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="mt-3">
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={documentFormik.values.index}
+                onChange={documentFormik.handleChange}
+                onBlur={documentFormik.handleBlur}
+              />
 
-            <ErrorText name="document_type" />
+              <ErrorText name="index" />
+            </div>
+
+            <div className="mt-3">
+              <TextInput
+                label="Document Type"
+                name="document_type"
+                value={documentFormik.values.document_type}
+                onChange={documentFormik.handleChange}
+                onBlur={documentFormik.handleBlur}
+                placeholder="Select document type"
+              />
+
+              <ErrorText name="document_type" />
+            </div>
+
+            <div className="mt-3">
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Thumbnail Image
+              </label>
+
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  documentFormik.setFieldValue(
+                    "thumbnail_image",
+                    e.currentTarget.files?.[0] || null,
+                  );
+                }}
+                onBlur={() =>
+                  documentFormik.setFieldTouched("thumbnail_image", true)
+                }
+                className="w-full text-xs border border-gray-200 rounded-md p-2"
+              />
+
+              <ErrorText name="thumbnail_image" />
+
+              {documentFormik.values.thumbnail_image && (
+                <div className="mt-2">
+                  <img
+                    src={URL.createObjectURL(
+                      documentFormik.values.thumbnail_image,
+                    )}
+                    alt="Thumbnail Preview"
+                    className="w-20 h-20 object-cover rounded-md border"
+                  />
+                </div>
+              )}
+            </div>
+
           </div>
-
-          <div className="mt-3">
-            <label className="block text-xs font-medium text-gray-700 mb-1">
-              Thumbnail Image
-            </label>
-
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(e) => {
-                documentFormik.setFieldValue(
-                  "thumbnail_image",
-                  e.currentTarget.files?.[0] || null,
-                );
-              }}
-              onBlur={() =>
-                documentFormik.setFieldTouched("thumbnail_image", true)
-              }
-              className="w-full text-xs border border-gray-200 rounded-md p-2"
-            />
-
-            <ErrorText name="thumbnail_image" />
-
-            {documentFormik.values.thumbnail_image && (
-              <div className="mt-2">
-                <img
-                  src={URL.createObjectURL(
-                    documentFormik.values.thumbnail_image,
-                  )}
-                  alt="Thumbnail Preview"
-                  className="w-20 h-20 object-cover rounded-md border"
-                />
-              </div>
-            )}
-          </div>
-
           {/* BUTTONS */}
           <div className="flex justify-end gap-2 mt-5">
             <Button

@@ -61,13 +61,30 @@ const EmployementTypeMaster = () => {
   // =========================================================
   const employmentTypeFormik = useFormik({
     initialValues: {
+      index: "",
       employment_type: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit
+            ? employmentTypes?.length
+            : employmentTypes?.length + 1,
+          `Index must be between 1 and ${
+            isEdit
+              ? employmentTypes?.length
+              : employmentTypes?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       employment_type: Yup.string()
         .trim()
         .required("Employment type is required")
@@ -84,6 +101,7 @@ const EmployementTypeMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           employment_type: values.employment_type.trim(),
           is_active: values.is_active,
         };
@@ -146,8 +164,8 @@ const EmployementTypeMaster = () => {
 
     employmentTypeFormik.resetForm({
       values: {
-        employment_type: "",
-        is_active: true,
+        ...employmentTypeFormik.initialValues,
+        index: employmentTypes?.length + 1,
       },
     });
 
@@ -162,6 +180,7 @@ const EmployementTypeMaster = () => {
     setEditingEmploymentTypeId(row?.id);
 
     employmentTypeFormik.setValues({
+      index: row?.display_index ?? "",
       employment_type: row?.employment_type || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -193,6 +212,7 @@ const EmployementTypeMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         employment_type: row?.employment_type,
         is_active: nextStatus,
       };
@@ -259,10 +279,7 @@ const EmployementTypeMaster = () => {
     setEditingEmploymentTypeId(null);
 
     employmentTypeFormik.resetForm({
-      values: {
-        employment_type: "",
-        is_active: true,
-      },
+      values: { ...employmentTypeFormik.initialValues },
     });
   };
 
@@ -276,6 +293,14 @@ const EmployementTypeMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -396,26 +421,50 @@ const EmployementTypeMaster = () => {
           onSubmit={employmentTypeFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Employment Type"
-            name="employment_type"
-            placeholder="Enter employment type"
-            value={
-              employmentTypeFormik.values.employment_type
-            }
-            onChange={employmentTypeFormik.handleChange}
-            onBlur={employmentTypeFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={employmentTypeFormik.values.index}
+                onChange={employmentTypeFormik.handleChange}
+                onBlur={employmentTypeFormik.handleBlur}
+              />
 
-          {employmentTypeFormik.touched.employment_type &&
-            employmentTypeFormik.errors.employment_type && (
-              <p className="mt-1 text-xs text-red-500">
-                {
-                  employmentTypeFormik.errors
-                    .employment_type
+              {employmentTypeFormik.touched.index &&
+                employmentTypeFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {employmentTypeFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Employment Type"
+                name="employment_type"
+                placeholder="Enter employment type"
+                value={
+                  employmentTypeFormik.values.employment_type
                 }
-              </p>
-            )}
+                onChange={employmentTypeFormik.handleChange}
+                onBlur={employmentTypeFormik.handleBlur}
+              />
+
+              {employmentTypeFormik.touched.employment_type &&
+                employmentTypeFormik.errors.employment_type && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {
+                      employmentTypeFormik.errors
+                        .employment_type
+                    }
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

@@ -164,6 +164,7 @@ const DepartmentMaster = () => {
     setEditingDepartmentId(row?.id);
 
     departmentFormik.setValues({
+      index: row?.display_index ?? "",
       department: row?.department || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -195,6 +196,7 @@ const DepartmentMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         department: row?.department,
         is_active: nextStatus,
       };
@@ -262,6 +264,7 @@ const DepartmentMaster = () => {
 
     departmentFormik.resetForm({
       values: {
+        index: "",
         department: "",
         is_active: true,
       },
@@ -278,6 +281,14 @@ const DepartmentMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -437,7 +448,7 @@ const DepartmentMaster = () => {
                 )}
             </div>
           </div>
-          
+
           {/* BUTTONS */}
           <div className="flex justify-end gap-2 mt-5">
             <Button

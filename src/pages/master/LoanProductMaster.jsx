@@ -27,10 +27,11 @@ const CALCULATION_METHOD_OPTIONS = [
 ];
 
 const REPAYMENT_FREQUENCY_OPTIONS = [
-  // { label: "Days", value: "Days" },
-  // { label: "Weekly", value: "Weekly" },
-  // { label: "Biweekly", value: "Biweekly" },
-  { label: "Monthly", value: "Monthly" },
+  { label: "DAILY", value: "DAILY" },
+  { label: "WEEKLY", value: "WEEKLY" },
+  { label: "BI-WEEKLY", value: "BI-WEEKLY" },
+  { label: "FOURTHNIGHTLY", value: "FOURTHNIGHTLY" },
+  { label: "MONTHLY", value: "MONTHLY" },
 ];
 
 const YES_NO_OPTIONS = [
@@ -158,6 +159,7 @@ const LoanProductMaster = () => {
     setEditingProductId(row.id);
 
     productFormik.setValues({
+      index: row.display_index ?? "",
       product_id: row.product_id || "",
       // product_name: row.product_name || "",
       vendor_name: row.vendor_name || "",
@@ -409,7 +411,7 @@ const LoanProductMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
-          display_index: Number(values.index),
+          display_index: Number(values?.index),
           product_id: values.product_id.trim(),
           loan_type: Number(values.loan_type),
           // product_name: values.product_name.trim(),
@@ -504,7 +506,13 @@ const LoanProductMaster = () => {
       sortable: true,
       width: "70px",
     },
-
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
+    },
     {
       name: "Status",
       center: true,

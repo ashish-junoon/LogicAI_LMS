@@ -76,13 +76,26 @@ const CasteMaster = () => {
   // =========================================================
   const casteFormik = useFormik({
     initialValues: {
+      index: "",
       caste_name: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? castes?.length : castes?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? castes?.length : castes?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       caste_name: Yup.string()
         .trim()
         .required("Caste is required")
@@ -97,6 +110,7 @@ const CasteMaster = () => {
         // ---- Exact API payload ----
         const req = {
           id: isEdit ? editingCasteId : 0,
+          display_index: Number(values.index),
           caste_name: values.caste_name.trim(),
           is_active: values.is_active,
           created_by: getCreatedBy(),
@@ -155,8 +169,8 @@ const CasteMaster = () => {
 
     casteFormik.resetForm({
       values: {
-        caste_name: "",
-        is_active: true,
+        ...casteFormik.initialValues,
+        index: castes?.length + 1,
       },
     });
 
@@ -171,6 +185,7 @@ const CasteMaster = () => {
     setEditingCasteId(row?.id);
 
     casteFormik.setValues({
+      index: row?.display_index ?? "",
       caste_name: row?.caste_name || "",
       is_active:
         typeof row?.is_active === "boolean" ? row.is_active : true,
@@ -200,6 +215,7 @@ const CasteMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         caste_name: row?.caste_name,
         is_active: nextStatus,
         created_by: getCreatedBy(),
@@ -266,10 +282,7 @@ const CasteMaster = () => {
     setEditingCasteId(null);
 
     casteFormik.resetForm({
-      values: {
-        caste_name: "",
-        is_active: true,
-      },
+      values: { ...casteFormik.initialValues },
     });
   };
 
@@ -283,6 +296,14 @@ const CasteMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -388,21 +409,45 @@ const CasteMaster = () => {
         onClose={closeModal}
       >
         <form onSubmit={casteFormik.handleSubmit} className="pt-2">
-          <TextInput
-            label="Caste"
-            name="caste_name"
-            placeholder="Enter caste"
-            value={casteFormik.values.caste_name}
-            onChange={casteFormik.handleChange}
-            onBlur={casteFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={casteFormik.values.index}
+                onChange={casteFormik.handleChange}
+                onBlur={casteFormik.handleBlur}
+              />
 
-          {casteFormik.touched.caste_name &&
-            casteFormik.errors.caste_name && (
-              <p className="mt-1 text-xs text-red-500">
-                {casteFormik.errors.caste_name}
-              </p>
-            )}
+              {casteFormik.touched.index &&
+                casteFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {casteFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Caste"
+                name="caste_name"
+                placeholder="Enter caste"
+                value={casteFormik.values.caste_name}
+                onChange={casteFormik.handleChange}
+                onBlur={casteFormik.handleBlur}
+              />
+
+              {casteFormik.touched.caste_name &&
+                casteFormik.errors.caste_name && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {casteFormik.errors.caste_name}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

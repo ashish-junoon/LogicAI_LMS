@@ -79,6 +79,7 @@ const BankMaster = () => {
     setEditingBankId(bank.id);
 
     bankFormik.setValues({
+      index: bank.display_index ?? "",
       bank_name: bank.bank_name || "",
     });
 
@@ -102,6 +103,7 @@ const BankMaster = () => {
     try {
       const response = await UpdateBank({
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         bank_name: row.bank_name,
         is_active: nextStatus,
       });
@@ -142,6 +144,7 @@ const BankMaster = () => {
 
   const bankFormik = useFormik({
     initialValues: {
+       index: "",
       bank_name: "",
     },
 
@@ -166,7 +169,7 @@ const BankMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
-          display_index: values.index.trim(),
+          display_index: Number(values.index),
           bank_name: values.bank_name.trim(),
         };
 
@@ -236,7 +239,13 @@ const BankMaster = () => {
       sortable: true,
       width: "80px",
     },
-
+    {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
+    },
     {
       name: "Bank Name",
       selector: (row) => row.bank_name,

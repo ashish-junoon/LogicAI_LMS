@@ -84,17 +84,30 @@ const LoanPurposeMaster = () => {
 
   const purposeFormik = useFormik({
     initialValues: {
+      index: "",
       loan_purpose: "",
       is_active: true,
     },
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? purposeList?.length : purposeList?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? purposeList?.length : purposeList?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       loan_purpose: Yup.string()
         .trim()
         .required("Loan Purpose is required"),
     }),
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     onSubmit: async (values, { resetForm }) => {
       try {
@@ -104,6 +117,7 @@ const LoanPurposeMaster = () => {
         if (isEdit) {
           const req = {
             id: editingPurposeId,
+            display_index: Number(values.index),
             loan_purpose: values.loan_purpose.trim(),
             is_active: values.is_active,
             created_by: createdBy,
@@ -130,6 +144,7 @@ const LoanPurposeMaster = () => {
         else {
           const req = {
             id: 0,
+            display_index: Number(values.index),
             loan_purpose: values.loan_purpose.trim(),
             is_active: values.is_active,
             created_by: createdBy,
@@ -179,8 +194,8 @@ const LoanPurposeMaster = () => {
 
     purposeFormik.resetForm({
       values: {
-        loan_purpose: "",
-        is_active: true,
+        ...purposeFormik.initialValues,
+        index: purposeList?.length + 1,
       },
     });
 
@@ -196,6 +211,7 @@ const LoanPurposeMaster = () => {
     setEditingPurposeId(purpose.id);
 
     purposeFormik.setValues({
+      index: purpose.display_index ?? "",
       loan_purpose: purpose.loan_purpose || "",
       is_active: purpose.is_active ?? true,
     });
@@ -225,6 +241,7 @@ const LoanPurposeMaster = () => {
     try {
       const response = await UpdateLoanPurpose({
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         loan_purpose: row.loan_purpose,
         is_active: nextStatus,
         created_by: getCreatedBy(),
@@ -299,6 +316,14 @@ const LoanPurposeMaster = () => {
     },
 
     {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
+    },
+
+    {
       name: "Loan Purpose",
       selector: (row) => row.loan_purpose,
       sortable: true,
@@ -344,7 +369,9 @@ const LoanPurposeMaster = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    purposeFormik.resetForm();
+    purposeFormik.resetForm({
+      values: { ...purposeFormik.initialValues },
+    });
     setIsEdit(false);
     setEditingPurposeId(null);
   };
@@ -400,7 +427,28 @@ const LoanPurposeMaster = () => {
         onClose={handleCloseModal}
       >
         <form onSubmit={purposeFormik.handleSubmit}>
-          <div className="mt-6">
+          <div className="flex gap-3">
+            <div className="mt-3">
+            <TextInput
+              label="Display Index"
+              name="index"
+              type="number"
+              step="1"
+              placeholder="Enter index"
+              value={purposeFormik.values.index}
+              onChange={purposeFormik.handleChange}
+              onBlur={purposeFormik.handleBlur}
+            />
+
+            {purposeFormik.touched.index &&
+              purposeFormik.errors.index && (
+                <p className="mt-1 text-xs text-red-500">
+                  {purposeFormik.errors.index}
+                </p>
+              )}
+          </div>
+
+          <div className="mt-3">
             <TextInput
               label="Loan Purpose"
               name="loan_purpose"
@@ -418,6 +466,7 @@ const LoanPurposeMaster = () => {
               )}
           </div>
 
+          </div>
           {/* Status toggle inside the modal */}
           {/* <div className="mt-4 flex items-center gap-3">
             <span className="text-sm">Active</span>

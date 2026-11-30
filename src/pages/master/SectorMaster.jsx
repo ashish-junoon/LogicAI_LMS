@@ -57,13 +57,26 @@ const SectorMaster = () => {
   // =========================================================
   const sectorFormik = useFormik({
     initialValues: {
+      index: "",
       sector: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? sectors?.length : sectors?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? sectors?.length : sectors?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       sector: Yup.string()
         .trim()
         .required("Sector is required")
@@ -74,6 +87,7 @@ const SectorMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           sector: values.sector.trim(),
           is_active: values.is_active,
         };
@@ -136,8 +150,8 @@ const SectorMaster = () => {
 
     sectorFormik.resetForm({
       values: {
-        sector: "",
-        is_active: true,
+        ...sectorFormik.initialValues,
+        index: sectors?.length + 1,
       },
     });
 
@@ -152,6 +166,7 @@ const SectorMaster = () => {
     setEditingSectorId(row?.id);
 
     sectorFormik.setValues({
+      index: row?.display_index ?? "",
       sector: row?.sector || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -183,6 +198,7 @@ const SectorMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         sector: row?.sector,
         is_active: nextStatus,
       };
@@ -249,10 +265,7 @@ const SectorMaster = () => {
     setEditingSectorId(null);
 
     sectorFormik.resetForm({
-      values: {
-        sector: "",
-        is_active: true,
-      },
+      values: { ...sectorFormik.initialValues },
     });
   };
 
@@ -266,6 +279,14 @@ const SectorMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -382,21 +403,45 @@ const SectorMaster = () => {
           onSubmit={sectorFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Sector"
-            name="sector"
-            placeholder="Enter sector"
-            value={sectorFormik.values.sector}
-            onChange={sectorFormik.handleChange}
-            onBlur={sectorFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={sectorFormik.values.index}
+                onChange={sectorFormik.handleChange}
+                onBlur={sectorFormik.handleBlur}
+              />
 
-          {sectorFormik.touched.sector &&
-            sectorFormik.errors.sector && (
-              <p className="mt-1 text-xs text-red-500">
-                {sectorFormik.errors.sector}
-              </p>
-            )}
+              {sectorFormik.touched.index &&
+                sectorFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {sectorFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Sector"
+                name="sector"
+                placeholder="Enter sector"
+                value={sectorFormik.values.sector}
+                onChange={sectorFormik.handleChange}
+                onBlur={sectorFormik.handleBlur}
+              />
+
+              {sectorFormik.touched.sector &&
+                sectorFormik.errors.sector && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {sectorFormik.errors.sector}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

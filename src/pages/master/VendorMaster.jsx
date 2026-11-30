@@ -52,13 +52,26 @@ const VendorMaster = () => {
   // =========================================================
   const vendorFormik = useFormik({
     initialValues: {
+      index: "",
       vendor_name: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? vendorList?.length : vendorList?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? vendorList?.length : vendorList?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       vendor_name: Yup.string()
         .trim()
         .required("Vendor name is required")
@@ -69,6 +82,7 @@ const VendorMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           vendor_name: values.vendor_name.trim(),
           is_active: values.is_active,
         };
@@ -128,8 +142,8 @@ const VendorMaster = () => {
 
     vendorFormik.resetForm({
       values: {
-        vendor_name: "",
-        is_active: true,
+        ...vendorFormik.initialValues,
+        index: vendorList?.length + 1,
       },
     });
 
@@ -144,6 +158,7 @@ const VendorMaster = () => {
     setEditingVendorId(row?.id);
 
     vendorFormik.setValues({
+      index: row?.display_index ?? "",
       vendor_name: row?.vendor_name || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -175,6 +190,7 @@ const VendorMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         vendor_name: row?.vendor_name,
         is_active: nextStatus,
       };
@@ -239,10 +255,7 @@ const VendorMaster = () => {
     setEditingVendorId(null);
 
     vendorFormik.resetForm({
-      values: {
-        vendor_name: "",
-        is_active: true,
-      },
+      values: { ...vendorFormik.initialValues },
     });
   };
 
@@ -256,6 +269,14 @@ const VendorMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -373,21 +394,45 @@ const VendorMaster = () => {
           onSubmit={vendorFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Vendor Name"
-            name="vendor_name"
-            placeholder="Enter vendor name"
-            value={vendorFormik.values.vendor_name}
-            onChange={vendorFormik.handleChange}
-            onBlur={vendorFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={vendorFormik.values.index}
+                onChange={vendorFormik.handleChange}
+                onBlur={vendorFormik.handleBlur}
+              />
 
-          {vendorFormik.touched.vendor_name &&
-            vendorFormik.errors.vendor_name && (
-              <p className="mt-1 text-xs text-red-500">
-                {vendorFormik.errors.vendor_name}
-              </p>
-            )}
+              {vendorFormik.touched.index &&
+                vendorFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {vendorFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Vendor Name"
+                name="vendor_name"
+                placeholder="Enter vendor name"
+                value={vendorFormik.values.vendor_name}
+                onChange={vendorFormik.handleChange}
+                onBlur={vendorFormik.handleBlur}
+              />
+
+              {vendorFormik.touched.vendor_name &&
+                vendorFormik.errors.vendor_name && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {vendorFormik.errors.vendor_name}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

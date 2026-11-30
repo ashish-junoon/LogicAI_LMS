@@ -91,6 +91,7 @@ const BranchList = () => {
   // =========================================================
   const branchFormik = useFormik({
     initialValues: {
+      index: "",
       branch_name: "",
       branch_type: "",
       branch_code: "",
@@ -106,9 +107,21 @@ const BranchList = () => {
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? branchList?.length : branchList?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? branchList?.length : branchList?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       branch_name: Yup.string()
         .trim()
         .required("Branch name is required")
@@ -186,6 +199,7 @@ const BranchList = () => {
       try {
         const req = {
           id: editingBranchId || 0,
+          display_index: Number(values.index),
           branch_name: values.branch_name.trim(),
           branch_type: values.branch_type,
           branch_code: values.branch_code.trim(),
@@ -254,19 +268,8 @@ const BranchList = () => {
 
     branchFormik.resetForm({
       values: {
-        branch_name: "",
-        branch_type: "",
-        branch_code: "",
-        area_id: "",
-        owner_name: "",
-        branchOffice_contactNumber: "",
-        branch_emailid: "",
-        date_of_opening: "",
-        branch_address: "",
-        branch_pin_code: "",
-        branch_lat: "",
-        branch_log: "",
-        is_active: true,
+        ...branchFormik.initialValues,
+        index: branchList?.length + 1,
       },
     });
 
@@ -283,6 +286,7 @@ const BranchList = () => {
     const coordinates = branch?.branch_lat_log?.split(",") || [];
 
     branchFormik.setValues({
+      index: branch?.display_index ?? "",
       branch_name: branch?.branch_name || "",
       branch_type: branch?.branch_type || "",
       branch_code: branch?.branch_code || "",
@@ -320,6 +324,7 @@ const BranchList = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         branch_name: row?.branch_name,
         branch_type: row?.branch_type,
         branch_code: row?.branch_code,
@@ -389,7 +394,9 @@ const BranchList = () => {
     setIsEdit(false);
     setEditingBranchId(null);
 
-    branchFormik.resetForm();
+    branchFormik.resetForm({
+      values: { ...branchFormik.initialValues },
+    });
   };
 
   // =========================================================
@@ -412,6 +419,13 @@ const BranchList = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Branch Name",
@@ -579,6 +593,21 @@ const BranchList = () => {
         <form onSubmit={branchFormik.handleSubmit}>
 
           <div className="grid grid-cols-2 gap-3 mt-5">
+
+            {/* DISPLAY INDEX */}
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={branchFormik.values.index}
+                onChange={branchFormik.handleChange}
+                onBlur={branchFormik.handleBlur}
+              />
+              <ErrorText name="index" />
+            </div>
 
             {/* BRANCH NAME */}
             <div>

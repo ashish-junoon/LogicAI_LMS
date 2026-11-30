@@ -28,6 +28,13 @@ const CityList = () => {
       width: 60,
       center: true,
     },
+    {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: 120,
+    },
     { name: "City", selector: (row) => row.name, sortable: true },
     { name: "State", selector: (row) => row.name, sortable: true },
     {
@@ -84,7 +91,14 @@ const CityList = () => {
         onClose={() => setIsModalOpen(false)}
       >
         {/* content  */}
-        <div className="grid grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-3 gap-4 mt-6">
+          <TextInput
+            label="Display Index"
+            name="index"
+            type="number"
+            step="1"
+            placeholder="Enter index"
+          />
           <TextInput label="State Name" placeholder="Enter State Name" />
           <TextInput label="City Name" placeholder="Enter City Name" />
         </div>

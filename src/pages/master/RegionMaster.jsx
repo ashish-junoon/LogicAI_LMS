@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/utils/Icon";
 import Table from "../../components/Table";
@@ -49,9 +48,9 @@ const RegionMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Failed to fetch regions!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Failed to fetch regions!"
       );
     } finally {
       setIsLoading(false);
@@ -76,9 +75,9 @@ const RegionMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Failed to fetch zones!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Failed to fetch zones!"
       );
     }
   };
@@ -88,14 +87,26 @@ const RegionMaster = () => {
   // =========================================================
   const regionFormik = useFormik({
     initialValues: {
+      index: "",
       region_name: "",
       zone_id: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? regions?.length : regions?.length + 1,
+          `Index must be between 1 and ${isEdit ? regions?.length : regions?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       region_name: Yup.string()
         .trim()
         .required("Region name is required")
@@ -111,6 +122,7 @@ const RegionMaster = () => {
       try {
         const req = {
           region_id: editingRegionId || 0,
+          display_index: Number(values.index),
           region_name: values.region_name.trim(),
           zone_id: Number(values.zone_id),
           is_active: values.is_active,
@@ -124,9 +136,9 @@ const RegionMaster = () => {
 
           toast.success(
             response?.message ||
-              (isEdit
-                ? "Region updated successfully!"
-                : "Region created successfully!")
+            (isEdit
+              ? "Region updated successfully!"
+              : "Region created successfully!")
           );
 
           closeModal();
@@ -134,9 +146,9 @@ const RegionMaster = () => {
         } else {
           toast.info(
             response?.message ||
-              (isEdit
-                ? "Unable to update region!"
-                : "Unable to create region!")
+            (isEdit
+              ? "Unable to update region!"
+              : "Unable to create region!")
           );
         }
       } catch (error) {
@@ -144,9 +156,9 @@ const RegionMaster = () => {
 
         toast.error(
           error?.response?.data?.title ||
-            error?.response?.data?.errors?.request?.[0] ||
-            error?.message ||
-            "Something went wrong!"
+          error?.response?.data?.errors?.request?.[0] ||
+          error?.message ||
+          "Something went wrong!"
         );
       }
     },
@@ -161,9 +173,8 @@ const RegionMaster = () => {
 
     regionFormik.resetForm({
       values: {
-        region_name: "",
-        zone_id: "",
-        is_active: true,
+        ...regionFormik.initialValues,
+        index: regions?.length + 1,
       },
     });
 
@@ -178,6 +189,7 @@ const RegionMaster = () => {
     setEditingRegionId(row?.region_id);
 
     regionFormik.setValues({
+      index: row?.display_index ?? "",
       region_name: row?.region_name || "",
       zone_id: row?.zone_id || "",
       is_active:
@@ -207,6 +219,7 @@ const RegionMaster = () => {
     try {
       const req = {
         region_id: row?.region_id,
+        display_index: Number(row?.display_index) || 0,
         region_name: row?.region_name,
         zone_id: row?.zone_id,
         is_active: nextStatus,
@@ -218,7 +231,7 @@ const RegionMaster = () => {
       if (response?.status) {
         toast.success(
           response?.message ||
-            "Region status updated successfully!"
+          "Region status updated successfully!"
         );
       } else {
         // Revert on failure
@@ -232,7 +245,7 @@ const RegionMaster = () => {
 
         toast.info(
           response?.message ||
-            "Unable to update region status!"
+          "Unable to update region status!"
         );
       }
     } catch (error) {
@@ -249,9 +262,9 @@ const RegionMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Something went wrong!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Something went wrong!"
       );
     }
   };
@@ -266,11 +279,7 @@ const RegionMaster = () => {
     setEditingRegionId(null);
 
     regionFormik.resetForm({
-      values: {
-        region_name: "",
-        zone_id: "",
-        is_active: true,
-      },
+      values: { ...regionFormik.initialValues },
     });
   };
 
@@ -284,6 +293,13 @@ const RegionMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Region Name",
@@ -406,51 +422,76 @@ const RegionMaster = () => {
           className="pt-2"
         >
 
-          {/* REGION NAME */}
-          <TextInput
-            label="Region Name"
-            name="region_name"
-            placeholder="Enter region name"
-            value={regionFormik.values.region_name}
-            onChange={regionFormik.handleChange}
-            onBlur={regionFormik.handleBlur}
-          />
+          <div className="flex gap-3">
+            <div className="mt-3">
+              {/* DISPLAY INDEX */}
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={regionFormik.values.index}
+                onChange={regionFormik.handleChange}
+                onBlur={regionFormik.handleBlur}
+              />
 
-          {regionFormik.touched.region_name &&
-            regionFormik.errors.region_name && (
-              <p className="mt-1 text-xs text-red-500">
-                {regionFormik.errors.region_name}
-              </p>
-            )}
+              {regionFormik.touched.index &&
+                regionFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {regionFormik.errors.index}
+                  </p>
+                )}
+            </div>
 
-          {/* ZONE */}
-          <div className="mt-3">
-            <SelectInput
-              label="Zone"
-              name="zone_id"
-              placeholder={"Select zone"}
-              options={zones.map((item) => ({
-                value: item.zone_id,
-                label: item.zone_name,
-              }))}
-              value={regionFormik.values.zone_id}
-              onChange={(e) =>
-                regionFormik.setFieldValue(
-                  "zone_id",
-                  e.target.value
-                )
-              }
-              onBlur={regionFormik.handleBlur}
-            />
+            {/* REGION NAME */}
+            <div className="mt-3">
+              <TextInput
+                label="Region Name"
+                name="region_name"
+                placeholder="Enter region name"
+                value={regionFormik.values.region_name}
+                onChange={regionFormik.handleChange}
+                onBlur={regionFormik.handleBlur}
+              />
 
-            {regionFormik.touched.zone_id &&
-              regionFormik.errors.zone_id && (
-                <p className="mt-1 text-xs text-red-500">
-                  {regionFormik.errors.zone_id}
-                </p>
-              )}
+              {regionFormik.touched.region_name &&
+                regionFormik.errors.region_name && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {regionFormik.errors.region_name}
+                  </p>
+                )}
+            </div>
+
+            {/* ZONE */}
+            <div className="mt-3">
+              <SelectInput
+                label="Zone"
+                name="zone_id"
+                placeholder={"Select zone"}
+                options={zones.map((item) => ({
+                  value: item.zone_id,
+                  label: item.zone_name,
+                }))}
+                value={regionFormik.values.zone_id}
+                onChange={(e) =>
+                  regionFormik.setFieldValue(
+                    "zone_id",
+                    e.target.value
+                  )
+                }
+                onBlur={regionFormik.handleBlur}
+              />
+
+              {regionFormik.touched.zone_id &&
+                regionFormik.errors.zone_id && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {regionFormik.errors.zone_id}
+                  </p>
+                )}
+            </div>
+
           </div>
-
           {/* BUTTONS */}
           <div className="flex justify-end gap-2 mt-5">
             <Button

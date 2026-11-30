@@ -55,8 +55,8 @@ const BusinessTypeMaster = () => {
     setEditingBusinessId(null);
     BusinessTypeFormik.resetForm({
       values: {
-        business_type: "",
-        is_active: true,
+        ...BusinessTypeFormik.initialValues,
+        index: businessTypes?.length + 1,
       },
     });
     setIsModalOpen(true);
@@ -68,6 +68,7 @@ const BusinessTypeMaster = () => {
     setEditingBusinessId(row.id);
 
     BusinessTypeFormik.setValues({
+      index: row.display_index ?? "",
       business_type: row.business_type || "",
       is_active: row.is_active,
     });
@@ -91,6 +92,7 @@ const BusinessTypeMaster = () => {
     try {
       const response = await UpdateBusinessType({
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         business_type: row.business_type,
         is_active: nextStatus,
         created_by: authData?.user_id,
@@ -133,13 +135,26 @@ const BusinessTypeMaster = () => {
   // Formik
   const BusinessTypeFormik = useFormik({
     initialValues: {
+      index: "",
       business_type: "",
       is_active: true,
     },
 
-    enableReinitialize: false,
+    // enableReinitialize: false,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? businessTypes?.length : businessTypes?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? businessTypes?.length : businessTypes?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       business_type: Yup.string()
         .trim()
         .required("Business type is required")
@@ -151,6 +166,7 @@ const BusinessTypeMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           business_type: values.business_type.trim(),
           is_active: values.is_active === true || values.is_active === "true",
           created_by: authData?.user_id,
@@ -218,6 +234,13 @@ const BusinessTypeMaster = () => {
       width: "80px",
     },
     {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
+    },
+    {
       name: "Business Type",
       selector: (row) => row.business_type,
       sortable: true,
@@ -282,6 +305,21 @@ const BusinessTypeMaster = () => {
       >
         <form onSubmit={BusinessTypeFormik.handleSubmit}>
           <div className="grid grid-cols-2 gap-3 mt-6">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={BusinessTypeFormik.values.index}
+                onChange={BusinessTypeFormik.handleChange}
+                onBlur={BusinessTypeFormik.handleBlur}
+              />
+
+              <ErrorText name="index" />
+            </div>
+
             <div>
               <TextInput
                 label="Business Type"

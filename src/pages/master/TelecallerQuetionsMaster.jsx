@@ -59,7 +59,12 @@ const TelecallerQuetionsMaster = () => {
   const handleAddQuestion = () => {
     setIsEdit(false);
     setEditingQuestionId(null);
-    questionFormik.resetForm();
+    questionFormik.resetForm({
+      values: {
+        ...questionFormik.initialValues,
+        index: questionList?.length + 1,
+      },
+    });
     setIsModalOpen(true);
   };
 
@@ -69,6 +74,7 @@ const TelecallerQuetionsMaster = () => {
     setEditingQuestionId(row.id);
 
     questionFormik.setValues({
+      index: row.display_index ?? "",
       telecaller_question: row.telecaller_question || "",
       is_active: row.is_active ?? false,
     });
@@ -92,6 +98,7 @@ const TelecallerQuetionsMaster = () => {
     try {
       const response = await UpdateTelecallerQuestion({
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         telecaller_question: row.telecaller_question,
         is_active: nextStatus,
       });
@@ -133,13 +140,26 @@ const TelecallerQuetionsMaster = () => {
   // Formik: Add / Update
   const questionFormik = useFormik({
     initialValues: {
+      index: "",
       telecaller_question: "",
       is_active: false,
     },
 
-    enableReinitialize: false,
+    // enableReinitialize: false,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? questionList?.length : questionList?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? questionList?.length : questionList?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       telecaller_question: Yup.string()
         .trim()
         .required("Question is required")
@@ -152,6 +172,7 @@ const TelecallerQuetionsMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const payload = {
+          display_index: Number(values.index),
           telecaller_question: values.telecaller_question.trim(),
           is_active: values.is_active,
         };
@@ -215,6 +236,13 @@ const TelecallerQuetionsMaster = () => {
       selector: (row) => row.sn,
       sortable: true,
       width: "80px",
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Telecaller Question",
@@ -287,13 +315,30 @@ const TelecallerQuetionsMaster = () => {
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
-          questionFormik.resetForm();
+          questionFormik.resetForm({
+            values: { ...questionFormik.initialValues },
+          });
           setIsEdit(false);
           setEditingQuestionId(null);
         }}
       >
         <form onSubmit={questionFormik.handleSubmit}>
-          <div className="grid grid-cols-1 gap-4 mt-6">
+          <div className="flex grid-cols-1 gap-4 mt-6">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                value={questionFormik.values.index}
+                onChange={questionFormik.handleChange}
+                onBlur={questionFormik.handleBlur}
+                placeholder="Enter index"
+              />
+
+              <ErrorText name="index" />
+            </div>
+
             <div>
               <TextInput
                 label="Telecaller Question"
@@ -338,7 +383,9 @@ const TelecallerQuetionsMaster = () => {
               type="button"
               onClick={() => {
                 setIsModalOpen(false);
-                questionFormik.resetForm();
+                questionFormik.resetForm({
+                  values: { ...questionFormik.initialValues },
+                });
                 setIsEdit(false);
                 setEditingQuestionId(null);
               }}

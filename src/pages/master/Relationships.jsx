@@ -54,11 +54,24 @@ const Relationships = () => {
 
   const formik = useFormik({
     initialValues: {
+      index: "",
       relation: "",
       is_active: true,
     },
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? relationships?.length : relationships?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? relationships?.length : relationships?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       relation: Yup.string()
         .trim()
         .required("Relationship is required")
@@ -69,6 +82,7 @@ const Relationships = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           relation: values.relation.trim(),
           is_active: values.is_active,
         };
@@ -120,8 +134,8 @@ const Relationships = () => {
 
     formik.resetForm({
       values: {
-        relation: "",
-        is_active: true,
+        ...formik.initialValues,
+        index: relationships?.length + 1,
       },
     });
 
@@ -137,6 +151,7 @@ const Relationships = () => {
     setEditingRelationshipId(row?.id);
 
     formik.setValues({
+      index: row?.display_index ?? "",
       relation: row?.relation || "",
       is_active: row?.is_active ?? true,
     });
@@ -167,6 +182,7 @@ const Relationships = () => {
     try {
       const response = await UpdateRelation({
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         relation: row.relation,
         is_active: newStatus,
       });
@@ -219,10 +235,7 @@ const Relationships = () => {
     setEditingRelationshipId(null);
 
     formik.resetForm({
-      values: {
-        relation: "",
-        is_active: true,
-      },
+      values: { ...formik.initialValues },
     });
   };
 
@@ -237,6 +250,13 @@ const Relationships = () => {
       sortable: true,
       width: "70px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Relation",
@@ -304,8 +324,28 @@ const Relationships = () => {
         onClose={closeModal}
       >
         <form onSubmit={formik.handleSubmit}>
-          <div className="grid grid-cols-1 gap-4 mt-6">
-            <TextInput
+          <div className="flex gap-4 mt-6">
+           <div>
+             <TextInput
+              label="Display Index"
+              placeholder="Enter index"
+              name="index"
+              type="number"
+              step="1"
+              value={formik.values.index}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            />
+
+            {formik.touched.index && formik.errors.index && (
+              <p className="text-xs text-red-500 -mt-2">
+                {formik.errors.index}
+              </p>
+            )}
+           </div>
+
+            <div>
+              <TextInput
               label="Relationship"
               placeholder="Enter relationship name"
               name="relation"
@@ -319,6 +359,7 @@ const Relationships = () => {
                 {formik.errors.relation}
               </p>
             )}
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 mt-6">

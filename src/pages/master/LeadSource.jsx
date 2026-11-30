@@ -30,6 +30,7 @@ const LeadSource = () => {
   const [editingId, setEditingId] = useState(null);
 
   const [formData, setFormData] = useState({
+    index: "",
     lead_source: "",
     is_active: true,
   });
@@ -83,6 +84,7 @@ const LeadSource = () => {
     setEditingId(null);
 
     setFormData({
+      index: leadSourceList?.length + 1,
       lead_source: "",
       is_active: true,
     });
@@ -98,6 +100,7 @@ const LeadSource = () => {
     setEditingId(row.id);
 
     setFormData({
+      index: row.display_index ?? "",
       lead_source: row.lead_source || "",
       is_active: !!row.is_active,
     });
@@ -125,6 +128,11 @@ const LeadSource = () => {
 
     const trimmed = formData.lead_source.trim();
 
+    if (!formData.index || Number(formData.index) < 1) {
+      toast.info("Display Index is required and must be at least 1!");
+      return;
+    }
+
     if (!trimmed) {
       toast.info("Lead Source is required!");
       return;
@@ -136,6 +144,7 @@ const LeadSource = () => {
       // ---- Exact API payload ----
       const req = {
         id: isEdit ? editingId : 0,
+        display_index: Number(formData.index),
         lead_source: trimmed,
         is_active: formData.is_active,
         created_by: getCreatedBy(),
@@ -203,6 +212,7 @@ const LeadSource = () => {
     try {
       const req = {
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         lead_source: row.lead_source,
         is_active: nextStatus,
         created_by: getCreatedBy(),
@@ -262,6 +272,7 @@ const LeadSource = () => {
     setEditingId(null);
 
     setFormData({
+      index: "",
       lead_source: "",
       is_active: true,
     });
@@ -276,6 +287,13 @@ const LeadSource = () => {
       selector: (row, index) => index + 1,
       sortable: true,
       width: "80px",
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Lead Source",
@@ -350,6 +368,17 @@ const LeadSource = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2 my-4">
+            <TextInput
+              label="Display Index"
+              name="index"
+              type="number"
+              step="1"
+              value={formData.index}
+              onChange={handleChange}
+              placeholder="Enter index"
+              required
+            />
+
             <TextInput
               label="Lead Source"
               name="lead_source"

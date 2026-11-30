@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/utils/Icon";
 import Table from "../../components/Table";
@@ -49,9 +48,9 @@ const AreaMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Failed to fetch areas!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Failed to fetch areas!"
       );
     } finally {
       setIsLoading(false);
@@ -76,9 +75,9 @@ const AreaMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Failed to fetch regions!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Failed to fetch regions!"
       );
     }
   };
@@ -88,14 +87,26 @@ const AreaMaster = () => {
   // =========================================================
   const areaFormik = useFormik({
     initialValues: {
+      index: "",
       area_name: "",
       region_id: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? areas?.length : areas?.length + 1,
+          `Index must be between 1 and ${isEdit ? areas?.length : areas?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       area_name: Yup.string()
         .trim()
         .required("Area name is required")
@@ -111,6 +122,7 @@ const AreaMaster = () => {
       try {
         const req = {
           area_id: editingAreaId || 0,
+          display_index: Number(values.index),
           area_name: values.area_name.trim(),
           region_id: Number(values.region_id),
           is_active: values.is_active,
@@ -124,9 +136,9 @@ const AreaMaster = () => {
 
           toast.success(
             response?.message ||
-              (isEdit
-                ? "Area updated successfully!"
-                : "Area created successfully!")
+            (isEdit
+              ? "Area updated successfully!"
+              : "Area created successfully!")
           );
 
           closeModal();
@@ -134,9 +146,9 @@ const AreaMaster = () => {
         } else {
           toast.info(
             response?.message ||
-              (isEdit
-                ? "Unable to update area!"
-                : "Unable to create area!")
+            (isEdit
+              ? "Unable to update area!"
+              : "Unable to create area!")
           );
         }
       } catch (error) {
@@ -144,9 +156,9 @@ const AreaMaster = () => {
 
         toast.error(
           error?.response?.data?.title ||
-            error?.response?.data?.errors?.request?.[0] ||
-            error?.message ||
-            "Something went wrong!"
+          error?.response?.data?.errors?.request?.[0] ||
+          error?.message ||
+          "Something went wrong!"
         );
       }
     },
@@ -161,9 +173,8 @@ const AreaMaster = () => {
 
     areaFormik.resetForm({
       values: {
-        area_name: "",
-        region_id: "",
-        is_active: true,
+        ...areaFormik.initialValues,
+        index: areas?.length + 1,
       },
     });
 
@@ -178,6 +189,7 @@ const AreaMaster = () => {
     setEditingAreaId(row?.area_id);
 
     areaFormik.setValues({
+      index: row?.display_index ?? "",
       area_name: row?.area_name || "",
       region_id: row?.region_id || "",
       is_active:
@@ -207,6 +219,7 @@ const AreaMaster = () => {
     try {
       const req = {
         area_id: row?.area_id,
+        display_index: Number(row?.display_index) || 0,
         area_name: row?.area_name,
         region_id: row?.region_id,
         is_active: nextStatus,
@@ -218,7 +231,7 @@ const AreaMaster = () => {
       if (response?.status) {
         toast.success(
           response?.message ||
-            "Area status updated successfully!"
+          "Area status updated successfully!"
         );
       } else {
         // Revert on failure
@@ -232,7 +245,7 @@ const AreaMaster = () => {
 
         toast.info(
           response?.message ||
-            "Unable to update area status!"
+          "Unable to update area status!"
         );
       }
     } catch (error) {
@@ -249,9 +262,9 @@ const AreaMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Something went wrong!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Something went wrong!"
       );
     }
   };
@@ -266,11 +279,7 @@ const AreaMaster = () => {
     setEditingAreaId(null);
 
     areaFormik.resetForm({
-      values: {
-        area_name: "",
-        region_id: "",
-        is_active: true,
-      },
+      values: { ...areaFormik.initialValues },
     });
   };
 
@@ -284,6 +293,13 @@ const AreaMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Area Name",
@@ -406,48 +422,74 @@ const AreaMaster = () => {
           className="pt-2"
         >
 
-          {/* AREA NAME */}
-          <TextInput
-            label="Area Name"
-            name="area_name"
-            placeholder="Enter area name"
-            value={areaFormik.values.area_name}
-            onChange={areaFormik.handleChange}
-            onBlur={areaFormik.handleBlur}
-          />
+          <div className="flex gap-3">
+            <div className="mt-3">
+              {/* DISPLAY INDEX */}
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={areaFormik.values.index}
+                onChange={areaFormik.handleChange}
+                onBlur={areaFormik.handleBlur}
+              />
 
-          {areaFormik.touched.area_name &&
-            areaFormik.errors.area_name && (
-              <p className="mt-1 text-xs text-red-500">
-                {areaFormik.errors.area_name}
-              </p>
-            )}
-
-          {/* REGION */}
-          <div className="mt-3">
-            <SelectInput
-              label="Region"
-              name="region_id"
-              options={regions.map((item) => ({
-                value: item.region_id,
-                label: item.region_name,
-              }))}
-              value={areaFormik.values.region_id}
-              onChange={(e) =>
-                areaFormik.setFieldValue(
-                  "region_id",
-                  e.target.value
+              {areaFormik.touched.index &&
+                areaFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {areaFormik.errors.index}
+                  </p>
                 )
               }
-              onBlur={areaFormik.handleBlur}
-            />
+            </div>
 
-            {areaFormik.touched.region_id &&
-              areaFormik.errors.region_id && (
-                <p className="mt-1 text-xs text-red-500">
-                  {areaFormik.errors.region_id}
-                </p>
-              )}
+            {/* AREA NAME */}
+            <div className="mt-3">
+              <TextInput
+                label="Area Name"
+                name="area_name"
+                placeholder="Enter area name"
+                value={areaFormik.values.area_name}
+                onChange={areaFormik.handleChange}
+                onBlur={areaFormik.handleBlur}
+              />
+
+              {areaFormik.touched.area_name &&
+                areaFormik.errors.area_name && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {areaFormik.errors.area_name}
+                  </p>
+                )}
+            </div>
+
+            {/* REGION */}
+            <div className="mt-3">
+              <SelectInput
+                label="Region"
+                name="region_id"
+                options={regions.map((item) => ({
+                  value: item.region_id,
+                  label: item.region_name,
+                }))}
+                value={areaFormik.values.region_id}
+                onChange={(e) =>
+                  areaFormik.setFieldValue(
+                    "region_id",
+                    e.target.value
+                  )
+                }
+                onBlur={areaFormik.handleBlur}
+              />
+
+              {areaFormik.touched.region_id &&
+                areaFormik.errors.region_id && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {areaFormik.errors.region_id}
+                  </p>
+                )}
+            </div>
           </div>
 
           {/* BUTTONS */}

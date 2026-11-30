@@ -74,13 +74,26 @@ const QuestionCategoryMaster = () => {
   // =========================================================
   const categoryFormik = useFormik({
     initialValues: {
+      index: "",
       category: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? categories?.length : categories?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? categories?.length : categories?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       category: Yup.string()
         .trim()
         .required("Category is required")
@@ -92,6 +105,7 @@ const QuestionCategoryMaster = () => {
       try {
         const req = {
           id: isEdit ? editingCategoryId : 0,
+          display_index: Number(values.index),
           category: values.category.trim(),
           is_active: values.is_active,
           created_by: getCreatedBy(),
@@ -152,8 +166,8 @@ const QuestionCategoryMaster = () => {
 
     categoryFormik.resetForm({
       values: {
-        category: "",
-        is_active: true,
+        ...categoryFormik.initialValues,
+        index: categories?.length + 1,
       },
     });
 
@@ -168,6 +182,7 @@ const QuestionCategoryMaster = () => {
     setEditingCategoryId(row?.id);
 
     categoryFormik.setValues({
+      index: row?.display_index ?? "",
       category: row?.category || "",
       is_active:
         typeof row?.is_active === "boolean" ? row.is_active : true,
@@ -197,6 +212,7 @@ const QuestionCategoryMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         category: row?.category,
         is_active: nextStatus,
         created_by: getCreatedBy(),
@@ -261,10 +277,7 @@ const QuestionCategoryMaster = () => {
     setEditingCategoryId(null);
 
     categoryFormik.resetForm({
-      values: {
-        category: "",
-        is_active: true,
-      },
+      values: { ...categoryFormik.initialValues },
     });
   };
 
@@ -278,6 +291,14 @@ const QuestionCategoryMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -406,21 +427,45 @@ const QuestionCategoryMaster = () => {
           onSubmit={categoryFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Category"
-            name="category"
-            placeholder="Enter category"
-            value={categoryFormik.values.category}
-            onChange={categoryFormik.handleChange}
-            onBlur={categoryFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={categoryFormik.values.index}
+                onChange={categoryFormik.handleChange}
+                onBlur={categoryFormik.handleBlur}
+              />
 
-          {categoryFormik.touched.category &&
-            categoryFormik.errors.category && (
-              <p className="mt-1 text-xs text-red-500">
-                {categoryFormik.errors.category}
-              </p>
-            )}
+              {categoryFormik.touched.index &&
+                categoryFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {categoryFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Category"
+                name="category"
+                placeholder="Enter category"
+                value={categoryFormik.values.category}
+                onChange={categoryFormik.handleChange}
+                onBlur={categoryFormik.handleBlur}
+              />
+
+              {categoryFormik.touched.category &&
+                categoryFormik.errors.category && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {categoryFormik.errors.category}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button
