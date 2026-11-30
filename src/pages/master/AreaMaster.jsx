@@ -16,6 +16,7 @@ import {
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useAuthData } from "../../context/authContext";
 
 const AreaMaster = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,6 +27,7 @@ const AreaMaster = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [editingAreaId, setEditingAreaId] = useState(null);
+  const {authData} = useAuthData()
 
   // =========================================================
   // FETCH ALL AREAS
@@ -121,7 +123,7 @@ const AreaMaster = () => {
           region_id: Number(values.region_id),
           display_index: values.display_index,
           is_active: values.is_active,
-          created_by: "string",
+          created_by: authData?.user_id,
         };
 
         const response = await CreateUpdateArea(req);
@@ -215,7 +217,7 @@ const AreaMaster = () => {
         region_id: row?.region_id,
         display_index: row?.display_index,
         is_active: nextStatus,
-        created_by: "string",
+        created_by: authData?.user_id,
       };
 
       const response = await CreateUpdateArea(req);
@@ -410,6 +412,7 @@ const AreaMaster = () => {
               <SelectInput
                 label="Region"
                 name="region_id"
+                placeholder={"Select region"}
                 options={regions.map((item) => ({
                   value: item.region_id,
                   label: item.region_name,

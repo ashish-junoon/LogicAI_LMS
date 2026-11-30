@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { showValidationError } from "../../components/utils/common";
+import { useAuthData } from "../../context/authContext";
 
 const ZoneMaster = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -18,6 +19,8 @@ const ZoneMaster = () => {
 
   const [isEdit, setIsEdit] = useState(false);
   const [editingZoneId, setEditingZoneId] = useState(null);
+
+  const {authData} = useAuthData()
 
   // =========================================================
   // FETCH ALL ZONES
@@ -76,7 +79,7 @@ const ZoneMaster = () => {
           zone_name: values.zone_name.trim(),
           is_active: values.is_active,
           display_index: values.display_index,
-          created_by: "string",
+          created_by: authData?.user_id,
         };
 
         const response = await CreateUpdateZone(req);
@@ -167,7 +170,7 @@ const ZoneMaster = () => {
         zone_name: row?.zone_name,
         display_index: row?.display_index,
         is_active: nextStatus,
-        created_by: "string",
+        created_by: authData?.user_id,
       };
 
       const response = await CreateUpdateZone(req);

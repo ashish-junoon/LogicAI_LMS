@@ -36,6 +36,26 @@ export const UpdateUsers = async (req) => {
     }
 }
 
+export const AssignUserToOrganization = async (req) => {
+    try {
+        const response = await api.post("/Admin/AssignUserToOrganization", req);
+        return response.data;
+    } catch (error) {
+        console.error("AssignUserToOrganization:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const GetUserOrganizationAssignments = async (user_id) => {
+    try {
+        const response = await api.get(`/Admin/GetUserOrganizationAssignments/${user_id}`);
+        return response.data;
+    } catch (error) {
+        console.error("GetUserOrganizationAssignments:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
 // ?===========================
 // * USER MANAGEMENT API'S
 // ?===========================
