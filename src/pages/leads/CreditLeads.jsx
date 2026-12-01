@@ -52,8 +52,8 @@ const CreditLeads = () => {
       setError(null);
 
       const requestBody = {
-        role: authData?.role,
-        created_by: authData?.user_id,
+        role_id: authData?.role_id,
+        login_user: authData?.user_id,
         step_status: "5"
       };
 

@@ -1,14 +1,31 @@
 import { useEffect, useState } from "react";
 import Table from "../../components/Table";
-import { GetAllApplications } from "../../api/application";
+import { CustomerDetails, GetAllApplications } from "../../api/application";
 import { useAuthData } from "../../context/authContext";
+import Button from "../../components/utils/Button";
+import Icon from "../../components/utils/Icon";
+import { toast } from "react-toastify";
+import CustomerOverview from "../../components/lead/CustomerOverview";
+import { LeadStatusBadge } from "../../components/utils/common";
 // import { GetAllCustomerDetails } from "../../content/masterData"; // adjust import path as needed
 
 const DraftLeads = () => {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [CustomerDetailsData, setCustomerDetails] = useState(null);
   const [error, setError] = useState(null);
-  const { authData } = useAuthData()
+  const { authData } = useAuthData();
+
+  const STEPFINDER = {
+  0: "REJECTED",
+  1: "DRAFT APPLICATION",
+  2: "PRE PD",
+  3: "PD",
+  4: "LMS NEW LEADS",
+  5: "CREDIT ANALYSIS",
+  6: "TELECALLING & BOOKINGS",
+  7: "DISBURSEMENT",
+};
 
   // Ordered list of steps used to derive the "Pending Step"
   const STEP_CHECKS = [
@@ -24,9 +41,9 @@ const DraftLeads = () => {
   ];
 
   const getPendingStep = (row) => {
-    const pendingSteps = STEP_CHECKS
-      .filter((step) => row[step.key] === false)
-      .map((step) => step.label);
+    const pendingSteps = STEP_CHECKS.filter(
+      (step) => row[step.key] === false,
+    ).map((step) => step.label);
 
     return pendingSteps.length ? pendingSteps.at(-1) : "Completed";
   };
@@ -37,9 +54,9 @@ const DraftLeads = () => {
       setError(null);
 
       const requestBody = {
-        role: authData?.role,
-        created_by: authData?.user_id,
-        step_status: "1,2,3"
+        role_id: authData?.role_id,
+        login_user: authData?.user_id,
+        step_status: "1,2,3",
       };
 
       const response = await GetAllApplications(requestBody);
@@ -51,10 +68,11 @@ const DraftLeads = () => {
           applicationId: item.application_id,
           name: item.business_owner_name,
           phone: item.business_owner_mobile_no,
-          branch: item.branch_name ?? "-",           // not present in API response
+          branch: item.branch_name ?? "-", // not present in API response
           pendingStep: getPendingStep(item),
+          step_status: item?.step_status,
           createdDate: item.created_date,
-          create_by: item.create_by ?? "-",    // not present in API response
+          create_by: item.create_by ?? "-", // not present in API response
           raw: item,
         }));
         setLeads(formatted);
@@ -71,6 +89,46 @@ const DraftLeads = () => {
     }
   };
 
+  const handleViewDetails = async (data) => {
+    const applicationId = data?.applicationId;
+    const customerId = data?.customerId;
+
+    if (!customerId || !applicationId) {
+      setError(
+        "Customer ID and application ID are required to load this lead.",
+      );
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await CustomerDetails({
+        customer_id: customerId,
+        application_id: applicationId,
+        role: authData?.role,
+        created_by: authData?.user_id,
+      });
+
+      if (!response?.status || !response?.data) {
+        throw new Error(
+          response?.message || "Failed to load customer details.",
+        );
+      }
+
+      setCustomerDetails(response.data);
+      console.log(response);
+      
+    } catch (fetchError) {
+      console.error("Error fetching lead details:", fetchError);
+      toast.error(fetchError.message || fetchError.response.message)
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchLeads();
   }, []);
@@ -80,7 +138,22 @@ const DraftLeads = () => {
       name: "S. No",
       selector: (row) => row.index,
       sortable: true,
-      width:'60px'
+      width: "60px",
+    },
+    {
+      name: "Actions",
+      selector: (row) => row.status,
+      sortable: true,
+      center: true,
+      cell: (row) => (
+        <Button
+          onClick={() => handleViewDetails(row)}
+          style="p-0.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center"
+        >
+          <Icon name="FaRegEye" size={15} color="white" />
+          View
+        </Button>
+      ),
     },
     {
       name: "User ID",
@@ -91,27 +164,28 @@ const DraftLeads = () => {
       name: "ApplicationID",
       selector: (row) => row.applicationId,
       sortable: true,
-      width: '150px',
+      width: "150px",
     },
     {
       name: "Name",
       selector: (row) => row.name,
       sortable: true,
     },
-    {
-      name: "Phone",
-      selector: (row) => row.phone,
-      sortable: true,
-    },
+    // {
+    //   name: "Phone",
+    //   selector: (row) => row.phone,
+    //   sortable: true,
+    // },
     {
       name: "Branch",
       selector: (row) => row.branch,
       sortable: true,
-      width: '200px',
+      width: "200px",
     },
     {
-      name: "Pending Step",
-      selector: (row) => row.pendingStep,
+      name: "Step Status",
+      selector: (row) => row.step_status,
+      cell: (row) => <LeadStatusBadge status={STEPFINDER[row.step_status]} />,
       sortable: true,
     },
     {
@@ -125,6 +199,10 @@ const DraftLeads = () => {
       sortable: true,
     },
   ];
+
+  if(CustomerDetailsData){
+    return <CustomerOverview data={CustomerDetailsData} onClose={()=> setCustomerDetails(null)} />
+  }
 
   return (
     <>
@@ -148,19 +226,17 @@ const DraftLeads = () => {
 
         {/* error state */}
         {error && !loading && (
-          <div className="px-4 py-2 mt-3 text-sm text-red-600">
-            {error}
-          </div>
+          <div className="px-4 py-2 mt-3 text-sm text-red-600">{error}</div>
         )}
 
         {/* table data */}
-        <Table
-          data={leads}
-          columns={columns}
-          progressPending={loading}
-        />
+        <Table data={leads} columns={columns} progressPending={loading} />
       </div>
+      {/* {
+        CustomerDetailsData && <CustomerOverview data={CustomerDetailsData} />
+      } */}
     </>
+
   );
 };
 

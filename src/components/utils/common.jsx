@@ -94,7 +94,9 @@ export default function Avatar({
         className={[
           "flex shrink-0 items-center justify-center rounded-full overflow-hidden font-semibold text-white",
           SIZES[size] || SIZES.md,
-          image ? "bg-gray-100 cursor-pointer hover:opacity-80" : colorFor(name),
+          image
+            ? "bg-gray-100 cursor-pointer hover:opacity-80"
+            : colorFor(name),
           ring ? "ring-2 ring-white/80" : "",
         ].join(" ")}
       >
@@ -144,7 +146,6 @@ export default function Avatar({
   );
 }
 
-
 const STYLES = {
   success: "bg-green-50 text-green-700",
   warning: "bg-amber-50 text-amber-700",
@@ -166,7 +167,7 @@ const BADGE_STATUS = {
   5: "Credit Analysis",
   6: "Telecalling / Bookings",
   7: "Disbursement",
-}
+};
 
 export const convertFileToBase64 = (file) => {
   return new Promise((resolve, reject) => {
@@ -182,17 +183,14 @@ export const convertFileToBase64 = (file) => {
 export const downloadBase64File = (
   base64,
   fileName = "download.zip",
-  mimeType = "application/zip"
+  mimeType = "application/zip",
 ) => {
   try {
     if (!base64) {
       throw new Error("Base64 data is empty");
     }
 
-    const cleanBase64 = base64.replace(
-      /^data:[^;]+;base64,/,
-      ""
-    );
+    const cleanBase64 = base64.replace(/^data:[^;]+;base64,/, "");
 
     const byteCharacters = atob(cleanBase64);
     const byteNumbers = new Uint8Array(byteCharacters.length);
@@ -220,31 +218,42 @@ export const downloadBase64File = (
 export const showValidationError = (error, formik = null, field = null) => {
   const errors = error.response?.data?.errors;
   if (errors) {
-    Object.values(errors).flat().forEach((message) => {
-      formik ? formik.setFieldError(field, message) : toast.error(message);
-    });
+    Object.values(errors)
+      .flat()
+      .forEach((message) => {
+        formik ? formik.setFieldError(field, message) : toast.error(message);
+      });
   } else {
-    const err = error.message || "Something went wrong while verifying account number";
+    const err =
+      error.message || "Something went wrong while verifying account number";
     formik ? formik.setFieldError(field, err) : toast.error(err);
   }
-}
+};
 
-export function StatusBadge({ label, variant = "neutral", dot = true, app_status=0 }) {
+export function StatusBadge({
+  label,
+  variant = "neutral",
+  dot = true,
+  app_status = 0,
+}) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-white text-blue-700 || STYLES.neutral}`}
     >
-      {dot && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_STYLES[variant] || DOT_STYLES.neutral}`} />}
+      {dot && (
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_STYLES[variant] || DOT_STYLES.neutral}`}
+        />
+      )}
       {BADGE_STATUS?.[app_status]}
     </span>
   );
 }
 
-
 export const mask = (value) => {
-  if(!value) return "";
-  return "X".repeat(value?.length - 4) + value?.slice(-4)
-}
+  if (!value) return "";
+  return "X".repeat(value?.length - 4) + value?.slice(-4);
+};
 
 export const formatDate = (date) => {
   if (!date) return "";
@@ -271,3 +280,41 @@ export const formatDate = (date) => {
 
   return date;
 };
+
+export const formatCurrency = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
+  
+export const STATUS = {
+  DRAFT: "Draft",
+  PENDING_PD: "Pending PD",
+  PD_DONE: "PD Completed",
+  CREDIT_REVIEW: "Credit Review",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  DISBURSED: "Disbursed",
+};
+
+export const STATUS_STYLES = {
+  [STATUS.DRAFT]: "bg-ink-100 text-ink-600",
+  [STATUS.PENDING_PD]: "bg-signal-50 text-signal-600",
+  [STATUS.PD_DONE]: "bg-primary-100 text-primary-700",
+  [STATUS.CREDIT_REVIEW]: "bg-blue-50 text-blue-700",
+  [STATUS.APPROVED]: "bg-emerald-50 text-emerald-700",
+  [STATUS.REJECTED]: "bg-rose-50 text-rose-700",
+  [STATUS.DISBURSED]: "bg-primary-700 text-white",
+};
+
+export const LeadStatusBadge = ({ status }) => (
+  <span
+    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
+      STATUS_STYLES[status] || "bg-ink-100 text-ink-600"
+    }`}
+  >
+    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
+    {status}
+  </span>
+);

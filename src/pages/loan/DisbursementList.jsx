@@ -19,8 +19,8 @@ const DisbursementList = () => {
   const fetchDisbursementLeads = async () => {
     try {
       const response = await GetAllApplications({
-        role: authData?.role,
-        created_by: authData?.user_id,
+        role_id: authData?.role_id,
+        login_user: authData?.user_id,
         step_status: "7"
       });
 

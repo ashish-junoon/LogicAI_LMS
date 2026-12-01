@@ -179,12 +179,6 @@ const noPermissionRequired = [
   "/product-leads-detail",
   "/collection-details",
 
-  "/master/business-trade-master",
-  "/master/department-master",
-  "/master/zone-master",
-  "/master/region-master",
-  "/master/area-master",
-
   "/emi-details"
 ];
 
