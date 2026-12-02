@@ -407,7 +407,7 @@ const ZoneMaster = () => {
             <Button
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
-              disabled={!zoneFormik.isValid || zoneFormik.isSubmitting}
+              disabled={zoneFormik.isSubmitting}
               style="
                 bg-primary
                 text-white

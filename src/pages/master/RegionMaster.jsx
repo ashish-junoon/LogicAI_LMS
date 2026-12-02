@@ -503,7 +503,7 @@ const RegionMaster = () => {
             <Button
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
-              disabled={!regionFormik.isValid || regionFormik.isSubmitting}
+              disabled={regionFormik.isSubmitting}
               style="
                 bg-primary
                 text-white

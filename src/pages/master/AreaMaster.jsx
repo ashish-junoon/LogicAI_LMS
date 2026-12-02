@@ -480,7 +480,7 @@ const AreaMaster = () => {
             <Button
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
-              disabled={!areaFormik.isValid || areaFormik.isSubmitting}
+              disabled={areaFormik.isSubmitting}
               style="
                 bg-primary
                 text-white

@@ -899,6 +899,41 @@ export const CreateTelecallerQuestion = async (req) => {
     }
 }
 
+// ?===========================
+// * COUNTRY MASTER API'S
+// ?===========================
+
+export const GetAllOccupation = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllOccupation", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllOccupation:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdateOccupation = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdateOccupation", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdateOccupation:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreateOccupation = async (req) => {
+    try {
+        const response = await api.post("/Master/CreateOccupation", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreateOccupation:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+
 
 // ?===========================
 // * COUNTRY MASTER API'S
