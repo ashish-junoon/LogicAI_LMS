@@ -6,6 +6,7 @@ import officepulselogo2 from "../assets/img/officepulselogo2.png";
 import officepulsefav2 from "../assets/img/officepulsefav2.png";
 import { useAuthData } from "../context/authContext";
 import { GetPagePermission } from "../api/userApi";
+import LOGO from "../assets/img/logo.jpeg"
 
 export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggleSidebar,}) {
   
@@ -192,14 +193,15 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
         >
           {/* Full Logo */}
           {!collapsed ? (
-            <div className="flex w-full items-center">
+            <div className="flex w-full h-full overflow-hidden items-center">
               <img
-                src={officepulselogo2}
+                // src={officepulselogo2}
+                src={LOGO}
                 alt="OfficePulse"
                 className="
                   h-auto
-                  max-h-[42px]
-                  w-[140px]
+                  max-h-[120px]
+                  w-[200px]
                   object-contain
                   object-left
                 "

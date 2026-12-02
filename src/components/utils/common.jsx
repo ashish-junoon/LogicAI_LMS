@@ -282,7 +282,20 @@ export const mask = (value) => {
 // };
 
 export function formatDate(value) {
-  return new Date(value).toLocaleDateString("en-IN", {
+  if (!value) return "-";
+
+  const [datePart] = value.split(" ");
+  const [day, month, year] = datePart.split("-");
+
+  const date = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+  );
+
+  if (isNaN(date.getTime())) return "-";
+
+  return date.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",

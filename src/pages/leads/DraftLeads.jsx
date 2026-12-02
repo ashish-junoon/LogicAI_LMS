@@ -17,7 +17,7 @@ const DraftLeads = () => {
   const { authData } = useAuthData();
 
   const STEPFINDER = {
-    1: "DRAFT APPLICATION",
+    1: "DRAFT",
     2: "PRE PD",
     3: "PD",
     4: "LMS NEW LEADS",
@@ -160,7 +160,7 @@ const DraftLeads = () => {
     },
     {
       name: "Name",
-      selector: (row) => row.full_name,
+      selector: (row) => row.full_name || row.business_owner_name,
       sortable: true,
     },
     // {
@@ -176,18 +176,33 @@ const DraftLeads = () => {
     },
     {
       name: "Step Status",
+      width:"200px",
       selector: (row) => row.step_status,
       cell: (row) => <LeadStatusBadge status={STEPFINDER[row.step_status]} />,
       sortable: true,
     },
     {
       name: "Created Date",
+      width: "150px",
       selector: (row) => formatDate(row.created_date),
       sortable: true,
     },
     {
       name: "Created By",
+      width: "150px",
       selector: (row) => row.create_by,
+      sortable: true,
+    },
+    {
+      name: "Updated Date",
+      width: "150px",
+      selector: (row) => formatDate(row.updated_date),
+      sortable: true,
+    },
+    {
+      name: "Updated By",
+      width: "150px",
+      selector: (row) => row.updated_by,
       sortable: true,
     },
   ];
