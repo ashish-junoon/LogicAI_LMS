@@ -2,7 +2,7 @@ import { RiCheckLine } from "react-icons/ri";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import MaskedValue from "../../components/utils/MaskedValue";
-import { formatCurrency } from "../utils/common";
+import { formatCurrency, formatDate } from "../utils/common";
 import Button from "../utils/Button";
 import { GrClose } from "react-icons/gr";
 
@@ -233,8 +233,8 @@ const PreviewField = ({ label, value, span = "" }) => (
 );
 
 const PreviewSection = ({ title, children }) => (
-  <section className="border border-ink-100 rounded-lg overflow-hidden bg-white">
-    <div className="px-3 py-2 bg-ink-50/70 border-b border-ink-100">
+  <section className="border border-ink-200 rounded-lg overflow-hidden bg-white">
+    <div className="px-3 py-2 bg-ink-200/60 border-b border-ink-100">
       <h3 className="text-xs font-bold text-ink-800">{title}</h3>
     </div>
 
@@ -275,6 +275,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
 
   const responseData = apiResponse ?? {};
 
+  const nodes = responseData?.workflowNodes?.[0] ?? {};
   const applicant = responseData?.personalKyc?.[0] ?? {};
   const marketSurvey = responseData?.marketSurvey?.[0] ?? {};
   const businessDetails = responseData?.businessDetails?.[0] ?? {};
@@ -336,18 +337,22 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
     // Applicant
     fullName: applicant.full_name,
     fatherName: applicant.father_name,
-    dob: applicant.dob,
+    dob: formatDate(applicant.dob),
     gender: applicant.gender,
     maritalStatus: applicant.marital_status,
     mobile: <MaskedValue value={marketSurvey.business_owner_mobile_no} />,
     email: applicant.email_id,
-    pan: applicant.pan_number,
-    aadhaar: applicant.uid_number,
+    pan:  <MaskedValue value={applicant.pan_number}/>,
+    aadhaar:  <MaskedValue value={applicant.uid_number} />,
+    alternate_mobile: <MaskedValue value={applicant.alternate_mobile} />,
+    whatsapp_no: <MaskedValue value={applicant.whatsapp_no} />,
 
     // KYC
     kycDocumentType: applicant.primary_document_type,
     kycAadhaar: <MaskedValue value={applicant.uid_number} />,
     kycPan: <MaskedValue value={applicant.pan_number} />,
+    isPanVerified: nodes.is_pan_verified,
+    isAadhaarVerified: nodes.is_aadhaar_verified,
 
     // Address
     addressLine: address.current_address || address.permanent_address,
@@ -391,7 +396,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
     businessPincode: marketSurvey.pin_code,
     businessState: marketSurvey.state,
     interestedLoanAmount: marketSurvey.loan_amount,
-    ownerPan: applicant.pan_number,
+    ownerPan: <MaskedValue value={applicant.pan_number} />,
     nextMeetingDate: marketSurvey.next_meeting_date,
     remark: marketSurvey.market_survey_observations,
 
@@ -473,8 +478,8 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             <PreviewField label="Date of Birth" value={data.dob} />
             <PreviewField label="Gender" value={data.gender} />
             <PreviewField label="Mobile Number" value={data.mobile} />
-            <PreviewField label="Alternate Number" value={applicant.alternate_mobile} />
-            <PreviewField label="WhatsApp Number" value={applicant.whatsapp_no} />
+            <PreviewField label="Alternate Number" value={data.alternate_mobile} />
+            <PreviewField label="WhatsApp Number" value={data.whatsapp_no} />
             <PreviewField label="Email" value={data.email} />
             <PreviewField label="Marital Status" value={applicant.marital_status} />
             {applicant?.religion_name && <PreviewField label="Religion Name" value={applicant.religion_name} />}
@@ -511,9 +516,11 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
         ------------------------------------------------ */}
         <PreviewSection title="KYC Details">
           <PreviewGrid>
-            <PreviewField label="KYC Document" value={data.kycDocumentType} />
+            {/* <PreviewField label="KYC Document" value={data.kycDocumentType} /> */}
+            <PreviewField label="KYC Document" value={"AADHAAR/PAN"} />
             <PreviewField label="Aadhaar Number" value={data.kycAadhaar} />
-            <PreviewField label="PAN Number" value={data.kycPan} />
+            <PreviewField label="PAN Status" value={data.isPanVerified ? "verified" : "-"} />
+            <PreviewField label="Aadhaar Status" value={data.isAadhaarVerified ? "verified" : "-"} />
           </PreviewGrid>
         </PreviewSection>
 
@@ -828,7 +835,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                   <p className="mt-0.5 truncate text-xs font-semibold text-ink-800">
                     {ref.name || "—"}
                   </p>
-                  <p className="text-[10px] text-ink-500">{ref.mobile || "—"}</p>
+                  <p className="text-[10px] text-ink-500">{<MaskedValue value={ref.mobile} /> || "—"}</p>
                   {ref.address && (
                     <p className="mt-1 text-[10px] text-ink-400 leading-snug">
                       {ref.address}

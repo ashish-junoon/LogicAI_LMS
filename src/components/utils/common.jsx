@@ -255,31 +255,39 @@ export const mask = (value) => {
   return "X".repeat(value?.length - 4) + value?.slice(-4);
 };
 
-export const formatDate = (date) => {
-  if (!date) return "";
+// export const formatDate = (date) => {
+//   if (!date) return "";
 
-  // Already DD/MM/YYYY
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(date)) {
-    return date;
-  }
+//   // Already DD/MM/YYYY
+//   if (/^\d{2}\/\d{2}\/\d{4}$/.test(date)) {
+//     return date;
+//   }
 
-  // YYYYMMDD
-  if (/^\d{8}$/.test(date)) {
-    return `${date.slice(6, 8)}/${date.slice(4, 6)}/${date.slice(0, 4)}`;
-  }
+//   // YYYYMMDD
+//   if (/^\d{8}$/.test(date)) {
+//     return `${date.slice(6, 8)}/${date.slice(4, 6)}/${date.slice(0, 4)}`;
+//   }
 
-  // Valid date string
-  const parsedDate = new Date(date);
-  if (!Number.isNaN(parsedDate.getTime())) {
-    const day = String(parsedDate.getDate()).padStart(2, "0");
-    const month = String(parsedDate.getMonth() + 1).padStart(2, "0");
-    const year = parsedDate.getFullYear();
+//   // Valid date string
+//   const parsedDate = new Date(date);
+//   if (!Number.isNaN(parsedDate.getTime())) {
+//     const day = String(parsedDate.getDate()).padStart(2, "0");
+//     const month = String(parsedDate.getMonth() + 1).padStart(2, "0");
+//     const year = parsedDate.getFullYear();
 
-    return `${day}/${month}/${year}`;
-  }
+//     return `${day}/${month}/${year}`;
+//   }
 
-  return date;
-};
+//   return date;
+// };
+
+export function formatDate(value) {
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export const formatCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -288,33 +296,13 @@ export const formatCurrency = (value) =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
   
-export const STATUS = {
-  DRAFT: "Draft",
-  PENDING_PD: "Pending PD",
-  PD_DONE: "PD Completed",
-  CREDIT_REVIEW: "Credit Review",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  DISBURSED: "Disbursed",
-};
-
-export const STATUS_STYLES = {
-  [STATUS.DRAFT]: "bg-ink-100 text-ink-600",
-  [STATUS.PENDING_PD]: "bg-signal-50 text-signal-600",
-  [STATUS.PD_DONE]: "bg-primary-100 text-primary-700",
-  [STATUS.CREDIT_REVIEW]: "bg-blue-50 text-blue-700",
-  [STATUS.APPROVED]: "bg-emerald-50 text-emerald-700",
-  [STATUS.REJECTED]: "bg-rose-50 text-rose-700",
-  [STATUS.DISBURSED]: "bg-primary-700 text-white",
-};
 
 export const LeadStatusBadge = ({ status }) => (
   <span
-    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
-      STATUS_STYLES[status] || "bg-ink-100 text-ink-600"
-    }`}
+    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-primary-100 text-primary-600`}
   >
     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
     {status}
   </span>
 );
+

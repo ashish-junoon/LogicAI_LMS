@@ -6,7 +6,7 @@ import Button from "../../components/utils/Button";
 import Icon from "../../components/utils/Icon";
 import { toast } from "react-toastify";
 import CustomerOverview from "../../components/lead/CustomerOverview";
-import { LeadStatusBadge } from "../../components/utils/common";
+import { formatDate, LeadStatusBadge } from "../../components/utils/common";
 // import { GetAllCustomerDetails } from "../../content/masterData"; // adjust import path as needed
 
 const DraftLeads = () => {
@@ -17,14 +17,14 @@ const DraftLeads = () => {
   const { authData } = useAuthData();
 
   const STEPFINDER = {
-  0: "REJECTED",
-  1: "DRAFT APPLICATION",
-  2: "PRE PD",
-  3: "PD",
-  4: "LMS NEW LEADS",
-  5: "CREDIT ANALYSIS",
-  6: "TELECALLING & BOOKINGS",
-  7: "DISBURSEMENT",
+    1: "DRAFT APPLICATION",
+    2: "PRE PD",
+    3: "PD",
+    4: "LMS NEW LEADS",
+    5: "CREDIT ANALYSIS",
+    6: "TELECALLING & BOOKINGS",
+    7: "DISBURSEMENT",
+    8: "REJECTED",
 };
 
   // Ordered list of steps used to derive the "Pending Step"
@@ -64,17 +64,9 @@ const DraftLeads = () => {
       if (response?.status && Array.isArray(response.data)) {
         const formatted = response.data.map((item, idx) => ({
           index: idx + 1,
-          customerId: item.customer_id,
-          applicationId: item.application_id,
-          name: item.business_owner_name,
-          phone: item.business_owner_mobile_no,
-          branch: item.branch_name ?? "-", // not present in API response
-          pendingStep: getPendingStep(item),
-          step_status: item?.step_status,
-          createdDate: item.created_date,
-          create_by: item.create_by ?? "-", // not present in API response
-          raw: item,
+          ...item
         }));
+
         setLeads(formatted);
       } else {
         setLeads([]);
@@ -90,8 +82,8 @@ const DraftLeads = () => {
   };
 
   const handleViewDetails = async (data) => {
-    const applicationId = data?.applicationId;
-    const customerId = data?.customerId;
+    const applicationId = data?.application_id;
+    const customerId = data?.customer_id;
 
     if (!customerId || !applicationId) {
       setError(
@@ -138,37 +130,37 @@ const DraftLeads = () => {
       name: "S. No",
       selector: (row) => row.index,
       sortable: true,
-      width: "60px",
+      width: "100px",
     },
     {
       name: "Actions",
-      selector: (row) => row.status,
+      selector: (row) => row.step_status,
       sortable: true,
       center: true,
       cell: (row) => (
         <Button
           onClick={() => handleViewDetails(row)}
-          style="p-0.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center"
+          style="p-0.5 px-1 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center"
         >
-          <Icon name="FaRegEye" size={15} color="white" />
-          View
+          <Icon name="FaRegFolderOpen" size={13} color="white" />
+          {/* View */}
         </Button>
       ),
     },
     {
-      name: "User ID",
-      selector: (row) => row.customerId,
+      name: "Customer ID",
+      selector: (row) => row.customer_id,
       sortable: true,
     },
     {
-      name: "ApplicationID",
-      selector: (row) => row.applicationId,
+      name: "Application ID",
+      selector: (row) => row.application_id,
       sortable: true,
       width: "150px",
     },
     {
       name: "Name",
-      selector: (row) => row.name,
+      selector: (row) => row.full_name,
       sortable: true,
     },
     // {
@@ -178,7 +170,7 @@ const DraftLeads = () => {
     // },
     {
       name: "Branch",
-      selector: (row) => row.branch,
+      selector: (row) => row.branch_name,
       sortable: true,
       width: "200px",
     },
@@ -190,7 +182,7 @@ const DraftLeads = () => {
     },
     {
       name: "Created Date",
-      selector: (row) => row.createdDate.split(" ")[0],
+      selector: (row) => formatDate(row.created_date),
       sortable: true,
     },
     {
