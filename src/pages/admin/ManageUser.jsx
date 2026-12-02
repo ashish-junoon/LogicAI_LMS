@@ -17,12 +17,17 @@ import {
   CreateUsers,
   UpdateUsers,
   GetAllRoles,
+  AssignUserToOrganization,
+  GetUserOrganizationAssignments,
 } from "../../api/userApi.js";
 import {
   GetAllBranches,
   GetAllDepartments,
   GetAllDesignations,
   GetAllGenders,
+  GetAllZones,
+  GetAllRegions,
+  GetAllAreas,
 } from "../../api/mastersApi.js";
 import { Link } from "react-router-dom";
 import { useAuthData } from "../../context/authContext.jsx";
@@ -37,7 +42,7 @@ const initialValues = {
   mobile: "",
   aadhaar_number: "",
   pan_number: "",
-  branch: "",
+  branch: "0",
   department: "",
   designation: "",
   role: "",
@@ -58,6 +63,35 @@ const ManageUser = () => {
   const [branchOptions, setbranchOptions] = useState([]);
   const [roleOptions, setroleOptions] = useState([]);
   const [genderOptions, setgenderOptions] = useState([]);
+
+  // To Assign Organisation
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedAssignUser, setSelectedAssignUser] = useState(null);
+  const [isAssignLoading, setIsAssignLoading] = useState(false);
+
+  const [assignmentList, setAssignmentList] = useState([]);
+  const [isAssignmentEdit, setIsAssignmentEdit] = useState(false);
+  const [isAssignmentFetching, setIsAssignmentFetching] = useState(false);
+
+  const [zoneOptions, setZoneOptions] = useState([]);
+  const [regionOptions, setRegionOptions] = useState([]);
+  const [areaOptions, setAreaOptions] = useState([]);
+
+  const [isdisable, setIsDisable] = useState({
+    zone: false,
+    region: false,
+    area: false,
+    branch: false,
+  });
+
+  const [assignValues, setAssignValues] = useState({
+    assignment_id: 0,
+    zone_id: "",
+    region_id: "",
+    area_id: "",
+    branch_id: "",
+    is_active: true,
+  });
 
   const { authData } = useAuthData();
 
@@ -183,6 +217,7 @@ const ManageUser = () => {
         response?.data?.map((item, index) => ({
           value: item?.id,
           label: item?.branch_name,
+          area_id: item?.area_id,
           sn: index + 1,
         })) || [];
 
@@ -202,6 +237,63 @@ const ManageUser = () => {
     fetchAllRoles();
     fetchAllGenders();
   }, []);
+
+  const fetchOrganisationMasters = async () => {
+    try {
+      const [zones, regions, areas] = await Promise.all([
+        GetAllZones(),
+        GetAllRegions(),
+        GetAllAreas(),
+      ]);
+
+      setZoneOptions(
+        (zones?.data || [])
+          .filter((item) => item.is_active)
+          .map((item) => ({
+            label: item.zone_name,
+            value: String(item.zone_id),
+          })),
+      );
+
+      setRegionOptions(
+        (regions?.data || [])
+          .filter((item) => item.is_active)
+          .map((item) => ({
+            label: item.region_name,
+            value: String(item.region_id),
+            zone_id: item.zone_id,
+          })),
+      );
+
+      setAreaOptions(
+        (areas?.data || [])
+          .filter((item) => item.is_active)
+          .map((item) => ({
+            label: item.area_name,
+            value: String(item.area_id),
+            region_id: item.region_id,
+          })),
+      );
+    } catch (error) {
+      showValidationError(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrganisationMasters();
+  }, []);
+
+  const filteredRegions = regionOptions.filter(
+    (item) => Number(item.zone_id) === Number(assignValues.zone_id),
+  );
+
+  const filteredAreas = areaOptions.filter(
+    (item) => Number(item.region_id) === Number(assignValues.region_id),
+  );
+
+  const filteredBranch = branchOptions.filter(
+    (item) => Number(item.area_id) === Number(assignValues.area_id),
+  );
 
   // GET ALL USERS
   const fetchAllUsers = useCallback(async () => {
@@ -259,11 +351,11 @@ const ManageUser = () => {
         .required("PAN number is required")
         .matches(/^[A-Z]{5}[0-9]{4}[A-Z]$/, "Enter a valid PAN number"),
 
-      branch: Yup.string().required("Please select branch"),
-      department: Yup.string().required("Please select department"),
-      designation: Yup.string().required("Please select designation"),
-      role: Yup.string().required("Please select role"),
-      user_type: Yup.string().required("Please select user type"),
+      // branch: Yup.string().required("Please select branch"),
+      // department: Yup.string().required("Please select department"),
+      // designation: Yup.string().required("Please select designation"),
+      // role: Yup.string().required("Please select role"),
+      // user_type: Yup.string().required("Please select user type"),
 
       report_view: Yup.string()
         .oneOf(["true", "false"])
@@ -315,7 +407,19 @@ const ManageUser = () => {
           setIsEdit(false);
           setEditingUserId(null);
 
+          if (editingUserId) {
+            await handleAssignOrganisation({
+              ...req,
+              user_id: editingUserId,
+            });
+
+            await fetchUserOrganizationAssignments(editingUserId);
+          }
+
           await fetchAllUsers();
+          console.log(req);
+          console.log(response);
+          console.log(editingUserId);
         } else {
           toast.info(
             response?.message ||
@@ -435,6 +539,332 @@ const ManageUser = () => {
     }
   };
 
+  // const handleAssignOrganisation = async (row) => {
+  //   setSelectedAssignUser(row);
+  //   setIsAssignmentEdit(false);
+
+  //   setAssignValues({
+  //     assignment_id: 0,
+  //     zone_id: "",
+  //     region_id: "",
+  //     area_id: "",
+  //     branch_id: "",
+  //     is_active: true,
+  //   });
+
+  //   setIsAssignModalOpen(true);
+
+  //   await fetchUserOrganizationAssignments(row?.user_id);
+  // };
+
+  const handleAssignOrganisation = async (row) => {
+    setSelectedAssignUser(row);
+    setIsAssignmentEdit(false);
+
+    const initialAssignment = {
+      assignment_id: 0,
+      zone_id: "",
+      region_id: "",
+      area_id: "",
+      branch_id: "",
+      is_active: true,
+    };
+
+    const { disableConfig, values } = getRoleAssignmentConfig(
+      row?.role_id,
+      initialAssignment,
+    );
+
+    setIsDisable(disableConfig);
+    setAssignValues(values);
+
+    setIsAssignModalOpen(true);
+
+    await fetchUserOrganizationAssignments(row?.user_id);
+  };
+
+  const handleSubmitAssignOrganisation = async (e) => {
+    e.preventDefault();
+
+    // if (
+    //   !assignValues.zone_id ||
+    //   !assignValues.region_id ||
+    //   !assignValues.area_id ||
+    //   !assignValues.branch_id
+    // ) {
+    //   toast.warning("Please select all organisation details!");
+    //   return;
+    // }
+
+    if (!assignValues.zone_id) {
+      toast.warning("Please select atleast one organisation!");
+      return;
+    }
+
+    const payload = {
+      assignment_id: Number(assignValues.assignment_id) || 0,
+      user_id: selectedAssignUser?.user_id,
+      role_id: Number(selectedAssignUser?.role_id) || 0,
+      zone_id: Number(assignValues.zone_id),
+      region_id: Number(assignValues.region_id),
+      area_id: Number(assignValues.area_id),
+      branch_id: Number(assignValues.branch_id),
+      assigned_by: authData?.user_id,
+      is_active: Boolean(assignValues.is_active),
+    };
+
+    try {
+      setIsAssignLoading(true);
+
+      const response = await AssignUserToOrganization(payload);
+
+      if (response?.status) {
+        toast.success(
+          response?.message ||
+            (payload.assignment_id
+              ? "Organisation updated successfully!"
+              : "Organisation assigned successfully!"),
+        );
+
+        setIsAssignmentEdit(false);
+
+        await fetchUserOrganizationAssignments(selectedAssignUser?.user_id);
+      } else {
+        toast.info(response?.message || "Unable to save organisation!");
+      }
+    } catch (error) {
+      console.error("Save organisation assignment:", error);
+      showValidationError(error);
+    } finally {
+      setIsAssignLoading(false);
+    }
+  };
+
+  const getRoleAssignmentConfig = (roleId, currentValues = {}) => {
+    const disableConfig = {
+      zone: false,
+      region: false,
+      area: false,
+      branch: false,
+    };
+
+    const values = { ...currentValues };
+
+    if (Number(roleId) === 3) {
+      disableConfig.region = true;
+      disableConfig.area = true;
+      disableConfig.branch = true;
+
+      values.region_id = "";
+      values.area_id = "";
+      values.branch_id = "";
+    } else if (Number(roleId) === 4) {
+      disableConfig.area = true;
+      disableConfig.branch = true;
+
+      values.area_id = "";
+      values.branch_id = "";
+    } else if (Number(roleId) === 5) {
+      disableConfig.branch = true;
+
+      values.branch_id = "";
+    }
+
+    return { disableConfig, values };
+  };
+
+  //   const handleEditAssignment = (row) => {
+  //     setIsAssignmentEdit(true);
+
+  //     const roleId = Number(row?.role_id);
+
+  //     // Set dropdown disable permissions based on role
+  //     const disableConfig = {
+  //       zone: false,
+  //       region: false,
+  //       area: false,
+  //       branch: false,
+  //     };
+
+  //     if (roleId === 3) {
+  //   disableConfig.region = true;
+  //   disableConfig.area = true;
+  //   disableConfig.branch = true;
+
+  //   setAssignValues((prev) => ({
+  //     ...prev,
+  //     region_id: "",
+  //     area_id: "",
+  //     branch_id: "",
+  //   }));
+  // } else if (roleId === 4) {
+  //   disableConfig.area = true;
+  //   disableConfig.branch = true;
+
+  //   setAssignValues((prev) => ({
+  //     ...prev,
+  //     area_id: "",
+  //     branch_id: "",
+  //   }));
+  // } else if (roleId === 5) {
+  //   disableConfig.branch = true;
+
+  //   setAssignValues((prev) => ({
+  //     ...prev,
+  //     branch_id: "",
+  //   }));
+  // }
+
+  //     setIsDisable(disableConfig);
+
+  //     setAssignValues({
+  //       assignment_id: Number(row?.assignment_id) || 0,
+  //       zone_id: String(row?.zone_id ?? ""),
+  //       region_id: String(row?.region_id ?? ""),
+  //       area_id: String(row?.area_id ?? ""),
+  //       branch_id: String(row?.branch_id ?? ""),
+  //       // is_active:
+  //       //   row?.is_active === true ||
+  //       //   row?.is_active === 1 ||
+  //       //   row?.is_active === "true",
+  //       is_active: [true, 1, "1", "true"].includes(row?.is_active),
+  //     });
+  //   };
+
+  const handleEditAssignment = (row) => {
+    const initialAssignment = {
+      assignment_id: Number(row?.assignment_id) || 0,
+      zone_id: String(row?.zone_id ?? ""),
+      region_id: String(row?.region_id ?? ""),
+      area_id: String(row?.area_id ?? ""),
+      branch_id: String(row?.branch_id ?? ""),
+      is_active: [true, 1, "1", "true"].includes(row?.is_active),
+    };
+
+    const { disableConfig, values } = getRoleAssignmentConfig(
+      row?.role_id,
+      initialAssignment,
+    );
+
+    setIsDisable(disableConfig);
+    setAssignValues(values);
+    setIsAssignmentEdit(true);
+  };
+
+  //   const handleAddNewAssignment = (selectedAssignUser) => {
+  //     // Set dropdown disable permissions based on role
+  //     const disableConfig = {
+  //       zone: false,
+  //       region: false,
+  //       area: false,
+  //       branch: false,
+  //     };
+  //     const roleId = selectedAssignUser?.role_id;
+  //     // if (roleId === 3) {
+  //     //   disableConfig.region = true;
+  //     //   disableConfig.area = true;
+  //     //   disableConfig.branch = true;
+  //     // } else if (roleId === 4) {
+  //     //   disableConfig.area = true;
+  //     //   disableConfig.branch = true;
+  //     // } else if (roleId === 5) {
+  //     //   disableConfig.branch = true;
+  //     // }
+
+  //     if (roleId === 3) {
+  //   disableConfig.region = true;
+  //   disableConfig.area = true;
+  //   disableConfig.branch = true;
+
+  //   setAssignValues((prev) => ({
+  //     ...prev,
+  //     region_id: "",
+  //     area_id: "",
+  //     branch_id: "",
+  //   }));
+  // } else if (roleId === 4) {
+  //   disableConfig.area = true;
+  //   disableConfig.branch = true;
+
+  //   setAssignValues((prev) => ({
+  //     ...prev,
+  //     area_id: "",
+  //     branch_id: "",
+  //   }));
+  // } else if (roleId === 5) {
+  //   disableConfig.branch = true;
+
+  //   setAssignValues((prev) => ({
+  //     ...prev,
+  //     branch_id: "",
+  //   }));
+  // }
+
+  //     setIsDisable(disableConfig);
+
+  //     setIsAssignmentEdit(true);
+
+  //     setAssignValues({
+  //       assignment_id: 0,
+  //       zone_id: "",
+  //       region_id: "",
+  //       area_id: "",
+  //       branch_id: "",
+  //       is_active: true,
+  //     });
+  //   };
+
+  const handleAddNewAssignment = (selectedUser) => {
+    const initialAssignment = {
+      assignment_id: 0,
+      zone_id: "",
+      region_id: "",
+      area_id: "",
+      branch_id: "",
+      is_active: true,
+    };
+
+    const { disableConfig, values } = getRoleAssignmentConfig(
+      selectedUser?.role_id,
+      initialAssignment,
+    );
+
+    setIsDisable(disableConfig);
+    setAssignValues(values);
+    setIsAssignmentEdit(true);
+  };
+
+  const fetchUserOrganizationAssignments = async (userId) => {
+    try {
+      setIsAssignmentFetching(true);
+
+      const response = await GetUserOrganizationAssignments(userId);
+
+      if (response?.status) {
+        const data = response?.data || [];
+
+        setAssignmentList(
+          (Array.isArray(data) ? data : [data]).map((item) => ({
+            ...item,
+            is_active:
+              item?.is_active === true ||
+              item?.is_active === 1 ||
+              item?.is_active === "true",
+          })),
+        );
+      } else {
+        setAssignmentList([]);
+        // toast.info(response?.message || "No assignments found!");
+      }
+    } catch (error) {
+      console.error("Fetch organisation assignments:", error);
+      setAssignmentList([]);
+      showValidationError(error);
+    } finally {
+      setIsAssignmentFetching(false);
+    }
+  };
+
   // VALIDATION ERROR
   const ErrorText = ({ name }) =>
     userFormik.touched[name] && userFormik.errors[name] ? (
@@ -496,17 +926,17 @@ const ManageUser = () => {
       sortable: true,
       width: "130px",
     },
-    {
-      name: "Branch",
-      selector: (row) =>
-        row?.branch ||
-        branchOptions.find(
-          (option) => Number(option.value) === Number(row?.branch),
-        )?.label ||
-        "-",
-      sortable: true,
-      wrap: true,
-    },
+    // {
+    //   name: "Branch",
+    //   selector: (row) =>
+    //     row?.branch ||
+    //     branchOptions.find(
+    //       (option) => Number(option.value) === Number(row?.branch),
+    //     )?.label ||
+    //     "-",
+    //   sortable: true,
+    //   wrap: true,
+    // },
     // {
     //   name: "Department",
     //   selector: (row) =>
@@ -543,6 +973,22 @@ const ManageUser = () => {
     //   center: true,
     //   width: "150px",
     // },
+    {
+      name: "Assign Organisation",
+      center: true,
+      width: "150px",
+      cell: (row) => (
+        <button
+          className="bg-primary text-white px-2 py-1 font-semibold rounded-sm"
+          type="button"
+          onClick={() => handleAssignOrganisation(row)}
+          title="Edit User"
+        >
+          {/* <Icon name="FaEdit" size={18} color="black" /> */}
+          Assign
+        </button>
+      ),
+    },
     {
       name: "Action",
       center: true,
@@ -714,7 +1160,7 @@ const ManageUser = () => {
               <ErrorText name="pan_number" />
             </div>
 
-            <div>
+            {/* <div>
               <SelectInput
                 label="Branch"
                 name="branch"
@@ -725,7 +1171,7 @@ const ManageUser = () => {
                 onBlur={userFormik.handleBlur}
               />
               <ErrorText name="branch" />
-            </div>
+            </div> */}
 
             {/* <div>
               <SelectInput
@@ -857,6 +1303,258 @@ const ManageUser = () => {
             />
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        title={`Assign Organisation`}
+        isOpen={isAssignModalOpen}
+        onClose={() => {
+          setIsAssignModalOpen(false);
+          setSelectedAssignUser(null);
+          setIsAssignmentEdit(false);
+          setAssignmentList([]);
+        }}
+      >
+        <div className="px-0 pt-4 space-y-2">
+          {/* USER DETAILS */}
+          <div className="bg-primary/5 border border-primary/10 rounded-lg p-3">
+            {/* <p className="text-xs text-gray-500">
+              Organisation assignments for
+            </p> */}
+            <p className="font-semibold text-gray-800">
+              {selectedAssignUser?.full_name}
+            </p>
+            <p className="text-xs text-gray-500">
+              {selectedAssignUser?.user_id} | {selectedAssignUser?.role}
+            </p>
+          </div>
+
+          {/* ADD / EDIT FORM */}
+          {isAssignmentEdit && (
+            <form onSubmit={handleSubmitAssignOrganisation}>
+              <div className="border border-gray-300 rounded-lg p-3">
+                <h3 className="font-semibold text-sm mb-4">
+                  {assignValues.assignment_id
+                    ? "Update Organisation Assignment"
+                    : "Add Organisation Assignment"}
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* ZONE */}
+                  <SelectInput
+                    label="Zone"
+                    name="zone_id"
+                    placeholder="Select Zone"
+                    options={zoneOptions}
+                    value={assignValues.zone_id}
+                    disabled={isdisable?.zone}
+                    onChange={(e) => {
+                      setAssignValues((prev) => ({
+                        ...prev,
+                        zone_id: e.target.value,
+                        region_id: "",
+                        area_id: "",
+                        branch_id: "",
+                      }));
+                    }}
+                  />
+
+                  {/* REGION */}
+                  <SelectInput
+                    label="Region"
+                    name="region_id"
+                    placeholder="Select Region"
+                    options={filteredRegions}
+                    value={assignValues.region_id}
+                    onChange={(e) => {
+                      setAssignValues((prev) => ({
+                        ...prev,
+                        region_id: e.target.value,
+                        area_id: "",
+                        branch_id: "",
+                      }));
+                    }}
+                    disabled={!assignValues.zone_id || isdisable?.region}
+                  />
+
+                  {/* AREA */}
+                  <SelectInput
+                    label="Area"
+                    name="area_id"
+                    placeholder="Select Area"
+                    options={filteredAreas}
+                    value={assignValues.area_id}
+                    onChange={(e) => {
+                      setAssignValues((prev) => ({
+                        ...prev,
+                        area_id: e.target.value,
+                        branch_id: "",
+                      }));
+                    }}
+                    disabled={!assignValues.region_id || isdisable?.area}
+                  />
+
+                  {/* BRANCH */}
+                  <SelectInput
+                    label="Branch"
+                    name="branch_id"
+                    placeholder="Select Branch"
+                    options={filteredBranch}
+                    value={assignValues.branch_id}
+                    onChange={(e) => {
+                      setAssignValues((prev) => ({
+                        ...prev,
+                        branch_id: e.target.value,
+                      }));
+                    }}
+                    disabled={!assignValues.area_id || isdisable?.branch}
+                  />
+                </div>
+
+                {/* ASSIGNMENT STATUS */}
+                <div className="mt-4 flex items-center justify-between border border-gray-300 rounded-lg p-3">
+                  <div>
+                    <p className="text-sm font-medium">Assignment Status</p>
+                    <p className="text-xs text-gray-500">
+                      Enable or disable this assignment
+                    </p>
+                  </div>
+
+                  {/* <TogleInput
+                    checked={Boolean(assignValues.is_active)}
+                    onChange={(checked) =>
+                      setAssignValues((prev) => ({
+                        ...prev,
+                        is_active: checked,
+                      }))
+                    }
+                  /> */}
+                  <TogleInput
+                    checked={assignValues.is_active}
+                    onChange={(value) =>
+                      setAssignValues((prev) => ({
+                        ...prev,
+                        is_active:
+                          typeof value === "boolean"
+                            ? value
+                            : (value?.target?.checked ?? false),
+                      }))
+                    }
+                  />
+                </div>
+
+                {/* FORM BUTTONS */}
+                <div className="flex justify-end gap-2 mt-4">
+                  <Button
+                    btnName="Cancel"
+                    type="button"
+                    onClick={() => {
+                      (setIsAssignmentEdit(false), setIsAssignModalOpen(false));
+                    }}
+                    style="border border-gray-200 hover:bg-gray-100 text-sm"
+                  />
+
+                  <Button
+                    btnName={
+                      isAssignLoading
+                        ? "Saving..."
+                        : assignValues.assignment_id
+                          ? "Update Assignment"
+                          : "Save Assignment"
+                    }
+                    type="submit"
+                    disabled={isAssignLoading}
+                    style="bg-primary text-white hover:bg-primary/90 disabled:opacity-50 text-sm"
+                  />
+                </div>
+              </div>
+            </form>
+          )}
+
+          {/* EXISTING ASSIGNMENTS */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-sm">Existing Assignments</h3>
+
+              {!isAssignmentEdit && (
+                <Button
+                  btnName="+ Add Assignment"
+                  type="button"
+                  onClick={() => handleAddNewAssignment(selectedAssignUser)}
+                  style="bg-primary text-white hover:bg-primary/90 text-sm"
+                />
+              )}
+            </div>
+
+            {isAssignmentFetching ? (
+              <div className="text-center py-5 text-sm text-gray-500">
+                Loading assignments...
+              </div>
+            ) : assignmentList.length > 0 ? (
+              <div className="overflow-x-auto border border-gray-300 rounded-lg">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-100">
+                    <tr>
+                      <th className="p-2 text-left">#</th>
+                      <th className="p-2 text-left">Role</th>
+                      <th className="p-2 text-left">Zone</th>
+                      <th className="p-2 text-left">Region</th>
+                      <th className="p-2 text-left">Area</th>
+                      <th className="p-2 text-left">Branch</th>
+                      <th className="p-2 text-center">Assign by</th>
+                      <th className="p-2 text-center">Status</th>
+                      <th className="p-2 text-center">Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {assignmentList.map((item, index) => (
+                      <tr
+                        key={item.assignment_id}
+                        className="border-t hover:bg-gray-50"
+                      >
+                        <td className="p-2">{index + 1}</td>
+                        <td className="p-2">{item.role_name || "-"}</td>
+                        <td className="p-2">{item.zone_name || "-"}</td>
+                        <td className="p-2">{item.region_name || "-"}</td>
+                        <td className="p-2">{item.area_name || "-"}</td>
+                        <td className="p-2">{item.branch_name || "-"}</td>
+                        <td className="p-2">{item.assigned_by || "-"}</td>
+
+                        <td className="p-2 text-center">
+                          {item.is_active ? (
+                            <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                              Active
+                            </span>
+                          ) : (
+                            <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">
+                              Inactive
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="p-2 text-center">
+                          <button
+                            type="button"
+                            onClick={() => handleEditAssignment(item)}
+                            className="text-primary hover:text-primary/70"
+                            title="Edit Assignment"
+                          >
+                            <Icon name="FaEdit" size={17} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-5 border rounded-lg text-sm text-gray-500">
+                No organisation assignments found.
+              </div>
+            )}
+          </div>
+        </div>
       </Modal>
     </>
   );

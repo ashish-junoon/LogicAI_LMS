@@ -697,6 +697,7 @@ const BranchList = () => {
                 value={branchFormik.values.branchOffice_contactNumber}
                 onChange={branchFormik.handleChange}
                 onBlur={branchFormik.handleBlur}
+                maxLength={10}
               />
               <ErrorText name="branchOffice_contactNumber" />
             </div>
@@ -736,6 +737,7 @@ const BranchList = () => {
                 value={branchFormik.values.branch_pin_code}
                 onChange={branchFormik.handleChange}
                 onBlur={branchFormik.handleBlur}
+                maxLength={6}
               />
               <ErrorText name="branch_pin_code" />
             </div>

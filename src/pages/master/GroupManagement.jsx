@@ -323,29 +323,21 @@ const GroupManagement = () => {
       wrap: true,
     },
 
-    {
-      name: "Display Name",
-      selector: (row) => row?.group_display_name || "-",
-      sortable: true,
-      grow: 1,
-      wrap: true,
-    },
+    // {
+    //   name: "Display Name",
+    //   selector: (row) => row?.group_display_name || "-",
+    //   sortable: true,
+    //   grow: 1,
+    //   wrap: true,
+    // },
 
-    {
-      name: "Icon",
-      selector: (row) => row?.group_icon || "-",
-      sortable: true,
-      width: "120px",
-      wrap: true,
-    },
-
-    {
-      name: "Display Index",
-      selector: (row) => row?.group_display_index ?? "-",
-      sortable: true,
-      width: "120px",
-      center: true,
-    },
+    // {
+    //   name: "Icon",
+    //   selector: (row) => row?.group_icon || "-",
+    //   sortable: true,
+    //   width: "120px",
+    //   wrap: true,
+    // },
 
     {
       name: "Description",

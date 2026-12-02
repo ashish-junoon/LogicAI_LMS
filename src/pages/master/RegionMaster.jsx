@@ -16,6 +16,7 @@ import {
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useAuthData } from "../../context/authContext";
 
 const RegionMaster = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,6 +27,7 @@ const RegionMaster = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [editingRegionId, setEditingRegionId] = useState(null);
+  const { authData } = useAuthData();
 
   // =========================================================
   // FETCH ALL REGIONS
@@ -91,6 +93,7 @@ const RegionMaster = () => {
       region_name: "",
       zone_id: "",
       is_active: true,
+      display_index: "",
     },
 
     // enableReinitialize: true,
@@ -116,6 +119,12 @@ const RegionMaster = () => {
       zone_id: Yup.number()
         .required("Please select a zone")
         .moreThan(0, "Please select a valid zone"),
+
+      display_index: Yup.number()
+        .typeError("Display Index must be a number")
+        .required("Display Index is required")
+        .integer("Only whole numbers are allowed")
+        .min(0, "Display Index cannot be negative"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
@@ -126,7 +135,8 @@ const RegionMaster = () => {
           region_name: values.region_name.trim(),
           zone_id: Number(values.zone_id),
           is_active: values.is_active,
-          created_by: "string",
+          display_index: values.display_index,
+          created_by: authData?.user_id,
         };
 
         const response = await CreateUpdateRegion(req);
@@ -192,10 +202,8 @@ const RegionMaster = () => {
       index: row?.display_index ?? "",
       region_name: row?.region_name || "",
       zone_id: row?.zone_id || "",
-      is_active:
-        typeof row?.is_active === "boolean"
-          ? row.is_active
-          : true,
+      display_index: row?.display_index,
+      is_active: typeof row?.is_active === "boolean" ? row.is_active : true,
     });
 
     setIsModalOpen(true);
@@ -212,8 +220,8 @@ const RegionMaster = () => {
       prev.map((item) =>
         item.region_id === row?.region_id
           ? { ...item, is_active: nextStatus }
-          : item
-      )
+          : item,
+      ),
     );
 
     try {
@@ -221,9 +229,10 @@ const RegionMaster = () => {
         region_id: row?.region_id,
         display_index: Number(row?.display_index) || 0,
         region_name: row?.region_name,
+        display_index: row?.display_index,
         zone_id: row?.zone_id,
         is_active: nextStatus,
-        created_by: "string",
+        created_by: authData?.user_id,
       };
 
       const response = await CreateUpdateRegion(req);
@@ -239,8 +248,8 @@ const RegionMaster = () => {
           prev.map((item) =>
             item.region_id === row?.region_id
               ? { ...item, is_active: row?.is_active }
-              : item
-          )
+              : item,
+          ),
         );
 
         toast.info(
@@ -254,8 +263,8 @@ const RegionMaster = () => {
         prev.map((item) =>
           item.region_id === row?.region_id
             ? { ...item, is_active: row?.is_active }
-            : item
-        )
+            : item,
+        ),
       );
 
       console.error("Error updating region status:", error);
@@ -330,11 +339,7 @@ const RegionMaster = () => {
               transition
             "
           >
-            <Icon
-              name="FaEdit"
-              size={16}
-              color="5050b8"
-            />
+            <Icon name="FaEdit" size={16} color="5050b8" />
           </button>
         </div>
       ),
@@ -363,7 +368,6 @@ const RegionMaster = () => {
   return (
     <>
       <div className="flex-1">
-
         {/* HEADER */}
         <div className="flex justify-between items-center px-4">
           <div>
@@ -393,22 +397,13 @@ const RegionMaster = () => {
               text-white
             "
           >
-            <Icon
-              name="RiAddLine"
-              size={15}
-              color="white"
-            />
-
+            <Icon name="RiAddLine" size={15} color="white" />
             Add Region
           </button>
         </div>
 
         {/* TABLE */}
-        <Table
-          data={regions}
-          columns={columns}
-          loading={isLoading}
-        />
+        <Table data={regions} columns={columns} loading={isLoading} />
       </div>
 
       {/* MODAL */}
@@ -508,10 +503,7 @@ const RegionMaster = () => {
             <Button
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
-              disabled={
-                !regionFormik.isValid ||
-                regionFormik.isSubmitting
-              }
+              disabled={!regionFormik.isValid || regionFormik.isSubmitting}
               style="
                 bg-primary
                 text-white
@@ -521,7 +513,6 @@ const RegionMaster = () => {
               "
             />
           </div>
-
         </form>
       </Modal>
     </>

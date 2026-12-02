@@ -6,6 +6,7 @@ import Modal from "../../components/utils/Modal";
 import Icon from "../../components/utils/Icon";
 import { GetAllApplications } from "../../api/application";
 import { useAuthData } from "../../context/authContext";
+import { formatDate } from "../../components/utils/common";
 
 const DisbursementList = () => {
   const [isDisburseModalOpen, setIsDisburseModalOpen] = useState(false);
@@ -19,8 +20,8 @@ const DisbursementList = () => {
   const fetchDisbursementLeads = async () => {
     try {
       const response = await GetAllApplications({
-        role: authData?.role,
-        created_by: authData?.user_id,
+        role_id: authData?.role_id,
+        login_user: authData?.user_id,
         step_status: "7"
       });
 
@@ -29,26 +30,28 @@ const DisbursementList = () => {
       }
 
       setDisbursementData(
-        response.data.map((item) => ({
-          id: item.application_id,
-          loanId: item.application_id || "-",
-          customerId: item.customer_id,
-          applicationId: item.application_id,
-          customerName: item.full_name || item.business_owner_name || "-",
-          loanAmount: Number(item.loan_amount) || 0,
-          interestAmount: Number(item.interest_amount) || 0,
-          totalPayable: Number(item.total_payable) || 0,
-          status: item.status || "Pending",
-          createdDate: item.created_date || "-",
-          createdBy: item.create_by || "-",
-          bankName: item.bank_name || "-",
-          accountNumber: item.account_number || "-",
-          ifscCode: item.ifsc_code || "-",
-          disbursementDate: item.disbursement_date || "",
-          remarks: item.remarks || "",
-          gender: item.gender || "N/A",
-          mobile: item.business_owner_mobile_no || "-",
-          raw: item,
+        response.data.map((item, i) => ({
+          index : i+1,
+          ...item
+          // id: item.application_id,
+          // loanId: item.application_id || "-",
+          // customerId: item.customer_id,
+          // applicationId: item.application_id,
+          // customerName: item.full_name || item.business_owner_name || "-",
+          // loanAmount: Number(item.loan_amount) || 0,
+          // interestAmount: Number(item.interest_amount) || 0,
+          // totalPayable: Number(item.total_payable) || 0,
+          // status: item.status || "Pending",
+          // createdDate: item.created_date || "-",
+          // createdBy: item.create_by || "-",
+          // bankName: item.bank_name || "-",
+          // accountNumber: item.account_number || "-",
+          // ifscCode: item.ifsc_code || "-",
+          // disbursementDate: item.disbursement_date || "",
+          // remarks: item.remarks || "",
+          // gender: item.gender || "N/A",
+          // mobile: item.business_owner_mobile_no || "-",
+          // raw: item,
         })),
       );
     } catch (fetchError) {
@@ -90,8 +93,8 @@ const DisbursementList = () => {
           state={{
             lead: row.raw,
             pera: {
-              customerId: row.customerId,
-              applicationId: row.applicationId,
+              customerId: row.customer_id,
+              applicationId: row.application_id,
             },
           }}
           className={`p-1.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center`}
@@ -103,12 +106,17 @@ const DisbursementList = () => {
     },
     {
       name: "Application ID",
-      selector: (row) => row.loanId,
+      selector: (row) => row.application_id,
+      sortable: true,
+    },
+    {
+      name: "Customer ID",
+      selector: (row) => row.customer_id,
       sortable: true,
     },
     {
       name: "Customer Name",
-      selector: (row) => row.customerName,
+      selector: (row) => row.full_name,
       sortable: true,
     },
     // {
@@ -117,43 +125,27 @@ const DisbursementList = () => {
     //   sortable: true,
     // },
     {
-      name: "Mobile",
-      selector: (row) => row.mobile,
+      name: "Creted Date",
+      selector: (row) => formatDate(row.created_date) || "N/A",
       sortable: true,
     },
     {
       name: "Creted By",
-      selector: (row) => row.createdBy || "N/A",
+      selector: (row) => row.create_by || "-",
       sortable: true,
     },
     {
-      name: "Creted Date",
-      selector: (row) => row.createdDate || "N/A",
+      name: "Updated Date",
+      selector: (row) => formatDate(row.updated_date) || "N/A",
       sortable: true,
     },
-    // {
-    //   name: "Salary",
-    //   selector: (row) => row.salary ? `₹${Number(row.salary).toLocaleString()}` : "-",
-    //   sortable: true,
-    // },
-    // {
-    //   name: "Loan Amount",
-    //   selector: (row) => row.loanAmount ? `₹${row.loanAmount.toLocaleString()}` : "-",
-    //   sortable: true,
-    //   right: true,
-    // },
-    // {
-    //   name: "Bank Name",
-    //   selector: (row) => row.bankName,
-    //   sortable: true,
-    //   right: true,
-    // },
+    {
+      name: "Updated By",
+      selector: (row) => row.updated_by || "-",
+      sortable: true,
+    },
   ];
 
-  // className={`p-1.5 rounded-sm text-xs font-medium bg-primary`}
-  //     >
-  //       <Icon name="FaRegEye" size={15} color={'white'} />
-  //     </Link>
 
   const handleDisburse = (row) => {
     setSelectedLoan(row);
@@ -170,7 +162,7 @@ const DisbursementList = () => {
 
   const handleDisburseSubmit = () => {
     // Yahan aap API call karenge disbursement process ke liye
-    console.log("Disbursing loan:", selectedLoan?.loanId, disburseForm);
+    // console.log("Disbursing loan:", selectedLoan?.loanId, disburseForm);
     setIsDisburseModalOpen(false);
     // Success message show kar sakte hain
     alert(`Loan ${selectedLoan?.loanId} disbursed successfully!`);

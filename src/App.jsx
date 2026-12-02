@@ -182,14 +182,6 @@ const noPermissionRequired = [
   "/collection-details",
   "/master/loan-subpurpose-master",
 
-  "/master/business-trade-master",
-  "/master/department-master",
-  "/master/zone-master",
-  "/master/region-master",
-  "/master/area-master",
-  "/master/country-master",
-  "/master/state-master",
-
   "/emi-details"
 ];
 

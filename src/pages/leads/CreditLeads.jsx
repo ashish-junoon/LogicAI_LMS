@@ -15,6 +15,7 @@ import TextInput from "../../components/fields/TextInput";
 import { Link, useNavigate } from "react-router-dom";
 import { GetAllApplications } from "../../api/application";
 import { useAuthData } from "../../context/authContext";
+import { formatDate } from "../../components/utils/common";
 
 const CreditLeads = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -52,32 +53,22 @@ const CreditLeads = () => {
       setError(null);
 
       const requestBody = {
-        role: authData?.role,
-        created_by: authData?.user_id,
+        role_id: authData?.role_id,
+        login_user: authData?.user_id,
         step_status: "5"
       };
 
       const response = await GetAllApplications(requestBody);
 
       if (response?.status && Array.isArray(response.data)) {
-        const formatted = response.data.map((item) => ({
-          applicationId: item.application_id,
-          customerId: item.customer_id,
-          name: item.full_name,
-          phone: item.business_owner_mobile_no,
-          branch: item.branch_name ?? "-",                  // not in API response
-          loanType: item.loan_type ?? "-",             // not in API response
-          sanctionAmount: item.sanction_amount ?? 0,   // not in API response
-          pendingStep: getPendingStep(item),
-          createdDate: item.created_date,
-          createdBy: item.create_by ?? "-",           // not in API response
-          status: item.status ?? "Pending",
-          raw: item,
+        const formatted = response.data.map((item, i) => ({
+          index : i+1,
+          ...item,
         }));
         setLeads(formatted);
       } else {
         setLeads([]);
-        setError(response?.message || "Failed to fetch leads.");
+        // setError(response?.message || "Failed to fetch leads.");
       }
     } catch (err) {
       console.error("Error fetching leads:", err);
@@ -105,8 +96,8 @@ const CreditLeads = () => {
           state={{
             lead: row.raw,
             pera: {
-              customerId: row.customerId,
-              applicationId: row.applicationId,
+              customerId: row.customer_id,
+              applicationId: row.application_id,
             },
           }}  // pass full record to detail page
           className="p-1.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center"
@@ -117,23 +108,28 @@ const CreditLeads = () => {
       ),
     },
     {
-      name: "ApplicationID",
-      selector: (row) => row.applicationId,
+      name: "Application ID",
+      selector: (row) => row.application_id,
+      sortable: true,
+    },
+    {
+      name: "Application ID",
+      selector: (row) => row.customer_id,
       sortable: true,
     },
     {
       name: "Name",
-      selector: (row) => row.name,
+      selector: (row) => row.full_name,
       sortable: true,
     },
-    {
-      name: "Phone",
-      selector: (row) => row.phone,
-      sortable: true,
-    },
+    // {
+    //   name: "Phone",
+    //   selector: (row) => row.phone,
+    //   sortable: true,
+    // },
     {
       name: "Branch",
-      selector: (row) => row.branch,
+      selector: (row) => row.branch_name,
       width: '200px',
       sortable: true,
       width: '200px'
@@ -158,12 +154,22 @@ const CreditLeads = () => {
     // },
     {
       name: "Created Date",
-      selector: (row) => row.createdDate,
+      selector: (row) => formatDate(row.created_date),
       sortable: true,
     },
     {
       name: "Created By",
-      selector: (row) => row.createdBy,
+      selector: (row) => row.create_by,
+      sortable: true,
+    },
+    {
+      name: "Updated Date",
+      selector: (row) => formatDate(row.updated_date),
+      sortable: true,
+    },
+    {
+      name: "Updated By",
+      selector: (row) => row.updated_by,
       sortable: true,
     },
    
