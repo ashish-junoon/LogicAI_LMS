@@ -179,13 +179,6 @@ const DocumentMaster = () => {
 
     // enableReinitialize: true,
 
-    // validationSchema: Yup.object({
-    //   document_type: Yup.string()
-    //     .trim()
-    //     .required("Document type is required")
-    //     .max(100, "Document type cannot exceed 100 characters"),
-    // }),
-
     validationSchema: Yup.object({
       index: Yup.number()
         .typeError("Index must be a number")
@@ -203,11 +196,10 @@ const DocumentMaster = () => {
         .required("Document type is required")
         .max(100, "Document type cannot exceed 100 characters"),
 
-      thumbnail_image: Yup.mixed().when("$isEdit", {
-        is: true,
-        then: (schema) => schema.nullable(),
-        otherwise: (schema) => schema.required("Thumbnail image is required"),
-      }),
+      // ✅ Required only when creating; nullable when editing
+      thumbnail_image: isEdit
+        ? Yup.mixed().nullable()
+        : Yup.mixed().required("Thumbnail image is required"),
     }),
 
     // onSubmit: async (values, { resetForm }) => {
@@ -285,7 +277,7 @@ const DocumentMaster = () => {
           formData.append("document_type", values.document_type.trim());
           formData.append("is_active", values.is_active);
           formData.append("thumbnail_image", values.thumbnail_image);
-          formData.append("created_by", authData.created_by);
+          formData.append("created_by", authData?.created_by);
 
           response = await UpdateDocumentType(formData);
         } else {
@@ -567,7 +559,7 @@ const DocumentMaster = () => {
             <Button
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
-              disabled={!documentFormik.isValid || documentFormik.isSubmitting}
+              disabled={documentFormik.isSubmitting}
               style="bg-primary text-sm text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>

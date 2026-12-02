@@ -57,13 +57,26 @@ const ReligionMaster = () => {
   // =========================================================
   const religionFormik = useFormik({
     initialValues: {
+      index: "",
       religion: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? religions?.length : religions?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? religions?.length : religions?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       religion: Yup.string()
         .trim()
         .required("Religion is required")
@@ -74,6 +87,7 @@ const ReligionMaster = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           religion: values.religion.trim(),
           is_active: values.is_active,
         };
@@ -136,8 +150,8 @@ const ReligionMaster = () => {
 
     religionFormik.resetForm({
       values: {
-        religion: "",
-        is_active: true,
+        ...religionFormik.initialValues,
+        index: religions?.length + 1,
       },
     });
 
@@ -152,6 +166,7 @@ const ReligionMaster = () => {
     setEditingReligionId(row?.id);
 
     religionFormik.setValues({
+      index: row?.display_index ?? "",
       religion: row?.religion || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -183,6 +198,7 @@ const ReligionMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         religion: row?.religion,
         is_active: nextStatus,
       };
@@ -249,10 +265,7 @@ const ReligionMaster = () => {
     setEditingReligionId(null);
 
     religionFormik.resetForm({
-      values: {
-        religion: "",
-        is_active: true,
-      },
+      values: { ...religionFormik.initialValues },
     });
   };
 
@@ -266,6 +279,14 @@ const ReligionMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -382,21 +403,45 @@ const ReligionMaster = () => {
           onSubmit={religionFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Religion"
-            name="religion"
-            placeholder="Enter religion"
-            value={religionFormik.values.religion}
-            onChange={religionFormik.handleChange}
-            onBlur={religionFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={religionFormik.values.index}
+                onChange={religionFormik.handleChange}
+                onBlur={religionFormik.handleBlur}
+              />
 
-          {religionFormik.touched.religion &&
-            religionFormik.errors.religion && (
-              <p className="mt-1 text-xs text-red-500">
-                {religionFormik.errors.religion}
-              </p>
-            )}
+              {religionFormik.touched.index &&
+                religionFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {religionFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Religion"
+                name="religion"
+                placeholder="Enter religion"
+                value={religionFormik.values.religion}
+                onChange={religionFormik.handleChange}
+                onBlur={religionFormik.handleBlur}
+              />
+
+              {religionFormik.touched.religion &&
+                religionFormik.errors.religion && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {religionFormik.errors.religion}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

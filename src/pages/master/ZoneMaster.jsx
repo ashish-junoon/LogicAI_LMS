@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/utils/Icon";
 import Table from "../../components/Table";
@@ -52,13 +51,26 @@ const ZoneMaster = () => {
   // =========================================================
   const zoneFormik = useFormik({
     initialValues: {
+      index: "",
       zone_name: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? zones?.length : zones?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? zones?.length : zones?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       zone_name: Yup.string()
         .trim()
         .required("Zone name is required")
@@ -70,6 +82,7 @@ const ZoneMaster = () => {
       try {
         const req = {
           zone_id: editingZoneId || 0,
+          display_index: Number(values.index),
           zone_name: values.zone_name.trim(),
           is_active: values.is_active,
           created_by: "string",
@@ -119,8 +132,8 @@ const ZoneMaster = () => {
 
     zoneFormik.resetForm({
       values: {
-        zone_name: "",
-        is_active: true,
+        ...zoneFormik.initialValues,
+        index: zones?.length + 1,
       },
     });
 
@@ -135,6 +148,7 @@ const ZoneMaster = () => {
     setEditingZoneId(row?.zone_id);
 
     zoneFormik.setValues({
+      index: row?.display_index ?? "",
       zone_name: row?.zone_name || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -163,6 +177,7 @@ const ZoneMaster = () => {
     try {
       const req = {
         zone_id: row?.zone_id,
+        display_index: Number(row?.display_index) || 0,
         zone_name: row?.zone_name,
         is_active: nextStatus,
         created_by: "string",
@@ -221,10 +236,7 @@ const ZoneMaster = () => {
     setEditingZoneId(null);
 
     zoneFormik.resetForm({
-      values: {
-        zone_name: "",
-        is_active: true,
-      },
+      values: { ...zoneFormik.initialValues },
     });
   };
 
@@ -238,6 +250,13 @@ const ZoneMaster = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Zone Name",
@@ -351,21 +370,45 @@ const ZoneMaster = () => {
           onSubmit={zoneFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Zone Name"
-            name="zone_name"
-            placeholder="Enter zone name"
-            value={zoneFormik.values.zone_name}
-            onChange={zoneFormik.handleChange}
-            onBlur={zoneFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={zoneFormik.values.index}
+                onChange={zoneFormik.handleChange}
+                onBlur={zoneFormik.handleBlur}
+              />
 
-          {zoneFormik.touched.zone_name &&
-            zoneFormik.errors.zone_name && (
-              <p className="mt-1 text-xs text-red-500">
-                {zoneFormik.errors.zone_name}
-              </p>
-            )}
+              {zoneFormik.touched.index &&
+                zoneFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {zoneFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Zone Name"
+                name="zone_name"
+                placeholder="Enter zone name"
+                value={zoneFormik.values.zone_name}
+                onChange={zoneFormik.handleChange}
+                onBlur={zoneFormik.handleBlur}
+              />
+
+              {zoneFormik.touched.zone_name &&
+                zoneFormik.errors.zone_name && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {zoneFormik.errors.zone_name}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

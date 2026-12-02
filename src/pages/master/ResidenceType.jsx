@@ -58,13 +58,26 @@ const ResidenceType = () => {
   // =========================================================
   const residenceTypeFormik = useFormik({
     initialValues: {
+      index: "",
       residence_type: "",
       is_active: true,
     },
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? residenceTypes?.length : residenceTypes?.length + 1,
+          `Index must be between 1 and ${
+            isEdit ? residenceTypes?.length : residenceTypes?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       residence_type: Yup.string()
         .trim()
         .required("Residence type is required")
@@ -75,6 +88,7 @@ const ResidenceType = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
+          display_index: Number(values.index),
           residence_type: values.residence_type.trim(),
           is_active: values.is_active,
         };
@@ -137,8 +151,8 @@ const ResidenceType = () => {
 
     residenceTypeFormik.resetForm({
       values: {
-        residence_type: "",
-        is_active: true,
+        ...residenceTypeFormik.initialValues,
+        index: residenceTypes?.length + 1,
       },
     });
 
@@ -153,6 +167,7 @@ const ResidenceType = () => {
     setEditingResidenceTypeId(row?.id);
 
     residenceTypeFormik.setValues({
+      index: row?.display_index ?? "",
       residence_type: row?.residence_type || "",
       is_active:
         typeof row?.is_active === "boolean"
@@ -184,6 +199,7 @@ const ResidenceType = () => {
     try {
       const response = await UpdateResidenceType({
         id: row?.id,
+        display_index: Number(row?.display_index) || 0,
         residence_type: row?.residence_type,
         is_active: nextStatus,
       });
@@ -247,10 +263,7 @@ const ResidenceType = () => {
     setEditingResidenceTypeId(null);
 
     residenceTypeFormik.resetForm({
-      values: {
-        residence_type: "",
-        is_active: true,
-      },
+      values: { ...residenceTypeFormik.initialValues },
     });
   };
 
@@ -264,6 +277,13 @@ const ResidenceType = () => {
       sortable: true,
       width: "60px",
       center: true,
+    },
+    {
+      name: "Display Index",
+      selector: (row) => row?.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
     {
       name: "Residence Type",
@@ -380,21 +400,45 @@ const ResidenceType = () => {
           onSubmit={residenceTypeFormik.handleSubmit}
           className="pt-2"
         >
-          <TextInput
-            label="Residence Type"
-            name="residence_type"
-            placeholder="Enter residence type"
-            value={residenceTypeFormik.values.residence_type}
-            onChange={residenceTypeFormik.handleChange}
-            onBlur={residenceTypeFormik.handleBlur}
-          />
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={residenceTypeFormik.values.index}
+                onChange={residenceTypeFormik.handleChange}
+                onBlur={residenceTypeFormik.handleBlur}
+              />
 
-          {residenceTypeFormik.touched.residence_type &&
-            residenceTypeFormik.errors.residence_type && (
-              <p className="mt-1 text-xs text-red-500">
-                {residenceTypeFormik.errors.residence_type}
-              </p>
-            )}
+              {residenceTypeFormik.touched.index &&
+                residenceTypeFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {residenceTypeFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Residence Type"
+                name="residence_type"
+                placeholder="Enter residence type"
+                value={residenceTypeFormik.values.residence_type}
+                onChange={residenceTypeFormik.handleChange}
+                onBlur={residenceTypeFormik.handleBlur}
+              />
+
+              {residenceTypeFormik.touched.residence_type &&
+                residenceTypeFormik.errors.residence_type && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {residenceTypeFormik.errors.residence_type}
+                  </p>
+                )}
+            </div>
+          </div>
 
           <div className="flex justify-end gap-2 mt-5">
             <Button

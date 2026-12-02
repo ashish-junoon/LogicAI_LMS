@@ -898,3 +898,76 @@ export const CreateTelecallerQuestion = async (req) => {
         throw error;
     }
 }
+
+
+// ?===========================
+// * COUNTRY MASTER API'S
+// ?===========================
+
+export const GetAllCountry = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllCountry", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllCountry:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdateCountry = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdateCountry", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdateCountry:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreateCountry = async (req) => {
+    try {
+        const response = await api.post("/Master/CreateCountry", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreateCountry:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+
+
+// ?===========================
+// * State MASTER API'S
+// ?===========================
+
+export const GetAllState = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllState", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllState:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdateState = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdateState", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdateState:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreateState = async (req) => {
+    try {
+        const response = await api.post("/Master/CreateState", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreateState:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+

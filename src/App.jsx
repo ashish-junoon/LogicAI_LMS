@@ -5,7 +5,7 @@ import BranchList from "./pages/master/BranchList";
 import FinantialYears from "./pages/master/FinantialYears";
 import Relationships from "./pages/master/Relationships";
 import StateList from "./pages/master/StateList";
-import CityList from "./pages/master/CityList";
+// import CityList from "./pages/master/CityList";
 import Occupations from "./pages/master/Occupations";
 
 import Login from "./pages/auth/Login";
@@ -70,6 +70,7 @@ import Profile from "./pages/auth/Profile";
 import ZoneMaster from "./pages/master/ZoneMaster";
 import RegionMaster from "./pages/master/RegionMaster";
 import AreaMaster from "./pages/master/AreaMaster";
+import CountryMaster from "./pages/master/CountryMaster";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -103,8 +104,9 @@ const routeComponents = {
   "/master/branches-master": BranchList,
   "/master/finance-years-master": FinantialYears,
   "/master/relationships-master": Relationships,
+  "/master/country-master": CountryMaster,
   "/master/state-master": StateList,
-  "/master/city-master": CityList,
+  // "/master/city-master": CityList,
   "/master/occupations-master": Occupations,
   "/master/product-master": LoanProductMaster,
   "/master/loan-type-master": LoanTypeMaster,
@@ -178,12 +180,15 @@ const noPermissionRequired = [
   "/disbursement-detail",
   "/product-leads-detail",
   "/collection-details",
+  "/master/loan-subpurpose-master",
 
   "/master/business-trade-master",
   "/master/department-master",
   "/master/zone-master",
   "/master/region-master",
   "/master/area-master",
+  "/master/country-master",
+  "/master/state-master",
 
   "/emi-details"
 ];

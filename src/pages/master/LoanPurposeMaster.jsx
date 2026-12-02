@@ -394,7 +394,7 @@ const LoanPurposeMaster = () => {
           <div className="flex gap-3">
             <button
               type="button"
-              onClick={() => navigate('/loan-subpurpose-master')}
+              onClick={() => navigate('/master/loan-subpurpose-master')}
               className="flex cursor-pointer items-center justify-between gap-3 rounded-sm bg-primary px-3 py-1.5 text-sm text-white hover:bg-primary/90"
             >
               Add Sub-Purpose

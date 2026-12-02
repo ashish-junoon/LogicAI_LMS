@@ -88,8 +88,8 @@ const LoanSubPurposeMaster = () => {
 
         toast.info(
           response?.msg ||
-            response?.message ||
-            "Unable to fetch loan sub purpose list!"
+          response?.message ||
+          "Unable to fetch loan sub purpose list!"
         );
       }
     } catch (error) {
@@ -97,9 +97,9 @@ const LoanSubPurposeMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Something went wrong!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Something went wrong!"
       );
     } finally {
       setIsLoading(false);
@@ -121,12 +121,24 @@ const LoanSubPurposeMaster = () => {
 
   const subPurposeFormik = useFormik({
     initialValues: {
+      index: "",
       loan_purpose_id: "",
       loan_sub_purpose: "",
       is_active: true,
     },
 
     validationSchema: Yup.object({
+      index: Yup.number()
+        .typeError("Index must be a number")
+        .integer("Index must be a whole number")
+        .min(1, "Index must be at least 1")
+        .max(
+          isEdit ? subPurposeList?.length : subPurposeList?.length + 1,
+          `Index must be between 1 and ${isEdit ? subPurposeList?.length : subPurposeList?.length + 1
+          }`
+        )
+        .required("Index is required"),
+
       loan_purpose_id: Yup.mixed().required("Loan Purpose is required"),
 
       loan_sub_purpose: Yup.string()
@@ -136,7 +148,7 @@ const LoanSubPurposeMaster = () => {
         .max(100, "Loan Sub Purpose cannot exceed 100 characters"),
     }),
 
-    enableReinitialize: true,
+    // enableReinitialize: true,
 
     onSubmit: async (values) => {
       try {
@@ -145,6 +157,7 @@ const LoanSubPurposeMaster = () => {
         // ---- Exact API payload ----
         const req = {
           id: isEdit ? editingSubPurposeId : 0,
+          display_index: Number(values.index),
           loan_purpose_id: Number(values.loan_purpose_id),
           loan_sub_purpose: values.loan_sub_purpose.trim(),
           is_active: values.is_active,
@@ -160,20 +173,20 @@ const LoanSubPurposeMaster = () => {
 
           toast.success(
             response?.msg ||
-              response?.message ||
-              (isEdit
-                ? "Loan Sub Purpose updated successfully!"
-                : "Loan Sub Purpose added successfully!")
+            response?.message ||
+            (isEdit
+              ? "Loan Sub Purpose updated successfully!"
+              : "Loan Sub Purpose added successfully!")
           );
 
           handleCloseModal();
         } else {
           toast.info(
             response?.msg ||
-              response?.message ||
-              (isEdit
-                ? "Unable to update loan sub purpose!"
-                : "Unable to add loan sub purpose!")
+            response?.message ||
+            (isEdit
+              ? "Unable to update loan sub purpose!"
+              : "Unable to add loan sub purpose!")
           );
         }
       } catch (error) {
@@ -186,9 +199,9 @@ const LoanSubPurposeMaster = () => {
 
         toast.error(
           error?.response?.data?.title ||
-            error?.response?.data?.errors?.request?.[0] ||
-            error?.message ||
-            "Something went wrong!"
+          error?.response?.data?.errors?.request?.[0] ||
+          error?.message ||
+          "Something went wrong!"
         );
       } finally {
         setIsLoading(false);
@@ -206,9 +219,8 @@ const LoanSubPurposeMaster = () => {
 
     subPurposeFormik.resetForm({
       values: {
-        loan_purpose_id: "",
-        loan_sub_purpose: "",
-        is_active: true,
+        ...subPurposeFormik.initialValues,
+        index: subPurposeList?.length + 1,
       },
     });
 
@@ -224,6 +236,7 @@ const LoanSubPurposeMaster = () => {
     setEditingSubPurposeId(row.id);
 
     subPurposeFormik.setValues({
+      index: row.display_index ?? "",
       loan_purpose_id: row.loan_purpose_id ?? "",
       loan_sub_purpose: row.loan_sub_purpose || "",
       is_active: row.is_active ?? true,
@@ -251,6 +264,7 @@ const LoanSubPurposeMaster = () => {
     try {
       const req = {
         id: row.id,
+        display_index: Number(row.display_index) || 0,
         loan_purpose_id: row.loan_purpose_id,
         loan_sub_purpose: row.loan_sub_purpose,
         is_active: nextStatus,
@@ -262,8 +276,8 @@ const LoanSubPurposeMaster = () => {
       if (response?.status) {
         toast.success(
           response?.msg ||
-            response?.message ||
-            "Status updated successfully!"
+          response?.message ||
+          "Status updated successfully!"
         );
       } else {
         // Revert on failure
@@ -277,8 +291,8 @@ const LoanSubPurposeMaster = () => {
 
         toast.info(
           response?.msg ||
-            response?.message ||
-            "Unable to update status!"
+          response?.message ||
+          "Unable to update status!"
         );
       }
     } catch (error) {
@@ -298,9 +312,9 @@ const LoanSubPurposeMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
-          "Something went wrong!"
+        error?.response?.data?.errors?.request?.[0] ||
+        error?.message ||
+        "Something went wrong!"
       );
     }
   };
@@ -323,6 +337,14 @@ const LoanSubPurposeMaster = () => {
       selector: (row) => row.sn,
       sortable: true,
       width: "80px",
+    },
+
+    {
+      name: "Display Index",
+      selector: (row) => row.display_index ?? "-",
+      sortable: true,
+      center: true,
+      width: "120px",
     },
 
     {
@@ -379,7 +401,9 @@ const LoanSubPurposeMaster = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    subPurposeFormik.resetForm();
+    subPurposeFormik.resetForm({
+      values: { ...subPurposeFormik.initialValues },
+    });
     setIsEdit(false);
     setEditingSubPurposeId(null);
   };
@@ -405,24 +429,24 @@ const LoanSubPurposeMaster = () => {
             </p>
           </div>
 
-           <div className="flex gap-3">
+          <div className="flex gap-3">
             <button
               type="button"
-              onClick={()=> navigate(-1)}
+              onClick={() => navigate(-1)}
               className="flex items-center
               gap-2 py-1.5 px-3 rounded-sm border border-primary cursor-pointer text-sm font-medium text-primary hover:bg-primary/20"
-          >
+            >
               Go Back
             </button>
 
-          <button
-            type="button"
-            onClick={handleAddSubPurpose}
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-sm bg-primary px-3 py-1.5 text-sm text-white hover:bg-primary/90"
-          >
-            New Sub Purpose
-          </button>
-           </div>
+            <button
+              type="button"
+              onClick={handleAddSubPurpose}
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-sm bg-primary px-3 py-1.5 text-sm text-white hover:bg-primary/90"
+            >
+              New Sub Purpose
+            </button>
+          </div>
         </div>
 
         {/* Table */}
@@ -443,55 +467,77 @@ const LoanSubPurposeMaster = () => {
         onClose={handleCloseModal}
       >
         <form onSubmit={subPurposeFormik.handleSubmit}>
-          {/* Parent Loan Purpose dropdown */}
-          <div className="mt-6">
-            <label className="block text-sm font-medium text-slate-700">
-              Loan Purpose
-            </label>
+          <div className="flex gap-3">
+          {/* Display Index input */}
+            <div className="mt-6">
+              <TextInput
+                label="Display Index"
+                name="index"
+                type="number"
+                step="1"
+                placeholder="Enter index"
+                value={subPurposeFormik.values.index}
+                onChange={subPurposeFormik.handleChange}
+                onBlur={subPurposeFormik.handleBlur}
+              />
 
-            <select
-              name="loan_purpose_id"
-              value={subPurposeFormik.values.loan_purpose_id}
-              onChange={subPurposeFormik.handleChange}
-              onBlur={subPurposeFormik.handleBlur}
-              className="mt-1 w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-            >
-              <option value="">Select Loan Purpose</option>
+              {subPurposeFormik.touched.index &&
+                subPurposeFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {subPurposeFormik.errors.index}
+                  </p>
+                )}
+            </div>
 
-              {loanPurposeList.map((purpose) => (
-                <option key={purpose.id} value={purpose.id}>
-                  {purpose.loan_purpose}
-                </option>
-              ))}
-            </select>
+            {/* Parent Loan Purpose dropdown */}
+            <div className="mt-6">
+              <label className="block text-sm font-medium text-slate-700">
+                Loan Purpose
+              </label>
 
-            {subPurposeFormik.touched.loan_purpose_id &&
-              subPurposeFormik.errors.loan_purpose_id && (
-                <p className="mt-1 text-xs text-red-500">
-                  {subPurposeFormik.errors.loan_purpose_id}
-                </p>
-              )}
+              <select
+                name="loan_purpose_id"
+                value={subPurposeFormik.values.loan_purpose_id}
+                onChange={subPurposeFormik.handleChange}
+                onBlur={subPurposeFormik.handleBlur}
+                className="w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                <option value="">Select Loan Purpose</option>
+
+                {loanPurposeList.map((purpose) => (
+                  <option key={purpose.id} value={purpose.id}>
+                    {purpose.loan_purpose}
+                  </option>
+                ))}
+              </select>
+
+              {subPurposeFormik.touched.loan_purpose_id &&
+                subPurposeFormik.errors.loan_purpose_id && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {subPurposeFormik.errors.loan_purpose_id}
+                  </p>
+                )}
+            </div>
+
+            {/* Sub purpose text input */}
+            <div className="mt-6">
+              <TextInput
+                label="Loan Sub Purpose"
+                name="loan_sub_purpose"
+                placeholder="Enter Loan Sub Purpose"
+                value={subPurposeFormik.values.loan_sub_purpose}
+                onChange={subPurposeFormik.handleChange}
+                onBlur={subPurposeFormik.handleBlur}
+              />
+
+              {subPurposeFormik.touched.loan_sub_purpose &&
+                subPurposeFormik.errors.loan_sub_purpose && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {subPurposeFormik.errors.loan_sub_purpose}
+                  </p>
+                )}
+            </div>
           </div>
-
-          {/* Sub purpose text input */}
-          <div className="mt-4">
-            <TextInput
-              label="Loan Sub Purpose"
-              name="loan_sub_purpose"
-              placeholder="Enter Loan Sub Purpose"
-              value={subPurposeFormik.values.loan_sub_purpose}
-              onChange={subPurposeFormik.handleChange}
-              onBlur={subPurposeFormik.handleBlur}
-            />
-
-            {subPurposeFormik.touched.loan_sub_purpose &&
-              subPurposeFormik.errors.loan_sub_purpose && (
-                <p className="mt-1 text-xs text-red-500">
-                  {subPurposeFormik.errors.loan_sub_purpose}
-                </p>
-              )}
-          </div>
-
           {/* Buttons */}
           <div className="mt-5 flex justify-end gap-2">
             <Button
