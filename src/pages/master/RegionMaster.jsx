@@ -417,30 +417,30 @@ const RegionMaster = () => {
           className="pt-2"
         >
 
-          <div className="flex gap-3">
-            <div className="mt-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="">
               {/* DISPLAY INDEX */}
               <TextInput
                 label="Display Index"
-                name="index"
+                name="display_index"
                 type="number"
                 step="1"
-                placeholder="Enter index"
-                value={regionFormik.values.index}
+                placeholder="Enter display_index"
+                value={regionFormik.values.display_index}
                 onChange={regionFormik.handleChange}
                 onBlur={regionFormik.handleBlur}
               />
 
-              {regionFormik.touched.index &&
-                regionFormik.errors.index && (
+              {regionFormik.touched.display_index &&
+                regionFormik.errors.display_index && (
                   <p className="mt-1 text-xs text-red-500">
-                    {regionFormik.errors.index}
+                    {regionFormik.errors.display_index}
                   </p>
                 )}
             </div>
 
             {/* REGION NAME */}
-            <div className="mt-3">
+            <div className="">
               <TextInput
                 label="Region Name"
                 name="region_name"
@@ -459,7 +459,7 @@ const RegionMaster = () => {
             </div>
 
             {/* ZONE */}
-            <div className="mt-3">
+            <div className="">
               <SelectInput
                 label="Zone"
                 name="zone_id"

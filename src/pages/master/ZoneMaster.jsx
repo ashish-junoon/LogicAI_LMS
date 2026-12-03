@@ -45,6 +45,7 @@ const ZoneMaster = () => {
       setIsLoading(false);
     }
   };
+  
 
   // =========================================================
   // FORMIK
@@ -145,6 +146,8 @@ const ZoneMaster = () => {
 
     setIsModalOpen(true);
   };
+
+    console.log(zoneFormik.errors);
 
   // =========================================================
   // EDIT ZONE
@@ -356,19 +359,19 @@ const ZoneMaster = () => {
             <div>
               <TextInput
                 label="Display Index"
-                name="index"
+                name="display_index"
                 type="number"
                 step="1"
-                placeholder="Enter index"
-                value={zoneFormik.values.index}
+                placeholder="Enter display_index"
+                value={zoneFormik.values.display_index}
                 onChange={zoneFormik.handleChange}
                 onBlur={zoneFormik.handleBlur}
               />
 
-              {zoneFormik.touched.index &&
-                zoneFormik.errors.index && (
+              {zoneFormik.touched.display_index &&
+                zoneFormik.errors.display_index && (
                   <p className="mt-1 text-xs text-red-500">
-                    {zoneFormik.errors.index}
+                    {zoneFormik.errors.display_index}
                   </p>
                 )}
             </div>

@@ -609,6 +609,28 @@ const BranchList = () => {
               <ErrorText name="index" />
             </div>
 
+            {/* AREA */}
+            <div>
+              <SelectInput
+                label="Area"
+                placeholder="Select area"
+                name="area_id"
+                value={branchFormik.values.area_id}
+                onChange={(e) =>
+                  branchFormik.setFieldValue(
+                    "area_id",
+                    e.target.value
+                  )
+                }
+                onBlur={branchFormik.handleBlur}
+                options={areas.map((item) => ({
+                  label: item.area_name,
+                  value: item.area_id,
+                }))}
+              />
+              <ErrorText name="area_id" />
+            </div>
+
             {/* BRANCH NAME */}
             <div>
               <TextInput
@@ -653,27 +675,7 @@ const BranchList = () => {
               <ErrorText name="branch_code" />
             </div>
 
-            {/* AREA */}
-            <div>
-              <SelectInput
-                label="Area"
-                placeholder="Select area"
-                name="area_id"
-                value={branchFormik.values.area_id}
-                onChange={(e) =>
-                  branchFormik.setFieldValue(
-                    "area_id",
-                    e.target.value
-                  )
-                }
-                onBlur={branchFormik.handleBlur}
-                options={areas.map((item) => ({
-                  label: item.area_name,
-                  value: item.area_id,
-                }))}
-              />
-              <ErrorText name="area_id" />
-            </div>
+            
 
             {/* OWNER NAME */}
             <div>

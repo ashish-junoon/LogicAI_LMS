@@ -667,14 +667,14 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
           <PreviewGrid>
             <PreviewField label="Loan Product" value={loan.product_code} />
             <PreviewField label="Loan Type" value={loan.loan_type} />
-            <PreviewField label="Loan Amount" value={`₹${loan.loan_amount}`} />
+            <PreviewField label="Loan Amount" value={`₹${loan.loan_amount || 0}`} />
             <PreviewField label="Interest Rate" value={loan.interest_rate + '%'} />
-            <PreviewField label="Tenure" value={`${loan.tenure} Months`} />
-            <PreviewField label="Processing Fee" value={`₹${loan.processing_fee}`} />
-            <PreviewField label="GST (18%)" value={`₹${loan.gst_login_fee}`} />
-            <PreviewField label="EMI Amount" value={`₹${loan.emi_amount}`} />
+            <PreviewField label="Tenure" value={`${loan.tenure || "—"} ${loan.tenure ? "Months" : ""}`} />
+            <PreviewField label="Processing Fee" value={`₹${loan.processing_fee || 0}`} />
+            <PreviewField label="GST (18%)" value={`₹${loan.gst_login_fee || 0}`} />
+            <PreviewField label="EMI Amount" value={`₹${loan.emi_amount || 0}`} />
             <PreviewField label="Repayment Frequency" value={loan.repayment_frequency} />
-            <PreviewField label="Insurance Fee" value={`₹${loan.insurance_fee}`} />
+            <PreviewField label="Insurance Fee" value={`₹${loan.insurance_fee || 0}`} />
             <PreviewField label="Purpose" value={loan.purpose_of_loan} span="lg:col-span-3" />
             <PreviewField label="Sub-Purpose" value={loan.sub_purpose_of_loan} span="lg:col-span-3" />
           </PreviewGrid>
