@@ -1006,3 +1006,38 @@ export const CreateState = async (req) => {
 }
 
 
+// ?===========================
+// * FY MASTER API'S
+// ?===========================
+
+export const GetAllFinancialYears = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllFinancialYears", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllFinancialYears:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdateFinancialYears = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdateFinancialYears", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdateFinancialYears:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreateFinancialYears = async (req) => {
+    try {
+        const response = await api.post("/Master/CreateFinancialYears", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreateFinancialYears:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+

@@ -99,8 +99,8 @@ const Occupations = () => {
       try {
         const req = {
           display_index: Number(values.index),
-          occupation: values.occupation.trim(),
-          matrix: Number(values.matrix),
+          occupation_name: values.occupation.trim(),
+          matrix_value: Number(values.matrix),
           is_active: values.is_active,
           created_by: authData?.user_id,
         };
@@ -180,10 +180,10 @@ const Occupations = () => {
 
     occupationFormik.setValues({
       index: row?.display_index ?? "",
-      occupation: row?.occupation || "",
+      occupation: row?.occupation_name || "",
       matrix:
-        row?.matrix !== undefined && row?.matrix !== null
-          ? String(row.matrix)
+        row?.matrix_value !== undefined && row?.matrix_value !== null
+          ? String(row.matrix_value)
           : "",
       is_active:
         typeof row?.is_active === "boolean" ? row.is_active : true,
@@ -211,8 +211,8 @@ const Occupations = () => {
       const req = {
         id: row?.id,
         display_index: Number(row?.display_index) || 0,
-        occupation: row?.occupation,
-        matrix: Number(row?.matrix) || 0,
+        occupation_name: row?.occupation,
+        matrix_value: Number(row?.matrix) || 0,
         is_active: nextStatus,
         created_by: authData?.user_id,
       };
@@ -259,15 +259,6 @@ const Occupations = () => {
   };
 
   // =========================================================
-  // DELETE OCCUPATION
-  // =========================================================
-  const handleDeleteOccupation = async (row) => {
-    // Preserved UI-only delete (no DeleteOccupation API in scope).
-    // Wire this up to a `DeleteOccupation` API when available.
-    console.warn("Delete not yet wired to API for row:", row);
-  };
-
-  // =========================================================
   // CLOSE MODAL
   // =========================================================
   const closeModal = () => {
@@ -300,15 +291,15 @@ const Occupations = () => {
     },
     {
       name: "Occupation",
-      selector: (row) => row?.occupation || "-",
+      selector: (row) => row?.occupation_name || "-",
       sortable: true,
       grow: 1,
     },
     {
-      name: "Matrix Value (%)",
+      name: "Matrix Value",
       selector: (row) =>
-        row?.matrix !== undefined && row?.matrix !== null
-          ? `${row.matrix}%`
+        row?.matrix_value !== undefined && row?.matrix_value !== null
+          ? `${row.matrix_value}%`
           : "-",
       sortable: true,
       center: true,
@@ -339,19 +330,6 @@ const Occupations = () => {
           onChange={() => handleToggleStatus(row)}
         />
       ),
-    },
-    {
-      name: "Delete",
-      selector: (row) => (
-        <button
-          type="button"
-          onClick={() => handleDeleteOccupation(row)}
-        >
-          <IoTrashBin color="red" size={16} />
-        </button>
-      ),
-      width: 100,
-      center: true,
     },
   ];
 
