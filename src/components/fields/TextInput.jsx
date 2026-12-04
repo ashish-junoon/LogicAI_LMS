@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Icon from "../utils/Icon";
 
-function TextInput({ label, icon, type="text", name, id, placeholder, onChange, onBlur, value, required, disabled, maxLength, style, readOnly, hideEye=true }) {
+function TextInput({ label, icon, type="text", name, id, placeholder, onChange, onBlur, value, required, disabled, maxLength, style, readOnly, masked=false, hideEye=true }) {
     const [showPassword, setShowPassword] = useState(false);
 
     const togglePassword = () => {

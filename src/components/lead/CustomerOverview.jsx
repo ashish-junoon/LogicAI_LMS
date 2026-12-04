@@ -668,7 +668,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             <PreviewField label="Loan Product" value={loan.product_code} />
             <PreviewField label="Loan Type" value={loan.loan_type} />
             <PreviewField label="Loan Amount" value={`₹${loan.loan_amount || 0}`} />
-            <PreviewField label="Interest Rate" value={loan.interest_rate + '%'} />
+            <PreviewField label="Interest Rate" value={loan?.interest_rate || 0 + '%'} />
             <PreviewField label="Tenure" value={`${loan.tenure || "—"} ${loan.tenure ? "Months" : ""}`} />
             <PreviewField label="Processing Fee" value={`₹${loan.processing_fee || 0}`} />
             <PreviewField label="GST (18%)" value={`₹${loan.gst_login_fee || 0}`} />

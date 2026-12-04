@@ -255,32 +255,6 @@ export const mask = (value) => {
   return "X".repeat(value?.length - 4) + value?.slice(-4);
 };
 
-// export const formatDate = (date) => {
-//   if (!date) return "";
-
-//   // Already DD/MM/YYYY
-//   if (/^\d{2}\/\d{2}\/\d{4}$/.test(date)) {
-//     return date;
-//   }
-
-//   // YYYYMMDD
-//   if (/^\d{8}$/.test(date)) {
-//     return `${date.slice(6, 8)}/${date.slice(4, 6)}/${date.slice(0, 4)}`;
-//   }
-
-//   // Valid date string
-//   const parsedDate = new Date(date);
-//   if (!Number.isNaN(parsedDate.getTime())) {
-//     const day = String(parsedDate.getDate()).padStart(2, "0");
-//     const month = String(parsedDate.getMonth() + 1).padStart(2, "0");
-//     const year = parsedDate.getFullYear();
-
-//     return `${day}/${month}/${year}`;
-//   }
-
-//   return date;
-// };
-
 export function formatDate(value) {
   if (!value) return "-";
 

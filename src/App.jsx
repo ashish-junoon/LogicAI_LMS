@@ -5,7 +5,7 @@ import BranchList from "./pages/master/BranchList";
 import FinantialYears from "./pages/master/FinantialYears";
 import Relationships from "./pages/master/Relationships";
 import StateList from "./pages/master/StateList";
-// import CityList from "./pages/master/CityList";
+import DistrictList from "./pages/master/DistrictList";
 import Occupations from "./pages/master/Occupations";
 
 import Login from "./pages/auth/Login";
@@ -106,7 +106,7 @@ const routeComponents = {
   "/master/relationships-master": Relationships,
   "/master/country-master": CountryMaster,
   "/master/state-master": StateList,
-  // "/master/city-master": CityList,
+  "/master/district-master": DistrictList,
   "/master/occupations-master": Occupations,
   "/master/product-master": LoanProductMaster,
   "/master/loan-type-master": LoanTypeMaster,
@@ -171,6 +171,7 @@ const noPermissionRequired = [
   "/admin/manage-permission",
   "/admin/manage-user",
   "/lead-center/all-leads",
+  "/master/district-master",
 
 
   "/leads-detail",

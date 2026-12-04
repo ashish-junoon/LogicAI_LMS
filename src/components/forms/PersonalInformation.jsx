@@ -17,6 +17,7 @@ import ErrorMsg from "../utils/ErrorMsg";
 import { SaveApplicantDetails } from "../../api/application";
 import { GetAllCastes, GetAllReligions } from "../../api/mastersApi";
 import { useAuthData } from "../../context/authContext";
+import { mask } from "../utils/common";
 
 const personalFields = [
   { name: "full_name", label: "Customer Name" },
@@ -24,10 +25,10 @@ const personalFields = [
   { name: "dob", label: "Date of Birth", type: "date" },
   { name: "gender", label: "Gender" },
   { name: "marital_status", label: "Marital Status" },
-  { name: "alternate_mobile", label: "Alternate Mobile" },
-  { name: "email_id", label: "Email Address", type: "email" },
+  { name: "alternate_mobile", label: "Alternate Mobile", ismask: true },
+  { name: "email_id", label: "Email Address", type: "email"  },
   { name: "primary_document_type", label: "Primary Document Type" },
-  { name: "uid_number", label: "Aadhaar Number" },
+  { name: "uid_number", label: "Aadhaar Number", ismask: true  },
   { name: "father_dob", label: "Father Date of Birth", type: "date" },
   { name: "father_age", label: "Father Age", type: "number" },
   { name: "mother_name", label: "Mother Name" },
@@ -35,12 +36,12 @@ const personalFields = [
   { name: "mother_age", label: "Mother Age", type: "number" },
   { name: "religion", label: "Religion", type: "select" },
   { name: "caste_category", label: "Caste Category", type: "select" },
-  { name: "whatsapp_no", label: "WhatsApp Number" },
+  { name: "whatsapp_no", label: "WhatsApp Number", ismask: true  },
 ];
 
 const personalInformationValues = (personalKyc = {}) =>
   Object.fromEntries(
-    personalFields.map(({ name }) => [name, personalKyc[name] ?? ""]),
+    personalFields.map(({ name, ismask }) => [name, personalKyc[name] ?? ""]),
   );
 
 const PersonalInformation = ({
@@ -55,8 +56,6 @@ const PersonalInformation = ({
   const [religions, setReligions] = useState([]);
   const [castes, setCastes] = useState([]);
   const { authData } = useAuthData();
-
-  
 
   useEffect(() => {
     let cancelled = false;
@@ -305,7 +304,7 @@ const PersonalInformation = ({
               gap-y-3
             "
           >
-            {personalFields.map((field) => (
+            {personalFields.map((field,{ismask}) => (
               <div key={field.name}>
                 {field.type === "date" ? (
                   <DateInput
@@ -336,6 +335,7 @@ const PersonalInformation = ({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     disabled={!isEditing}
+                    masked
                   />
                 )}
                 <ErrorMsg
