@@ -54,6 +54,12 @@
 .cam-form-grid h3:first-child { margin-top: 0; }
 .cam-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--cam-ink); font-size: .8rem; }
 .cam-field input, .cam-field select, .cam-fin-year-row input, .cam-fin-year-row select, .cam-table input, .cam-table select { min-width: 0; width: 100%; padding: 6px 7px; border: 1px solid var(--cam-input-line); border-radius: 6px; background: var(--cam-input); color: var(--cam-ink); font-size: .82rem; }
+.cam-sensitive-input { position: relative; min-width: 0; }
+.cam-sensitive-input input { padding-right: 32px; }
+.cam-sensitive-toggle { display: inline-flex; align-items: center; justify-content: center; border: 0; padding: 2px; background: transparent; color: var(--cam-muted); cursor: pointer; }
+.cam-sensitive-input .cam-sensitive-toggle { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); }
+.cam-sensitive-value { display: inline-flex; align-items: center; gap: 5px; }
+.cam-sensitive-value .cam-sensitive-toggle { color: inherit; }
 .cam-field input[type="number"], .cam-number { text-align: right; font-variant-numeric: tabular-nums; }
 .cam-wide { grid-column: 1 / -1; }
 .cam-note { color: var(--cam-muted); font-size: .78rem; margin: 8px 0 12px; }

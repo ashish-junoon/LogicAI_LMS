@@ -4,8 +4,9 @@ import { CAMREPORT, SettingApplicationStep } from "../../api/application.js";
 import { useAuthData } from "../../context/authContext.jsx";
 import { toast } from "react-toastify";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { showValidationError } from "../utils/common.jsx";
+import { mask, showValidationError } from "../utils/common.jsx";
 import Modal from "../utils/Modal.jsx";
+import { RiEyeLine, RiEyeOffLine } from "react-icons/ri";
 
 /**
  * Business Loan CAM
@@ -86,7 +87,7 @@ const SAMPLE = {
       ["Jul-26", 3820000, 48, 3722000, [795000, 1115000, 922000, 1184000, 855000, 1020000], 0, 1, 60000],
       ["Aug-26", 3640000, 45, 3549000, [738000, 1035000, 855000, 1099000, 794000, 947000], 0, 0, 50000],
       ["Sep-26", 3880000, 49, 3783000, [828000, 1160000, 959000, 1232000, 890000, 1062000], 0, 0, 75000],
-    ].map(([m, cr, n, dr, b, inw, out, cash]) => ({ m, cr, n, dr, b, inw, out, cash })),
+    ]?.map(([m, cr, n, dr, b, inw, out, cash]) => ({ m, cr, n, dr, b, inw, out, cash })),
   },
   bureau: {
     cibil: 752, cmr: 4, dpd12: 0, dpd24: 0, enq6: 3, wo: "No", overdue: 0,
@@ -157,7 +158,7 @@ function calculateCAM(data) {
     P[key] = unit === "%" ? raw / 100 : raw;
   });
 
-  const financialYears = [0, 1, 2].map((i) => {
+  const financialYears = [0, 1, 2]?.map((i) => {
     const get = (key) => n(F[key]?.[i]);
     const row = {};
     row.rev = get("rev");
@@ -191,18 +192,18 @@ function calculateCAM(data) {
   });
   const latest = financialYears[2];
   const bankRows = B.rows || [];
-  const bankCredits = sum(bankRows.map((row) => row.cr));
+  const bankCredits = sum(bankRows?.map((row) => row.cr));
   const avgCredits = bankRows.length ? bankCredits / bankRows.length : 0;
   const abb = bankRows.length
     ? bankRows.reduce((total, row) => total + sum(row.b || []) / Math.max((row.b || []).length, 1), 0) / bankRows.length
     : 0;
-  const inward = sum(bankRows.map((row) => row.inw));
-  const outward = sum(bankRows.map((row) => row.out));
-  const cashPct = bankCredits ? sum(bankRows.map((row) => row.cash)) / bankCredits : 0;
+  const inward = sum(bankRows?.map((row) => row.inw));
+  const outward = sum(bankRows?.map((row) => row.out));
+  const cashPct = bankCredits ? sum(bankRows?.map((row) => row.cash)) / bankCredits : 0;
   const bankToTurnover = latest.rev ? bankCredits / latest.rev : 0;
   const existingLoans = (U.loans || []).filter((loan) => loan.close !== "Yes");
-  const existingEmi = sum(existingLoans.map((loan) => loan.emi));
-  const existingOs = sum(existingLoans.map((loan) => loan.os));
+  const existingEmi = sum(existingLoans?.map((loan) => loan.emi));
+  const existingOs = sum(existingLoans?.map((loan) => loan.os));
   const closeCount = (U.loans || []).filter((loan) => loan.close === "Yes" && (loan.lender || n(loan.os))).length;
   const requested = n(p.loan_amt);
   const months = n(p.tenure);
@@ -230,7 +231,7 @@ function calculateCAM(data) {
     ["LTV method", "Market value × maximum LTV", secured ? collateralEligibility : null],
   ];
   const applicableMethods = methods.filter((method) => method[2] !== null);
-  const eligibility = Math.min(...applicableMethods.map((method) => method[2]));
+  const eligibility = Math.min(...applicableMethods?.map((method) => method[2]));
   const bindingMethod = applicableMethods.find((method) => method[2] === eligibility)?.[0] || "N/A";
   const recommended = Math.min(eligibility, requested);
   const recommendedAmount = recommended < 10000 ? 0 : Math.floor(recommended / 10000) * 10000;
@@ -253,8 +254,8 @@ function calculateCAM(data) {
     { label: "Industry risk", value: p.ind_risk, max: 5, display: p.ind_risk, score: p.ind_risk === "Low" ? 5 : p.ind_risk === "Medium" ? 3 : 0 },
     { label: "Owned residence / premises", value: ownAssets, max: 4, display: `${ownAssets} of 2`, score: ownAssets === 2 ? 4 : ownAssets === 1 ? 2 : 0 },
   ];
-  const score = sum(scoreRows.map((row) => row.score));
-  const maxScore = sum(scoreRows.map((row) => row.max));
+  const score = sum(scoreRows?.map((row) => row.score));
+  const maxScore = sum(scoreRows?.map((row) => row.max));
   const scorePct = maxScore ? score / maxScore : 0;
   const grade = scorePct >= .8 ? "A" : scorePct >= .65 ? "B" : scorePct >= .5 ? "C" : scorePct >= .4 ? "D" : "E";
   const risk = ({ A: "Low", B: "Moderate", C: "Average", D: "High", E: "Very high" })[grade];
@@ -350,27 +351,91 @@ function calculateCAM(data) {
   };
 }
 
-function Field({ label, path, value, onChange, type = "text", options, wide = false }) {
-  return <label className={`cam-field ${wide ? "cam-wide" : ""}`}>
-    <span>{label}</span>
-    {options
-      ? <select value={value ?? ""} onChange={(e) => onChange(path, e.target.value)}>
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
-      </select>
-      : <input type={type} step={type === "number" ? "any" : undefined}
-        value={value ?? ""} onChange={(e) => onChange(path, type === "number" ? n(e.target.value) : e.target.value)} />}
-  </label>;
+function Field({
+  label, path, value, onChange,
+  type = "text", options, wide = false, masked = false,
+}) {
+  const [revealed, setRevealed] = useState(false);
+  const showMasked = masked && !revealed;
+  const stringValue = value == null ? "" : String(value);
+  const displayValue =
+    showMasked && stringValue.length > 4 ? mask(stringValue) : stringValue;
+
+  return (
+    <label className={`cam-field ${wide ? "cam-wide" : ""}`}>
+      <span>{label}</span>
+
+      {options ? (
+        <select
+          value={value ?? ""}
+          onChange={(e) => onChange(path, e.target.value)}
+        >
+          {options?.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+      ) : (
+        <div className="cam-sensitive-input">
+          <input
+            type={showMasked ? "text" : type}
+            step={type === "number" ? "any" : undefined}
+            value={displayValue}
+            readOnly={showMasked}
+            onChange={(e) =>
+              onChange(
+                path,
+                type === "number" ? n(e.target.value) : e.target.value
+              )
+            }
+          />
+          {masked && (
+            <button
+              type="button"
+              className="cam-sensitive-toggle"
+              onClick={() => setRevealed((previous) => !previous)}
+              aria-label={revealed ? `Hide ${label}` : `Show ${label}`}
+              title={revealed ? `Hide ${label}` : `Show ${label}`}
+            >
+              {revealed ? <RiEyeOffLine aria-hidden="true" /> : <RiEyeLine aria-hidden="true" />}
+            </button>
+          )}
+        </div>
+      )}
+    </label>
+  );
+}
+
+function SensitiveValue({ value }) {
+  const [revealed, setRevealed] = useState(false);
+  const stringValue = value == null ? "" : String(value);
+  const displayValue =
+    !revealed && stringValue.length > 4 ? mask(stringValue) : stringValue;
+
+  return (
+    <span className="cam-sensitive-value">
+      {displayValue || "—"}
+      <button
+        type="button"
+        className="cam-sensitive-toggle"
+        onClick={() => setRevealed((previous) => !previous)}
+        aria-label={revealed ? "Hide PAN" : "Show PAN"}
+        title={revealed ? "Hide PAN" : "Show PAN"}
+      >
+        {revealed ? <RiEyeOffLine aria-hidden="true" /> : <RiEyeLine aria-hidden="true" />}
+      </button>
+    </span>
+  );
 }
 
 function DataTable({ headers, children }) {
   return <div className="cam-table-wrap"><table className="cam-table">
-    <thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
+    <thead><tr>{headers?.map((header) => <th key={header}>{header}</th>)}</tr></thead>
     <tbody>{children}</tbody>
   </table></div>;
 }
 
 function KeyValues({ items }) {
-  return <div className="cam-kv">{items.map(([label, value]) =>
+  return <div className="cam-kv">{items?.map(([label, value]) =>
     <div key={label}><span>{label}</span><b>{value ?? "—"}</b></div>)}</div>;
 }
 
@@ -618,9 +683,9 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
   const blankCase = () => {
     const blank = clone(SAMPLE);
     Object.keys(blank.fin).forEach((key) => {
-      if (Array.isArray(blank.fin[key]) && key !== "years" && key !== "status") blank.fin[key] = blank.fin[key].map(() => 0);
+      if (Array.isArray(blank.fin[key]) && key !== "years" && key !== "status") blank.fin[key] = blank.fin[key]?.map(() => 0);
     });
-    blank.bank.rows.forEach((row) => { row.cr = row.n = row.dr = row.inw = row.out = row.cash = 0; row.b = row.b.map(() => 0); });
+    blank.bank.rows.forEach((row) => { row.cr = row.n = row.dr = row.inw = row.out = row.cash = 0; row.b = row.b?.map(() => 0); });
     blank.bureau.cibil = blank.bureau.cmr = blank.bureau.dpd12 = blank.bureau.dpd24 = blank.bureau.enq6 = blank.bureau.overdue = 0;
     blank.bureau.loans = [{ lender: "", facility: "", sanction: 0, outstanding: 0, emi: 0, dpd: 0, close: "No" }];
     blank.coll.mv = blank.coll.dv = blank.coll.area = 0;
@@ -641,7 +706,7 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
     <h3>Borrower</h3>
     <Field label="Applicant name" path="profile.name" value={data.profile.name} onChange={update} wide />
     <Field label="Constitution" path="profile.constitution" value={data.profile.constitution} onChange={update} options={["Proprietorship", "Partnership", "LLP", "Private Limited Company", "Public Limited Company"]} />
-    <Field label="PAN" path="profile.pan" value={data.profile.pan} onChange={update} />
+    <Field label="PAN" path="profile.pan" value={data.profile.pan} onChange={update} masked />
     <Field label="GSTIN" path="profile.gstin" value={data.profile.gstin} onChange={update} />
     <Field label="Nature of business" path="profile.industry" value={data.profile.industry} onChange={update} wide />
     <Field label="Industry risk" path="profile.ind_risk" value={data.profile.ind_risk} onChange={update} options={["Low", "Medium", "High"]} />
@@ -672,33 +737,33 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
       ["cash", "Cash & bank"], ["oca", "Other current assets"],
     ];
     return <div>
-      <div className="cam-fin-year-row"><b>Particulars</b>{data.fin.years.map((year, i) =>
+      <div className="cam-fin-year-row"><b>Particulars</b>{data.fin.years?.map((year, i) =>
         <input key={i} value={year} onChange={(e) => update(`fin.years.${i}`, e.target.value)} aria-label={`Financial year ${i + 1}`} />)}</div>
-      <div className="cam-fin-year-row"><b>Status</b>{data.fin.status.map((status, i) =>
+      <div className="cam-fin-year-row"><b>Status</b>{data.fin.status?.map((status, i) =>
         <select key={i} value={status} onChange={(e) => update(`fin.status.${i}`, e.target.value)}>
-          {["Audited", "Provisional", "Projected"].map((v) => <option key={v}>{v}</option>)}
+          {["Audited", "Provisional", "Projected"]?.map((v) => <option key={v}>{v}</option>)}
         </select>)}</div>
       <DataTable headers={["Particulars", ...data.fin.years]}>
-        {fields.map(([key, label]) => <tr key={key}><td>{label}</td>{[0, 1, 2].map((i) =>
+        {fields?.map(([key, label]) => <tr key={key}><td>{label}</td>{[0, 1, 2]?.map((i) =>
           <td key={i}><input className="cam-number" type="number" value={data.fin[key][i]} onChange={(e) => update(`fin.${key}.${i}`, n(e.target.value))} /></td>)}</tr>)}
         {[
           ["EBITDA", (r) => money(r.ebitda)], ["PAT", (r) => money(r.pat)],
           ["Total liabilities", (r) => money(r.tl)], ["Total assets", (r) => money(r.ta)],
           ["Balance check (must be 0)", (r) => money(r.chk)],
-        ].map(([label, getter]) => <tr className="cam-total-row" key={label}><td>{label}</td>{result.years.map((row, i) => <td key={i}>{getter(row)}</td>)}</tr>)}
+        ]?.map(([label, getter]) => <tr className="cam-total-row" key={label}><td>{label}</td>{result.years?.map((row, i) => <td key={i}>{getter(row)}</td>)}</tr>)}
       </DataTable>
       <p className="cam-note">Enter values in ₹. Latest financial year should be in the last column.</p>
     </div>;
   };
 
   const renderBanking = () => <div>
-    <Field label="Bank / account" path="bank.acct" value={data.bank.acct} onChange={update} wide />
+    <Field label="Bank / account" path="bank.acct" value={data.bank.acct} onChange={update} wide masked />
     <DataTable headers={["Month", "Credits", "No. cr", "Debits", "Bal 5th", "Bal 10th", "Bal 15th", "Bal 20th", "Bal 25th", "Month-end", "Inward ret.", "Outward ret.", "Cash dep."]}>
-      {data.bank.rows.map((row, i) => <tr key={`${row.m}-${i}`}>
+      {data.bank.rows?.map((row, i) => <tr key={`${row.m}-${i}`}>
         <td><input value={row.m} onChange={(e) => update(`bank.rows.${i}.m`, e.target.value)} /></td>
-        {["cr", "n", "dr"].map((key) => <td key={key}><input type="number" className="cam-number" value={row[key]} onChange={(e) => update(`bank.rows.${i}.${key}`, n(e.target.value))} /></td>)}
-        {row.b.map((balance, j) => <td key={j}><input type="number" className="cam-number" value={balance} onChange={(e) => update(`bank.rows.${i}.b.${j}`, n(e.target.value))} /></td>)}
-        {["inw", "out", "cash"].map((key) => <td key={key}><input type="number" className="cam-number" value={row[key]} onChange={(e) => update(`bank.rows.${i}.${key}`, n(e.target.value))} /></td>)}
+        {["cr", "n", "dr"]?.map((key) => <td key={key}><input type="number" className="cam-number" value={row[key]} onChange={(e) => update(`bank.rows.${i}.${key}`, n(e.target.value))} /></td>)}
+        {row.b?.map((balance, j) => <td key={j}><input type="number" className="cam-number" value={balance} onChange={(e) => update(`bank.rows.${i}.b.${j}`, n(e.target.value))} /></td>)}
+        {["inw", "out", "cash"]?.map((key) => <td key={key}><input type="number" className="cam-number" value={row[key]} onChange={(e) => update(`bank.rows.${i}.${key}`, n(e.target.value))} /></td>)}
       </tr>)}
     </DataTable>
     <p className="cam-note">ABB is calculated as the average of the six dated balances for each month.</p>
@@ -710,14 +775,14 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
       ["cibil", "Promoter bureau score"], ["cmr", "Commercial CMR rank (1-10)"],
       ["dpd12", "Max DPD, 12 months"], ["dpd24", "Max DPD, 24 months"],
       ["enq6", "Enquiries, 6 months"], ["overdue", "Current overdue (₹)"],
-    ].map(([key, label]) => <Field key={key} label={label} path={`bureau.${key}`} type="number" value={data.bureau[key]} onChange={update} />)}
+    ]?.map(([key, label]) => <Field key={key} label={label} path={`bureau.${key}`} type="number" value={data.bureau[key]} onChange={update} />)}
     <Field label="Written-off / settled" path="bureau.wo" value={data.bureau.wo} onChange={update} options={["No", "Yes"]} />
     <h3>Existing loans</h3>
     <div className="cam-wide">
       <DataTable headers={["Lender", "Facility", "Sanctioned", "Outstanding", "EMI", "DPD", "Close?", ""]}>
-        {data.bureau.loans.map((loan, i) => <tr key={i}>
-          {["lender", "facility"].map((key) => <td key={key}><input value={loan[key]} onChange={(e) => updateLoan(i, key, e.target.value)} /></td>)}
-          {["sanction", "outstanding", "emi", "dpd"].map((key) => <td key={key}><input type="number" className="cam-number" value={loan[key] || 0} onChange={(e) => updateLoan(i, key, n(e.target.value))} /></td>)}
+        {data.bureau.loans?.map((loan, i) => <tr key={i}>
+          {["lender", "facility"]?.map((key) => <td key={key}><input value={loan[key]} onChange={(e) => updateLoan(i, key, e.target.value)} /></td>)}
+          {["sanction", "outstanding", "emi", "dpd"]?.map((key) => <td key={key}><input type="number" className="cam-number" value={loan[key] || 0} onChange={(e) => updateLoan(i, key, n(e.target.value))} /></td>)}
           <td><select value={loan.close} onChange={(e) => updateLoan(i, "close", e.target.value)}><option>No</option><option>Yes</option></select></td>
           <td><button type="button" className="cam-btn" onClick={() => removeLoan(i)}>Remove</button></td>
         </tr>)}
@@ -745,12 +810,12 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
   const renderPolicy = () => <div>
     <p className="cam-note">Sample norms only. Replace them with your institution's approved credit policy before production use.</p>
     <DataTable headers={["Policy norm", "Unsecured", "Secured"]}>
-      {POLICY_FIELDS.map(([key, label, unit]) => <tr key={key}><td>{label} {unit ? `(${unit})` : ""}</td>
-        {[0, 1].map((i) => <td key={i}><input type="number" className="cam-number" value={data.policy[key][i]} onChange={(e) => update(`policy.${key}.${i}`, n(e.target.value))} /></td>)}
+      {POLICY_FIELDS?.map(([key, label, unit]) => <tr key={key}><td>{label} {unit ? `(${unit})` : ""}</td>
+        {[0, 1]?.map((i) => <td key={i}><input type="number" className="cam-number" value={data.policy[key][i]} onChange={(e) => update(`policy.${key}.${i}`, n(e.target.value))} /></td>)}
       </tr>)}
     </DataTable>
     <h3>Max LTV by property type (%)</h3>
-    <div className="cam-form-grid">{Object.keys(data.ltv).map((key) =>
+    <div className="cam-form-grid">{Object.keys(data.ltv)?.map((key) =>
       <Field key={key} label={key} path={`ltv.${key}`} type="number" value={data.ltv[key]} onChange={update} />)}</div>
   </div>;
 
@@ -772,11 +837,11 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
         ["Recommended EMI", result.decision === "DECLINE" ? "—" : money(result.recommendedEmi)],
         ["Processing fee", result.decision === "DECLINE" ? "—" : money(result.recommendedAmount * result.policy.pf)],
         ["Risk grade", `${result.grade} · ${result.risk}`], ["Score", `${result.score} / ${result.maxScore}`],
-      ].map(([label, value]) => <div key={label}><span>{label}</span><b>{value}</b></div>)}
+      ]?.map(([label, value]) => <div key={label}><span>{label}</span><b>{value}</b></div>)}
     </div>
 
     <section><h3>01 · Borrower and proposal</h3><KeyValues items={[
-      ["Constitution", data.profile.constitution], ["PAN / GSTIN", `${data.profile.pan} / ${data.profile.gstin}`],
+      ["Constitution", data.profile.constitution], ["PAN / GSTIN", <><SensitiveValue value={data.profile.pan} /> / {data.profile.gstin}</>],
       ["Nature of business", data.profile.industry], ["Industry risk", data.profile.ind_risk],
       ["Business vintage", `${result.vintage.toFixed(1)} years`], ["Key promoter", data.profile.promoter],
       ["Age / experience", `${result.age} yrs / ${data.profile.experience} yrs`],
@@ -793,9 +858,9 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
         ["EBITDA margin", "ebitda_m", percent], ["PAT margin", "pat_m", percent],
         ["TOL / TNW", "tol_tnw", multiple], ["Current ratio", "cr", multiple],
         ["Interest coverage", "icr", multiple],
-      ].map(([label, key, formatter]) => <tr key={key}><td>{label}</td>{result.years.map((row, i) =>
+      ]?.map(([label, key, formatter]) => <tr key={key}><td>{label}</td>{result.years?.map((row, i) =>
         <td key={i}>{formatter(row[key])}</td>)}</tr>)}
-      <tr><td>Debtor / inventory / creditor days</td>{result.years.map((row, i) =>
+      <tr><td>Debtor / inventory / creditor days</td>{result.years?.map((row, i) =>
         <td key={i}>{`${row.dso.toFixed(0)} / ${row.dio.toFixed(0)} / ${row.dpo.toFixed(0)}`}</td>)}</tr>
     </DataTable></section>
 
@@ -806,7 +871,7 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
         ["ABB / proposed EMI", multiple(result.abbEmi)], ["Income for DSCR, latest FY", money(result.dscrIncome)],
       ]} />
       <DataTable headers={["Method", "Basis", "Maximum loan"]}>
-        {result.methods.map(([name, basis, amount]) => <tr key={name} className={name === result.bindingMethod ? "cam-binding" : ""}>
+        {result.methods?.map(([name, basis, amount]) => <tr key={name} className={name === result.bindingMethod ? "cam-binding" : ""}>
           <td>{name}</td><td>{basis}</td><td>{amount == null ? "N/A" : money(amount)}</td>
         </tr>)}
         <tr className="cam-total-row"><td colSpan="2">Assessed eligibility · {result.bindingMethod}</td><td>{money(result.eligibility)}</td></tr>
@@ -839,23 +904,23 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
     ]} /> : <p className="cam-muted">Not applicable: unsecured loan.</p>}</section>
 
     <section><h3>07 · Risk scorecard</h3><DataTable headers={["Parameter", "Actual", "Score"]}>
-      {result.scoreRows.map((row) => <tr key={row.label}><td>{row.label}</td><td>{row.display}</td><td>{row.score} / {row.max}</td></tr>)}
+      {result.scoreRows?.map((row) => <tr key={row.label}><td>{row.label}</td><td>{row.display}</td><td>{row.score} / {row.max}</td></tr>)}
       <tr className="cam-total-row"><td>Total · Grade {result.grade}</td><td>{percent(result.scorePct, 0)}</td><td>{result.score} / {result.maxScore}</td></tr>
     </DataTable></section>
 
     <div className="cam-two-col">
-      <section><h3>08 · Key strengths</h3>{result.strengths.length ? <ol>{result.strengths.map((item) => <li key={item}>{item}</li>)}</ol> : <p className="cam-muted">None identified.</p>}</section>
-      <section><h3>09 · Key risks and concerns</h3>{result.concerns.length ? <ol>{result.concerns.map((item) => <li key={item}>{item}</li>)}</ol> : <p className="cam-muted">None identified.</p>}</section>
+      <section><h3>08 · Key strengths</h3>{result.strengths.length ? <ol>{result.strengths?.map((item) => <li key={item}>{item}</li>)}</ol> : <p className="cam-muted">None identified.</p>}</section>
+      <section><h3>09 · Key risks and concerns</h3>{result.concerns.length ? <ol>{result.concerns?.map((item) => <li key={item}>{item}</li>)}</ol> : <p className="cam-muted">None identified.</p>}</section>
     </div>
 
     <section><h3>10 · Policy deviations</h3>
       {result.deviations.some((row) => row.status === "Deviation" && row.applicable) ? <DataTable headers={["Check", "Norm", "Actual", "Severity"]}>
-        {result.deviations.filter((row) => row.status === "Deviation" && row.applicable).map((row) =>
+        {result.deviations.filter((row) => row.status === "Deviation" && row.applicable)?.map((row) =>
           <tr key={row.label}><td>{row.label}</td><td>{row.norm}</td><td>{row.actual}</td><td>{row.severity}</td></tr>)}
       </DataTable> : <p className="cam-muted">No deviations recorded by the configured checks.</p>}
     </section>
 
-    <section><h3>11 · Conditions of sanction</h3><ol>{result.conditions.map((item, i) => <li key={`${item}-${i}`}>{item}</li>)}</ol></section>
+    <section><h3>11 · Conditions of sanction</h3><ol>{result.conditions?.map((item, i) => <li key={`${item}-${i}`}>{item}</li>)}</ol></section>
     <section><h3>12 · Sign-off</h3><div className="cam-signatures">
       <div><b>{data.profile.analyst || " "}</b><span>Prepared by, credit analyst</span></div>
       <div><b>&nbsp;</b><span>Reviewed by</span></div>
@@ -869,7 +934,7 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
     <div className="cam-toolbar">
       <div><h1>Business Loan CAM</h1><p>Credit appraisal memo, generated live from the inputs</p></div>
       <div className="cam-segment">
-        {["Unsecured", "Secured"].map((type) => <button key={type} type="button"
+        {["Unsecured", "Secured"]?.map((type) => <button key={type} type="button"
           aria-pressed={data.profile.loan_type === type}
           onClick={() => update("profile.loan_type", type)}>{type}</button>)}
       </div>
@@ -884,7 +949,7 @@ export default function BusinessLoanCAM({ initialData, onSave, onSubmit, persist
     <div className="cam-layout">
       <aside className="cam-workbench">
         <nav className="cam-tabs" role="tablist">
-          {["Profile", "Financials", "Banking", "Bureau", "Collateral", "Policy"].map((name) =>
+          {["Profile", "Financials", "Banking", "Bureau", "Collateral", "Policy"]?.map((name) =>
             <button key={name} type="button" role="tab" aria-selected={activeTab === name}
               onClick={() => setActiveTab(name)}>{name}</button>)}
         </nav>

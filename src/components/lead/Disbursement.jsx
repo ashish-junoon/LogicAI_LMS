@@ -11,6 +11,7 @@ import {
   GenerateLoanDocuments,
 } from "../../api/application";
 import { showValidationError } from "../utils/common";
+import MaskedValue from "../utils/MaskedValue";
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
@@ -81,8 +82,8 @@ const Disbursement = ({ data }) => {
 
   const navigate = useNavigate();
 
-  console.log(data?.loanDetails?.[0]);
-  console.log(data?.bankDetails?.[0]);
+  // console.log(data?.loanDetails?.[0]);
+  // console.log(data?.bankDetails?.[0]);
   const loanData = data?.loanDetails?.[0];
   const bankData = data?.bankDetails?.[0];
 
@@ -93,24 +94,24 @@ const Disbursement = ({ data }) => {
   const { customerId, applicationId } = location.state?.pera || {};
 
   const disbursementData = {
-    loanAmount: `₹${loanData?.loan_amount}`,
-    disbursementAmount: "₹4,75,000",
+    loanAmount: `₹${loanData?.loan_amount || "-"}`,
+    // disbursementAmount: "₹4,75,000",
     // approvedBy: "Rajesh Khanna",
-    bankName: bankData?.bank_name,
-    accountNumber: bankData?.account_number,
-    ifscCode: bankData?.ifsc_code,
-    accountHolderName: bankData?.account_holder_name,
+    bankName: bankData?.bank_name || "-",
+    accountNumber: bankData?.account_number || "-",
+    ifscCode: bankData?.ifsc_code || "-",
+    accountHolderName: bankData?.account_holder_name || "-",
     // modeOfPayment: "Bank Transfer",
     date: new Date().toISOString().split("T")[0],
 
     // EMI Details
-    emiAmount: `₹${loanData?.emi_amount}`,
-    emiTenure: `${loanData?.tenure} Months`,
-    interestRate: `${loanData?.interest_rate}%`,
-    loan_type: `${loanData?.loan_type}`,
-    insurance_fee: `₹${loanData?.insurance_fee}`,
-    login_fee: `₹${loanData?.login_fee}`,
-    repayment_frequency: `${loanData?.repayment_frequency?.toUpperCase()}`,
+    emiAmount: `₹${loanData?.emi_amount || "-"}`,
+    emiTenure: `${loanData?.tenure || "-"} Months`,
+    interestRate: `${loanData?.interest_rate || "-"}%`,
+    loan_type: `${loanData?.loan_type || "-"}`,
+    insurance_fee: `₹${loanData?.insurance_fee || "-"}`,
+    login_fee: `₹${loanData?.login_fee || "-"}`,
+    repayment_frequency: `${loanData?.repayment_frequency?.toUpperCase() || "-"}`,
     totalInterest: "₹1,15,360",
     totalPayable: "₹6,15,360",
     firstEmiDate: "2026-02-01",
@@ -327,15 +328,15 @@ const Disbursement = ({ data }) => {
             <div>
               {/* Compact Summary Grid - 4 columns */}
               <div className="grid grid-cols-4 gap-1.5 mb-3">
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     Loan Amount
                   </p>
                   <p className="text-xs font-bold text-slate-800">
-                    {disbursementData.loanAmount}
+                    {disbursementData?.loanAmount}
                   </p>
                 </div>
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     Bank
                   </p>
@@ -343,15 +344,16 @@ const Disbursement = ({ data }) => {
                     {disbursementData.bankName}
                   </p>
                 </div>
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     Account
                   </p>
-                  <p className="text-xs font-semibold text-slate-800">
+                  {/* <p className="text-xs font-semibold text-slate-800">
                     {disbursementData.accountNumber}
-                  </p>
+                  </p> */}
+                  <MaskedValue value={disbursementData?.accountNumber} showEye />
                 </div>
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     IFSC
                   </p>
@@ -370,7 +372,7 @@ const Disbursement = ({ data }) => {
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center border border-primary/10">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center border border-primary/10">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       EMI Amount
                     </p>
@@ -378,7 +380,7 @@ const Disbursement = ({ data }) => {
                       {disbursementData.emiAmount}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Tenure
                     </p>
@@ -386,7 +388,7 @@ const Disbursement = ({ data }) => {
                       {disbursementData.emiTenure}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Interest
                     </p>
@@ -394,7 +396,7 @@ const Disbursement = ({ data }) => {
                       {disbursementData.interestRate}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Loan Type
                     </p>
@@ -402,7 +404,7 @@ const Disbursement = ({ data }) => {
                       {disbursementData.loan_type}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Frequency
                     </p>
@@ -410,7 +412,7 @@ const Disbursement = ({ data }) => {
                       {disbursementData.repayment_frequency}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Insurance Fee
                     </p>
@@ -418,7 +420,7 @@ const Disbursement = ({ data }) => {
                       {disbursementData.insurance_fee}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Login Fee
                     </p>

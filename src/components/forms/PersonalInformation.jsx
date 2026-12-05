@@ -17,8 +17,6 @@ import ErrorMsg from "../utils/ErrorMsg";
 import { SaveApplicantDetails } from "../../api/application";
 import { GetAllCastes, GetAllReligions } from "../../api/mastersApi";
 import { useAuthData } from "../../context/authContext";
-import { mask } from "../utils/common";
-
 const personalFields = [
   { name: "full_name", label: "Customer Name" },
   { name: "father_name", label: "Father Name" },
@@ -304,7 +302,7 @@ const PersonalInformation = ({
               gap-y-3
             "
           >
-            {personalFields.map((field,{ismask}) => (
+            {personalFields.map((field) => (
               <div key={field.name}>
                 {field.type === "date" ? (
                   <DateInput
@@ -335,7 +333,7 @@ const PersonalInformation = ({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     disabled={!isEditing}
-                    masked
+                    masked={field.ismask}
                   />
                 )}
                 <ErrorMsg

@@ -1,8 +1,9 @@
 import Icon from "../utils/Icon";
+import MaskedValue from "../utils/MaskedValue";
 
 const BankInfoSection = ({ bankData, isVerified }) => {
   const readableValue = (value) =>
-    value ? value : "-";
+    value ? <MaskedValue value={value} showEye /> : "-";
 
   return (
     <div className="space-y-4">

@@ -47,7 +47,7 @@ const NewLeads = () => {
       const requestBody = {
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "1,2,4",
+        step_status: "4",
       };
 
       const response = await GetAllApplications(requestBody);

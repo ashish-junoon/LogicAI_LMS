@@ -26,6 +26,7 @@ import { SettingStatus } from "../../api/userApi";
 import Button from "../utils/Button";
 import { color } from "framer-motion";
 import { IoRefresh } from "react-icons/io5";
+import MaskedValue from "../utils/MaskedValue";
 
 const AccountAggregator = ({
   userData = {},
@@ -241,7 +242,7 @@ const AccountAggregator = ({
       toast.error(showValidationError(error));
       setError(
         err?.response?.data?.message ||
-          "Unable to generate Account Aggregator report.",
+        "Unable to generate Account Aggregator report.",
       );
     } finally {
       setLoading(false);
@@ -271,36 +272,36 @@ const AccountAggregator = ({
 
   const accounts = Array.isArray(report)
     ? report
-        .filter((account) => account.consent_type === "CT001")
-        .map((ct001) => {
-          // Find CT003 and CT035 for the same request/account
-          const updatedAccounts = report.filter((item) => {
-            const isRecurringType = ["CT003", "CT035"].includes(
-              item?.consent_type,
-            );
+      .filter((account) => account.consent_type === "CT001")
+      .map((ct001) => {
+        // Find CT003 and CT035 for the same request/account
+        const updatedAccounts = report.filter((item) => {
+          const isRecurringType = ["CT003", "CT035"].includes(
+            item?.consent_type,
+          );
 
-            const sameRequest = item?.request_id === ct001?.request_id;
+          const sameRequest = item?.request_id === ct001?.request_id;
 
-            const sameAccount =
-              !item?.fnrk_account_id ||
-              !ct001?.fnrk_account_id ||
-              item?.fnrk_account_id === ct001?.fnrk_account_id;
+          const sameAccount =
+            !item?.fnrk_account_id ||
+            !ct001?.fnrk_account_id ||
+            item?.fnrk_account_id === ct001?.fnrk_account_id;
 
-            return (
-              isRecurringType &&
-              sameRequest &&
-              sameAccount &&
-              hasAccountData(item)
-            );
-          });
+          return (
+            isRecurringType &&
+            sameRequest &&
+            sameAccount &&
+            hasAccountData(item)
+          );
+        });
 
-          // Latest updated CT003 / CT035 gets priority
-          updatedAccounts.sort((a, b) => getUpdatedTime(b) - getUpdatedTime(a));
+        // Latest updated CT003 / CT035 gets priority
+        updatedAccounts.sort((a, b) => getUpdatedTime(b) - getUpdatedTime(a));
 
-          // Otherwise use CT001
-          return updatedAccounts[0] || ct001;
-        })
-        .sort((a, b) => getUpdatedTime(b) - getUpdatedTime(a))
+        // Otherwise use CT001
+        return updatedAccounts[0] || ct001;
+      })
+      .sort((a, b) => getUpdatedTime(b) - getUpdatedTime(a))
     : [];
 
   const fetchAllAccountAggregatorResult = async (req) => {
@@ -393,7 +394,7 @@ const AccountAggregator = ({
       <div className="space-y-5">
         {/* Applicant Information */}
         <div className="flex justify-end">
-          <Button onClick={()=> {fetchresultOnRefresh()}} style={"border border-gray-200 bg-gray-100"}><IoRefresh /></Button>
+          <Button onClick={() => { fetchresultOnRefresh() }} style={"border border-gray-200 bg-gray-100"}><IoRefresh /></Button>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
@@ -422,11 +423,13 @@ const AccountAggregator = ({
               icon={<RiPhoneLine />}
               label="Mobile Number"
               value={userData?.mobile || "-"}
+              masked
             />
             <InfoItem
               icon={<RiBankCardLine />}
               label="PAN Number"
               value={userData?.pan || "-"}
+              masked
             />
             <InfoItem
               icon={<RiBankCardLine />}
@@ -467,137 +470,136 @@ const AccountAggregator = ({
         {/* Account Aggregator Report */}
         {accounts.length > 0
           ? accounts.map((account) => (
-              <div
-                key={account.id}
-                className="rounded-lg border border-gray-200 bg-white shadow-sm"
-              >
-                {/* Header */}
-                <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                      <RiBankLine size={17} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-gray-800">
-                        {account.bank_name || "Bank Account"}
-                      </h3>
-                      <p className="text-[11px] text-gray-500">
-                        Consent Type: {account.consent_type || "-"}
-                      </p>
-                    </div>
+            <div
+              key={account.id}
+              className="rounded-lg border border-gray-200 bg-white shadow-sm"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <RiBankLine size={17} />
                   </div>
 
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                      account.data_fetch_status === "SUCCESS"
-                        ? "bg-green-50 text-green-600"
-                        : account.data_fetch_status === "INPROGRESS"
-                          ? "bg-amber-50 text-amber-600"
-                          : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {account.data_fetch_status || account.state || "Pending"}
-                  </span>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold text-gray-800">
+                      {account.bank_name || "Bank Account"}
+                    </h3>
+                    <p className="text-[11px] text-gray-500">
+                      Consent Type: {account.consent_type || "-"}
+                    </p>
+                  </div>
                 </div>
 
-                {/* Account Details */}
-                <div className="grid grid-cols-2 gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-3 lg:grid-cols-4">
-                  <InfoItem
-                    label="Bank Name"
-                    value={account.bank_name || "-"}
-                  />
-                  <InfoItem
-                    label="Account Number"
-                    value={account.masked_acc_number || "-"}
-                  />
-                  <InfoItem
-                    label="IFSC Code"
-                    value={account.ifsc_code || "-"}
-                  />
-                  {/* <InfoItem
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium ${account.data_fetch_status === "SUCCESS"
+                      ? "bg-green-50 text-green-600"
+                      : account.data_fetch_status === "INPROGRESS"
+                        ? "bg-amber-50 text-amber-600"
+                        : "bg-gray-100 text-gray-600"
+                    }`}
+                >
+                  {account.data_fetch_status || account.state || "Pending"}
+                </span>
+              </div>
+
+              {/* Account Details */}
+              <div className="grid grid-cols-2 gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-3 lg:grid-cols-4">
+                <InfoItem
+                  label="Bank Name"
+                  value={account.bank_name || "-"}
+                />
+                <InfoItem
+                  label="Account Number"
+                  value={account.masked_acc_number || "-"}
+                />
+                <InfoItem
+                  label="IFSC Code"
+                  value={account.ifsc_code || "-"}
+                />
+                {/* <InfoItem
             label="Consent Type"
             value={account.consent_type || "-"}
           /> */}
-                  <InfoItem
-                    label="Consent Status"
-                    value={account.consent_status || "-"}
-                  />
-                  <InfoItem
-                    label="Current Balance"
-                    value={
-                      account.current_balance !== "" &&
+                <InfoItem
+                  label="Consent Status"
+                  value={account.consent_status || "-"}
+                />
+                <InfoItem
+                  label="Current Balance"
+                  value={
+                    account.current_balance !== "" &&
                       account.current_balance != null
-                        ? formatAmount(account.current_balance)
-                        : "-"
-                    }
-                    highlight
-                  />
-                  <InfoItem
-                    label="Data Fetch Status"
-                    value={account.data_fetch_status || "-"}
-                  />
-                  <InfoItem
-                    label="Created Date"
-                    value={account.created_datetime || "-"}
-                  />
-                  <InfoItem
-                    label="Concent Type"
-                    value={
-                      account.consent_type == "CT001"
-                        ? "CONCENT DATA"
-                        : account.consent_type == "CT035"
-                          ? "UPDATED BALANCE"
-                          : account.consent_type == "CT003"
-                            ? "RECURING DATA"
-                            : "-"
-                    }
-                  />
-                </div>
+                      ? formatAmount(account.current_balance)
+                      : "-"
+                  }
+                  highlight
+                />
+                <InfoItem
+                  label="Data Fetch Status"
+                  value={account.data_fetch_status || "-"}
+                />
+                <InfoItem
+                  label="Created Date"
+                  value={account.created_datetime || "-"}
+                />
+                <InfoItem
+                  label="Concent Type"
+                  value={
+                    account.consent_type == "CT001"
+                      ? "CONCENT DATA"
+                      : account.consent_type == "CT035"
+                        ? "UPDATED BALANCE"
+                        : account.consent_type == "CT003"
+                          ? "RECURING DATA"
+                          : "-"
+                  }
+                />
+              </div>
 
-                {/* Actions */}
-                <div className="flex justify-end gap-2 border-t border-gray-100 px-4 py-2.5">
-                  {/* {isPostPDStep && ( */}
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateBalance(account)}
-                      disabled={loading}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-primary border border-dashed border-primary px-3 py-2 text-xs font-medium text-white hover:bg-primary-800 hover:text-white disabled:opacity-60"
-                    >
-                      <IoMdRefresh size={14} />
-                      Update Balance
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleReccuringReport(account)}
-                      disabled={loading}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-gray-900 border border-dashed border-primary px-3 py-2 text-xs font-medium text-white hover:bg-gray-600 hover:text-white disabled:opacity-60"
-                    >
-                      <IoMdRefresh size={14} />
-                      Recuring
-                    </button>
-                  </div>
-                  {/* )} */}
+              {/* Actions */}
+              <div className="flex justify-end gap-2 border-t border-gray-100 px-4 py-2.5">
+                {/* {isPostPDStep && ( */}
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateBalance(account)}
+                    disabled={loading}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary border border-dashed border-primary px-3 py-2 text-xs font-medium text-white hover:bg-primary-800 hover:text-white disabled:opacity-60"
+                  >
+                    <IoMdRefresh size={14} />
+                    Update Balance
+                  </button>
 
                   <button
                     type="button"
-                    onClick={() => handleDownloadReport(account)}
-                    disabled={loading || !account.pdf_link}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-primary px-3 py-2 text-xs font-medium text-primary hover:bg-primary hover:text-white disabled:opacity-60"
+                    onClick={() => handleReccuringReport(account)}
+                    disabled={loading}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-gray-900 border border-dashed border-primary px-3 py-2 text-xs font-medium text-white hover:bg-gray-600 hover:text-white disabled:opacity-60"
                   >
-                    <RiFileChartLine size={14} />
-                    Download Report
+                    <IoMdRefresh size={14} />
+                    Recuring
                   </button>
                 </div>
+                {/* )} */}
+
+                <button
+                  type="button"
+                  onClick={() => handleDownloadReport(account)}
+                  disabled={loading || !account.pdf_link}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-primary px-3 py-2 text-xs font-medium text-primary hover:bg-primary hover:text-white disabled:opacity-60"
+                >
+                  <RiFileChartLine size={14} />
+                  Download Report
+                </button>
               </div>
-            ))
+            </div>
+          ))
           : !loading && (
-              <div className="rounded-lg border border-gray-200 bg-white p-4 text-center text-xs text-gray-500">
-                No Account Aggregator records found.
-              </div>
-            )}
+            <div className="rounded-lg border border-gray-200 bg-white p-4 text-center text-xs text-gray-500">
+              No Account Aggregator records found.
+            </div>
+          )}
       </div>
 
       <div className="flex justify-end mt-2">
@@ -624,7 +626,7 @@ const AccountAggregator = ({
   );
 };
 
-const InfoItem = ({ icon, label, value, highlight = false }) => {
+const InfoItem = ({ icon, label, value, highlight = false, masked = false }) => {
   return (
     <div className="rounded-lg border border-gray-100 bg-gray-50/60 p-3">
       <div className="mb-1.5 flex items-center gap-2 text-xs text-gray-500">
@@ -633,11 +635,10 @@ const InfoItem = ({ icon, label, value, highlight = false }) => {
       </div>
 
       <p
-        className={`truncate text-sm font-semibold ${
-          highlight ? "text-primary" : "text-gray-800"
-        }`}
+        className={`truncate text-sm font-semibold ${highlight ? "text-primary" : "text-gray-800"
+          }`}
       >
-        {value || "-"}
+        {masked ? <MaskedValue value={value} showEye /> : <>{value || "-"}</>}
       </p>
     </div>
   );
@@ -652,13 +653,12 @@ const SummaryCard = ({ icon, label, value, positive, negative }) => {
       </div>
 
       <p
-        className={`text-base font-semibold ${
-          positive
+        className={`text-base font-semibold ${positive
             ? "text-green-600"
             : negative
               ? "text-red-600"
               : "text-gray-800"
-        }`}
+          }`}
       >
         {value}
       </p>
