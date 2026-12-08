@@ -5,13 +5,13 @@ import Avatar, { StatusBadge } from "./common";
 import JourneyStepper from "./JourneyStepper";
 import LoanStatusSummary from "./LoanStatusSummary";
 import { toast } from "react-toastify";
-import { SettingApplicationStep } from "../../api/application.js";
+import { GenerateLoanId, SettingApplicationStep } from "../../api/application.js";
 import Loader from "./Loader";
 import { useAuthData } from "../../context/authContext";
 import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import Modal from "./Modal.jsx";
 
-const UserHeader = ({ lead, permisssion, manualBtn, data }) => {
+const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [remark, setRemark] = useState("");
@@ -23,12 +23,14 @@ const UserHeader = ({ lead, permisssion, manualBtn, data }) => {
 
   const routeLead = location.state?.lead;
 
-  const customerId = searchParams.get("customer_id") || routeLead?.customer_id;
-  const applicationId = searchParams.get("application_id") || routeLead?.application_id;
+  // const customerId = searchParams.get("customer_id") || routeLead?.customer_id;
+  // const applicationId = searchParams.get("application_id") || routeLead?.application_id;
+    const { customerId, applicationId } = location.state?.pera || {};
+  // console.log("idsss", customerId, applicationId)
 
   const { authData } = useAuthData();
 
-  const CUSTOMER_SELFIE = data?.documents?.find((doc)=> doc.document_type == "CUSTOMER_SELFIE")?.document_path
+  const CUSTOMER_SELFIE = data?.documents?.find((doc) => doc.document_type == "CUSTOMER_SELFIE")?.document_path
 
   const handleOpenConfirmModal = () => {
     setRemark("");
@@ -71,6 +73,9 @@ const UserHeader = ({ lead, permisssion, manualBtn, data }) => {
         return;
       }
 
+      // call subsequent api fx
+      await onSuccess?.();
+      
       toast.success(response?.message || "Application submitted successfully.");
 
       setShowConfirmModal(false);
@@ -240,7 +245,7 @@ const UserHeader = ({ lead, permisssion, manualBtn, data }) => {
         onClose={() => {
           setShowConfirmModal(false);
         }}
-        onSubmit={() => {}}
+        onSubmit={() => { }}
       >
         <div className="py-2" onClick={(e) => e.stopPropagation()}>
           {/* Modal Body */}
@@ -308,16 +313,14 @@ const UserHeader = ({ lead, permisssion, manualBtn, data }) => {
         <div className="py-2" onClick={(e) => e.stopPropagation()}>
           <div className="space-y-4">
             <div
-              className={`rounded-lg border p-3 ${
-                isRejecting
-                  ? "border-red-100 bg-red-50"
-                  : "border-blue-100 bg-blue-50"
-              }`}
+              className={`rounded-lg border p-3 ${isRejecting
+                ? "border-red-100 bg-red-50"
+                : "border-blue-100 bg-blue-50"
+                }`}
             >
               <p
-                className={`text-sm ${
-                  isRejecting ? "text-red-700" : "text-blue-800"
-                }`}
+                className={`text-sm ${isRejecting ? "text-red-700" : "text-blue-800"
+                  }`}
               >
                 {isRejecting
                   ? "Are you sure you want to reject this application?"

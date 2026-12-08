@@ -133,9 +133,19 @@ export const SaveVendorMapping = async (req) => {
     }
 };
 
+// export const UpdateDisbursement = async (req) => {
+//     try {
+//         const response = await api.post("/LOS/UpdateDisbursement", req);
+//         return response.data;
+//     } catch (error) {
+//         console.error("UpdateDisbursement:", error.response?.data || error.message);
+//         throw error;
+//     }
+// };
+
 export const UpdateDisbursement = async (req) => {
     try {
-        const response = await api.post("/LOS/UpdateDisbursement", req);
+        const response = await api.post("/Disbursement/UpdateDisbursement", req);
         return response.data;
     } catch (error) {
         console.error("UpdateDisbursement:", error.response?.data || error.message);
@@ -176,4 +186,18 @@ export const GenerateLoanDocuments = async (req) => {
         throw error;
     }
 };
+
+
+// Get loan id
+export const GenerateLoanId = async (req) => {
+    try {
+        const response = await api.post("/LOS/GenerateLoanId", req);
+        return response.data;
+    } catch (error) {
+        console.error("GenerateLoanId:", error.response?.data || error.message);
+        throw error;
+    }
+};
+
+
 
