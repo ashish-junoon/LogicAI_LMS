@@ -153,6 +153,9 @@ const routeComponents = {
   "/lead-management/leads-kyc": KycLeads,
   "/lead-management/leads-telecalling": TelecallingLeads,
 
+  //Loans
+  "/loan-management/all-loans": AllLoans,
+
   // Loan
   "/loan-all": AllLoans,
   "/loan-detail": LoanManagement,
@@ -165,7 +168,6 @@ const routeComponents = {
   "/disbursement-detail": DisbursementDetails,
   "/lead-center/all-leads": LeadCenter,
   "/product-leads-detail": LeadDetailsOther,
-  "/all-loans": AllLoans,
 };
 
 const noPermissionRequired = [
