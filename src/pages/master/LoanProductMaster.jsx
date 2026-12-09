@@ -500,12 +500,13 @@ const LoanProductMaster = () => {
   };
 
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row?.sn,
-      sortable: true,
-      width: "70px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "70px",
+    // },
+    
     {
       name: "Index",
       selector: (row) => row?.display_index ?? "-",

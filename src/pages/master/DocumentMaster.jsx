@@ -340,12 +340,12 @@ const DocumentMaster = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row?.sn,
-      sortable: true,
-      // width: "70px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   // width: "70px",
+    // },
 
     {
       name: "Index",

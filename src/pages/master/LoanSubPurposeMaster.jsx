@@ -332,12 +332,12 @@ const LoanSubPurposeMaster = () => {
   // =========================================================
 
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row.sn,
-      sortable: true,
-      width: "80px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row.sn,
+    //   sortable: true,
+    //   width: "80px",
+    // },
 
     {
       name: "Index",

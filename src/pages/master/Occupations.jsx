@@ -275,13 +275,13 @@ const Occupations = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
-    {
-      name: "#",
-      selector: (row, i) => i + 1,
-      sortable: true,
-      width: 60,
-      center: true,
-    },
+    // {
+    //   name: "#",
+    //   selector: (row, i) => i + 1,
+    //   sortable: true,
+    //   width: 60,
+    //   center: true,
+    // },
     {
       name: "Index",
       selector: (row) => row?.display_index ?? "-",

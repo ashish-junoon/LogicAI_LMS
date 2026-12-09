@@ -282,12 +282,12 @@ const LeadSource = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
-    {
-      name: "#",
-      selector: (row, index) => index + 1,
-      sortable: true,
-      width: "80px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row, index) => index + 1,
+    //   sortable: true,
+    //   width: "80px",
+    // },
     {
       name: "Index",
       selector: (row) => row?.display_index ?? "-",

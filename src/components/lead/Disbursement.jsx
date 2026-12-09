@@ -12,6 +12,7 @@ import {
 } from "../../api/application";
 import { showValidationError } from "../utils/common";
 import MaskedValue from "../utils/MaskedValue";
+import { GetAllCompanyBankName, GetAllPaymentMode } from "../../api/mastersApi";
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
@@ -73,6 +74,9 @@ const Disbursement = ({ data }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [disbursementStatus, setDisbursementStatus] = useState(null);
+  const [banks, setBanks] = useState([]);
+  const [paymentModes, setPaymentModes] = useState([]);
+  const [masterLoading, setMasterLoading] = useState(false);
 
   // Generated loan documents (URLs keyed by document type).
   const [loanDocuments, setLoanDocuments] = useState([]);
@@ -81,8 +85,6 @@ const Disbursement = ({ data }) => {
 
   const navigate = useNavigate();
 
-  // console.log(data?.loanDetails?.[0]);
-  // console.log(data?.bankDetails?.[0]);
   const loanData = data?.loanDetails?.[0];
   const bankData = data?.bankDetails?.[0];
 
@@ -115,10 +117,47 @@ const Disbursement = ({ data }) => {
 
   const SelectedVendor = data?.vendorMappings?.[0];
   const vendorId = SelectedVendor?.vendor_id;
-  const vendorName = "VIRIDIAN"
+
+  useEffect(() => {
+    const fetchMasters = async () => {
+      setMasterLoading(true);
+      try {
+        const [banksRes, modesRes] = await Promise.all([
+          GetAllCompanyBankName(),
+          GetAllPaymentMode(),
+        ]);
+
+        if (banksRes?.status) {
+          setBanks(
+            (banksRes.data || [])
+              .filter((b) => b.is_active)
+            // .sort((a, b) => a.display_index - b.display_index)
+          );
+        } else {
+          toast.info(banksRes?.message || "Unable to load banks.");
+        }
+
+        if (modesRes?.status) {
+          setPaymentModes(
+            (modesRes.data || [])
+              .filter((p) => p.is_active)
+              .filter((p) => p.id !== 5)
+          );
+        } else {
+          toast.info(modesRes?.message || "Unable to load payment modes.");
+        }
+      } catch (err) {
+        console.error("Master fetch error:", err);
+        showValidationError(err);
+      } finally {
+        setMasterLoading(false);
+      }
+    };
+
+    fetchMasters();
+  }, []);
 
   /* ---------- Generate loan documents (once, when ids are available) ------ */
-
   useEffect(() => {
     if (hasGeneratedRef.current) return;
     if (!customerId || !applicationId) return;
@@ -131,7 +170,7 @@ const Disbursement = ({ data }) => {
         const response = await GenerateLoanDocuments({
           application_id: applicationId,
           customer_id: customerId,
-          vender_name: SelectedVendor?.vendor_name,
+          vender_name: SelectedVendor?.vendor_name || "VIRIDIAN",
           created_by: authData?.user_id,
           document_type: "",
           document_url: "",
@@ -501,18 +540,20 @@ const Disbursement = ({ data }) => {
                   value={formik.values.bank_name}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
+                  disabled={masterLoading}
                   className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${formik.touched.bank_name && formik.errors.bank_name
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-slate-200 focus:border-primary"
-                    }`}
+                      ? "border-red-400 focus:border-red-500"
+                      : "border-slate-200 focus:border-primary"
+                    } disabled:opacity-60 disabled:cursor-not-allowed`}
                 >
-                  <option value="">Select Bank</option>
-                  <option value="HDFC Bank">HDFC Bank</option>
-                  <option value="ICICI Bank">ICICI Bank</option>
-                  <option value="State Bank of India">
-                    State Bank of India
+                  <option value="">
+                    {masterLoading ? "Loading banks…" : "Select Bank"}
                   </option>
-                  <option value="Axis Bank">Axis Bank</option>
+                  {banks.map((b) => (
+                    <option key={b.id} value={b.bank_name}>
+                      {b.bank_name}
+                    </option>
+                  ))}
                 </select>
 
                 <FieldError
@@ -607,16 +648,20 @@ const Disbursement = ({ data }) => {
                   value={formik.values.payment_mode}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
+                  disabled={masterLoading}
                   className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${formik.touched.payment_mode && formik.errors.payment_mode
                     ? "border-red-400 focus:border-red-500"
                     : "border-slate-200 focus:border-primary"
-                    }`}
+                    } disabled:opacity-60 disabled:cursor-not-allowed`}
                 >
-                  <option value="">Select Payment Mode</option>
-                  <option value="NEFT">NEFT</option>
-                  <option value="RTGS">RTGS</option>
-                  <option value="IMPS">IMPS</option>
-                  <option value="UPI">UPI</option>
+                  <option value="">
+                    {masterLoading ? "Loading payment modes…" : "Select Payment Mode"}
+                  </option>
+                  {paymentModes.map((p) => (
+                    <option key={p.id} value={p.payment_mode}>
+                      {p.payment_mode}
+                    </option>
+                  ))}
                 </select>
 
                 <FieldError

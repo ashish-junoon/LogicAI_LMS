@@ -1,59 +1,78 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Icon from "../utils/Icon";
+import { GetEMIRepaymentList } from "../../api/loan";
+import { useLocation } from "react-router-dom";
 
-const LoanDetails = () => {
-  const [loan] = useState({
-    id: 1,
-    loanType: "Home Loan",
-    loanAmount: 5000000,
-    totalEMI: 60,
-    paidEMI: 24,
-    remainingEMI: 36,
-    monthlyEMI: 42500,
-    nextEMIDate: "2026-06-15",
-    interestRate: 8.5,
-    status: "Active",
-    bankName: "HDFC Bank",
-    loanAccountNo: "HL-2026-001234",
-    startDate: "2024-06-15",
-    endDate: "2027-06-15",
-    lastPaidDate: "2026-05-15",
-    emiDetails: [
-      { emiNo: 1, date: "2024-07-15", amount: 42500, principal: 32500, interest: 10000, status: "Paid" },
-      { emiNo: 2, date: "2024-08-15", amount: 42500, principal: 32800, interest: 9700, status: "Paid" },
-      { emiNo: 3, date: "2024-09-15", amount: 42500, principal: 33100, interest: 9400, status: "Paid" },
-      { emiNo: 4, date: "2024-10-15", amount: 42500, principal: 33400, interest: 9100, status: "Paid" },
-      { emiNo: 5, date: "2024-11-15", amount: 42500, principal: 33700, interest: 8800, status: "Paid" },
-      { emiNo: 6, date: "2024-12-15", amount: 42500, principal: 34000, interest: 8500, status: "Paid" },
-      { emiNo: 7, date: "2025-01-15", amount: 42500, principal: 34300, interest: 8200, status: "Paid" },
-      { emiNo: 8, date: "2025-02-15", amount: 42500, principal: 34600, interest: 7900, status: "Paid" },
-      { emiNo: 9, date: "2025-03-15", amount: 42500, principal: 34900, interest: 7600, status: "Paid" },
-      { emiNo: 10, date: "2025-04-15", amount: 42500, principal: 35200, interest: 7300, status: "Paid" },
-      { emiNo: 11, date: "2025-05-15", amount: 42500, principal: 35500, interest: 7000, status: "Paid" },
-      { emiNo: 12, date: "2025-06-15", amount: 42500, principal: 35800, interest: 6700, status: "Paid" },
-      { emiNo: 13, date: "2025-07-15", amount: 42500, principal: 36100, interest: 6400, status: "Paid" },
-      { emiNo: 14, date: "2025-08-15", amount: 42500, principal: 36400, interest: 6100, status: "Paid" },
-      { emiNo: 15, date: "2025-09-15", amount: 42500, principal: 36700, interest: 5800, status: "Paid" },
-      { emiNo: 16, date: "2025-10-15", amount: 42500, principal: 37000, interest: 5500, status: "Paid" },
-      { emiNo: 17, date: "2025-11-15", amount: 42500, principal: 37300, interest: 5200, status: "Paid" },
-      { emiNo: 18, date: "2025-12-15", amount: 42500, principal: 37600, interest: 4900, status: "Paid" },
-      { emiNo: 19, date: "2026-01-15", amount: 42500, principal: 37900, interest: 4600, status: "Paid" },
-      { emiNo: 20, date: "2026-02-15", amount: 42500, principal: 38200, interest: 4300, status: "Paid" },
-      { emiNo: 21, date: "2026-03-15", amount: 42500, principal: 38500, interest: 4000, status: "Paid" },
-      { emiNo: 22, date: "2026-04-15", amount: 42500, principal: 38800, interest: 3700, status: "Paid" },
-      { emiNo: 23, date: "2026-05-15", amount: 42500, principal: 39100, interest: 3400, status: "Paid" },
-      { emiNo: 24, date: "2026-06-15", amount: 42500, principal: 39400, interest: 3100, status: "Pending" },
-      { emiNo: 25, date: "2026-07-15", amount: 42500, principal: 39700, interest: 2800, status: "Upcoming" },
-      { emiNo: 26, date: "2026-08-15", amount: 42500, principal: 40000, interest: 2500, status: "Upcoming" },
-      { emiNo: 27, date: "2026-09-15", amount: 42500, principal: 40300, interest: 2200, status: "Upcoming" },
-      { emiNo: 28, date: "2026-10-15", amount: 42500, principal: 40600, interest: 1900, status: "Upcoming" },
-      { emiNo: 29, date: "2026-11-15", amount: 42500, principal: 40900, interest: 1600, status: "Upcoming" },
-      { emiNo: 30, date: "2026-12-15", amount: 42500, principal: 41200, interest: 1300, status: "Upcoming" },
-    ],
-  });
+const LoanDetails = ({ loanId }) => {
+  const location = useLocation()
+  const { customerId, applicationId } = location.state?.pera || {};
+  // console.log(applicationId)
+
+  const [loan, setLoan] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
+
+
+  useEffect(() => {
+    // console.log("is it running????")
+    const fetchEMIList = async () => {
+      try {
+        setLoading(true);
+        const res = await GetEMIRepaymentList({
+          loan_id: "VER_AP_10106_0001",
+          application_id: applicationId ?? "AP_10106"
+        });
+
+        if (!res?.status || !res?.data?.[0]) {
+          throw new Error(res?.message || "No EMI data found");
+        }
+
+        const record = res.data[0];
+
+        // Normalize API rows → table rows (sorted ascending by installment_no)
+        const emiDetails = [...record.emi_repayment_list]
+          .sort((a, b) => a.installment_no - b.installment_no)
+          .map((e) => ({
+            emiNo: e.installment_no,
+            date: e.due_date,
+            amount: e.emi_amount,
+            principal: e.principal,
+            interest: e.interest,
+            status: e.emi_status,
+          }));
+
+        setLoan({
+          loanId: record.loan_id,
+          applicationId: record?.application_id,
+          emiDetails,
+          // derived values
+          totalEMI: emiDetails.length,
+          paidEMI: emiDetails.filter((e) => e.status === "Paid").length,
+          remainingEMI: emiDetails.filter((e) => e.status !== "Paid").length,
+          monthlyEMI: emiDetails[0]?.amount ?? 0,
+          nextEMIDate:
+            emiDetails.find((e) => e.status !== "Paid")?.date ?? "—",
+          // NOT present in this API response — see note below
+          loanAmount: 0,
+          interestRate: 0,
+          bankName: "",
+          loanAccountNo: record.loan_id,
+          status: "Active",
+        });
+        setCurrentPage(1);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // if (loanId && applicationId) fetchEMIList();
+    fetchEMIList();
+  }, [loanId, applicationId]);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-IN', {
@@ -93,21 +112,21 @@ const LoanDetails = () => {
   };
 
   // Calculate summary statistics
-  const totalPaid = loan.emiDetails.filter(e => e.status === "Paid").length;
-  const totalPending = loan.emiDetails.filter(e => e.status === "Pending").length;
-  const totalUpcoming = loan.emiDetails.filter(e => e.status === "Upcoming").length;
-  const totalPrincipalPaid = loan.emiDetails
+  const totalPaid = loan?.emiDetails.filter(e => e.status === "Paid").length;
+  const totalPending = loan?.emiDetails.filter(e => e.status === "Pending").length;
+  const totalUpcoming = loan?.emiDetails.filter(e => e.status === "Upcoming").length;
+  const totalPrincipalPaid = loan?.emiDetails
     .filter(e => e.status === "Paid")
     .reduce((sum, e) => sum + e.principal, 0);
-  const totalInterestPaid = loan.emiDetails
+  const totalInterestPaid = loan?.emiDetails
     .filter(e => e.status === "Paid")
     .reduce((sum, e) => sum + e.interest, 0);
 
   // Pagination
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = loan.emiDetails.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(loan.emiDetails.length / itemsPerPage);
+  const currentItems = loan?.emiDetails.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(loan?.emiDetails.length / itemsPerPage);
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
@@ -122,7 +141,7 @@ const LoanDetails = () => {
             </div>
             <div>
               <p className="text-[10px] text-slate-500 font-medium uppercase">Loan Amount</p>
-              <p className="text-[14px] font-bold text-slate-700">{formatCurrency(loan.loanAmount)}</p>
+              <p className="text-[14px] font-bold text-slate-700">{formatCurrency(loan?.loanAmount)}</p>
             </div>
           </div>
         </div>
@@ -133,7 +152,7 @@ const LoanDetails = () => {
             </div>
             <div>
               <p className="text-[10px] text-slate-500 font-medium uppercase">Monthly EMI</p>
-              <p className="text-[14px] font-bold text-slate-700">{formatCurrency(loan.monthlyEMI)}</p>
+              <p className="text-[14px] font-bold text-slate-700">{formatCurrency(loan?.monthlyEMI)}</p>
             </div>
           </div>
         </div>
@@ -144,7 +163,7 @@ const LoanDetails = () => {
             </div>
             <div>
               <p className="text-[10px] text-slate-500 font-medium uppercase">Interest Rate</p>
-              <p className="text-[14px] font-bold text-slate-700">{loan.interestRate}%</p>
+              <p className="text-[14px] font-bold text-slate-700">{loan?.interestRate}%</p>
             </div>
           </div>
         </div>
@@ -155,7 +174,7 @@ const LoanDetails = () => {
             </div>
             <div>
               <p className="text-[10px] text-slate-500 font-medium uppercase">EMI Left</p>
-              <p className="text-[14px] font-bold text-slate-700">{loan.remainingEMI}</p>
+              <p className="text-[14px] font-bold text-slate-700">{loan?.remainingEMI}</p>
             </div>
           </div>
         </div>
@@ -170,21 +189,21 @@ const LoanDetails = () => {
                 <Icon name="RiHomeLine" size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-800">{loan.loanAccountNo}</h3>
+                <h3 className="text-lg font-bold text-slate-800">{loan?.loanAccountNo}</h3>
                 <div className="flex items-center gap-3 text-xs text-slate-500">
-                  <span>{loan.bankName}</span>
+                  <span>{loan?.bankName || "-"}</span>
                   {/* <span>•</span> */}
-                  {/* <span>Account: {loan.loanAccountNo}</span> */}
+                  {/* <span>Account: {loan?.loanAccountNo}</span> */}
                   <span>•</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusColor(loan.status)}`}>
-                    {loan.status}
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusColor(loan?.status)}`}>
+                    {loan?.status}
                   </span>
                 </div>
               </div>
             </div>
             <div className="text-right">
               <p className="text-xs text-slate-500">Next EMI Date</p>
-              <p className="text-sm font-semibold text-slate-800">{loan.nextEMIDate}</p>
+              <p className="text-sm font-semibold text-slate-800">{loan?.nextEMIDate}</p>
             </div>
           </div>
         </div>
@@ -194,7 +213,7 @@ const LoanDetails = () => {
           <div className="grid grid-cols-4 gap-4">
             <div>
               <p className="text-[10px] text-slate-500 font-medium uppercase">Total EMI</p>
-              <p className="text-sm font-bold text-slate-800">{loan.totalEMI}</p>
+              <p className="text-sm font-bold text-slate-800">{loan?.totalEMI}</p>
             </div>
             <div>
               <p className="text-[10px] text-slate-500 font-medium uppercase">Paid</p>
@@ -235,10 +254,10 @@ const LoanDetails = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {currentItems.map((emi, index) => (
+              {currentItems?.map((emi, index) => (
                 <tr key={index} className="hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-2.5 text-sm font-medium text-slate-700">
-                    #{emi.emojiNo || emi.emiNo}
+                    #{emi.emiNo}
                   </td>
                   <td className="px-4 py-2.5 text-sm text-slate-600">{emi.date}</td>
                   <td className="px-4 py-2.5 text-sm text-right font-semibold text-slate-700">
@@ -266,7 +285,7 @@ const LoanDetails = () => {
         {totalPages > 1 && (
           <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
             <p className="text-xs text-slate-500">
-              Showing {indexOfFirstItem + 1} to {Math.min(indexOfLastItem, loan.emiDetails.length)} of {loan.emiDetails.length} entries
+              Showing {indexOfFirstItem + 1} to {Math.min(indexOfLastItem, loan?.emiDetails.length)} of {loan?.emiDetails.length} entries
             </p>
             <div className="flex items-center gap-1">
               <button
@@ -290,9 +309,9 @@ const LoanDetails = () => {
                 </button>
               ))} */}
 
-                <div className="bg-gray-200 text-gray-800 px-2.5 py-0.5 font-bold text-sm rounded-sm">
-                  {currentPage}
-                </div>
+              <div className="bg-gray-200 text-gray-800 px-2.5 py-0.5 font-bold text-sm rounded-sm">
+                {currentPage}
+              </div>
 
               <button
                 onClick={() => paginate(Math.min(totalPages, currentPage + 1))}
@@ -307,7 +326,7 @@ const LoanDetails = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="flex gap-3">
+      <div className="flex gap-3 mt-8">
         <button className="flex-1 bg-primary text-white px-4 py-2.5 rounded-lg font-semibold hover:bg-primary/80 transition-colors flex items-center justify-center gap-2 cursor-pointer">
           <Icon name="RiDownloadLine" size={18} color="white" />
           Download EMI Schedule

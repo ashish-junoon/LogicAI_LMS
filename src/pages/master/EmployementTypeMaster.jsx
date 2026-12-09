@@ -287,13 +287,13 @@ const EmployementTypeMaster = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row?.sn,
-      sortable: true,
-      width: "60px",
-      center: true,
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "60px",
+    //   center: true,
+    // },
 
     {
       name: "Index",

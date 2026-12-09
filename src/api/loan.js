@@ -60,3 +60,28 @@ export const GetLoanById = async (params) => {
     throw error;
   }
 };
+
+
+//// get active loans & details
+
+// loan details
+export const GetActiveLoans = async (req) => {
+  try {
+    const response = await api.post("/LMS/GetActiveLoans", req);
+    return response.data;
+  } catch (error) {
+    console.error("GetActiveLoans:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+// emi details
+export const GetEMIRepaymentList = async (req) => {
+  try {
+    const response = await api.post("/LMS/GetEMIRepaymentList", req);
+    return response.data;
+  } catch (error) {
+    console.error("GetEMIRepaymentList:", error.response?.data || error.message);
+    throw error;
+  }
+};

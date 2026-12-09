@@ -11,25 +11,27 @@ import { toast } from "react-toastify";
 import Loader from "../../components/utils/Loader";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { CreateBank, GetAllBanks, UpdateBank } from "../../api/mastersApi";
+import { CreatePaymentMode, GetAllPaymentMode, UpdatePaymentMode } from "../../api/mastersApi";
+import { useAuthData } from "../../context/authContext";
 
 const PaymentModeMaster = () => {
+  const { authData } = useAuthData();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modeList, setBankList] = useState([]);
+  const [modeList, setModeList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const [isEdit, setIsEdit] = useState(false);
   const [editingModeId, setEditingModeId] = useState(null);
 
   // =========================================================
-  // FETCH ALL BANKS
+  // FETCH ALL PAYMENT MODES
   // =========================================================
 
-  const fetchAllBanks = async () => {
+  const fetchAllModes = async () => {
     try {
       setIsLoading(true);
 
-      const response = await GetAllBanks();
+      const response = await GetAllPaymentMode();
 
       if (response?.status) {
         const transformedData = (response?.data || []).map((mode, index) => ({
@@ -37,9 +39,9 @@ const PaymentModeMaster = () => {
           sn: index + 1,
         }));
 
-        setBankList(transformedData);
+        setModeList(transformedData);
       } else {
-        setBankList([]);
+        setModeList([]);
         toast.info(response?.msg || "Unable to fetch payment mode list!");
       }
     } catch (error) {
@@ -71,16 +73,16 @@ const PaymentModeMaster = () => {
   };
 
   // =========================================================
-  // EDIT BANK
+  // EDIT PAYMENT MODE
   // =========================================================
 
-  const handleEditBank = (mode) => {
+  const handleEditMode = (mode) => {
     setIsEdit(true);
     setEditingModeId(mode.id);
 
     paymentModeFormik.setValues({
-      index: paymentMode.display_index ?? "",
-      mode_name: paymentMode.mode_name || "",
+      index: mode.display_index ?? "",
+      payment_mode: mode.payment_mode || "",
     });
 
     setIsModalOpen(true);
@@ -94,25 +96,26 @@ const PaymentModeMaster = () => {
     const nextStatus = !row.is_active;
 
     // Optimistic update
-    setBankList((prev) =>
+    setModeList((prev) =>
       prev.map((mode) =>
-        paymentMode.id !== row.id ? paymentMode : { ...mode, is_active: nextStatus }
+        mode.id !== row.id ? mode : { ...mode, is_active: nextStatus }
       )
     );
 
     try {
-      const response = await UpdateBank({
+      const response = await UpdatePaymentMode({
         id: row.id,
         display_index: Number(row.display_index) || 0,
-        mode_name: row.mode_name,
+        payment_mode: row.payment_mode,
         is_active: nextStatus,
+        created_by: authData?.user_id
       });
 
       if (response?.status) {
         toast.success(response?.msg || "Status updated successfully!");
       } else {
         // Revert on failure
-        setBankList((prev) =>
+        setModeList((prev) =>
           prev.map((mode) =>
             paymentMode.id !== row.id ? paymentMode : { ...mode, is_active: row.is_active }
           )
@@ -121,7 +124,7 @@ const PaymentModeMaster = () => {
       }
     } catch (error) {
       // Revert on error
-      setBankList((prev) =>
+      setModeList((prev) =>
         prev.map((mode) =>
           paymentMode.id !== row.id ? paymentMode : { ...mode, is_active: row.is_active }
         )
@@ -131,7 +134,6 @@ const PaymentModeMaster = () => {
 
       toast.error(
         error?.response?.data?.title ||
-        error?.response?.data?.errors?.request?.[0] ||
         error?.message ||
         "Something went wrong!"
       );
@@ -144,8 +146,8 @@ const PaymentModeMaster = () => {
 
   const paymentModeFormik = useFormik({
     initialValues: {
-       index: "",
-      mode_name: "",
+      index: "",
+      payment_mode: "",
     },
 
     validationSchema: Yup.object({
@@ -159,7 +161,7 @@ const PaymentModeMaster = () => {
         )
         .required("Index is required"),
 
-      mode_name: Yup.string()
+      payment_mode: Yup.string()
         .trim()
         .required("Payment mode is required"),
     }),
@@ -170,14 +172,15 @@ const PaymentModeMaster = () => {
       try {
         const req = {
           display_index: Number(values.index),
-          mode_name: values.mode_name.trim(),
+          payment_mode: values.payment_mode.trim(),
+          created_by: authData?.user_id
         };
 
         let response;
 
         // UPDATE
         if (isEdit) {
-          response = await UpdateBank({
+          response = await UpdatePaymentMode({
             id: editingModeId,
             ...req,
           });
@@ -185,11 +188,11 @@ const PaymentModeMaster = () => {
 
         // CREATE
         else {
-          response = await CreateBank(req);
+          response = await CreatePaymentMode(req);
         }
 
         if (response?.status) {
-          await fetchAllBanks();
+          await fetchAllModes();
 
           toast.success(
             response?.msg ||
@@ -233,12 +236,12 @@ const PaymentModeMaster = () => {
   // =========================================================
 
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row.sn,
-      sortable: true,
-      width: "80px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row.sn,
+    //   sortable: true,
+    //   width: "80px",
+    // },
     {
       name: "Index",
       selector: (row) => row.display_index ?? "-",
@@ -248,7 +251,7 @@ const PaymentModeMaster = () => {
     },
     {
       name: "Payment Mode",
-      selector: (row) => row.mode_name,
+      selector: (row) => row.payment_mode,
       sortable: true,
     },
 
@@ -260,7 +263,7 @@ const PaymentModeMaster = () => {
         <div className="flex justify-center gap-5">
           <button
             type="button"
-            onClick={() => handleEditBank(row)}
+            onClick={() => handleEditMode(row)}
             className="cursor-pointer"
           >
             <Icon
@@ -290,7 +293,7 @@ const PaymentModeMaster = () => {
   // =========================================================
 
   useEffect(() => {
-    fetchAllBanks();
+    fetchAllModes();
   }, []);
 
   // =========================================================
@@ -359,17 +362,17 @@ const PaymentModeMaster = () => {
             <div>
               <TextInput
                 label="Payment Mode"
-                name="mode_name"
+                name="payment_mode"
                 placeholder="Enter payment mode"
-                value={paymentModeFormik.values.mode_name}
+                value={paymentModeFormik.values.payment_mode}
                 onChange={paymentModeFormik.handleChange}
                 onBlur={paymentModeFormik.handleBlur}
               />
 
-              {paymentModeFormik.touched.mode_name &&
-                paymentModeFormik.errors.mode_name && (
+              {paymentModeFormik.touched.payment_mode &&
+                paymentModeFormik.errors.payment_mode && (
                   <p className="mt-1 text-xs text-red-500">
-                    {paymentModeFormik.errors.mode_name}
+                    {paymentModeFormik.errors.payment_mode}
                   </p>
                 )}
             </div>

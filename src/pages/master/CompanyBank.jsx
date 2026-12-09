@@ -11,9 +11,11 @@ import { toast } from "react-toastify";
 import Loader from "../../components/utils/Loader";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { CreateBank, GetAllBanks, UpdateBank } from "../../api/mastersApi";
+import { CreateCompanyBankName, GetAllCompanyBankName, UpdateCompanyBankName } from "../../api/mastersApi";
+import { useAuthData } from "../../context/authContext";
 
 const CompanyBankMaster = () => {
+    const {authData} = useAuthData();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bankList, setBankList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -29,7 +31,7 @@ const CompanyBankMaster = () => {
     try {
       setIsLoading(true);
 
-      const response = await GetAllBanks();
+      const response = await GetAllCompanyBankName();
 
       if (response?.status) {
         const transformedData = (response?.data || []).map((bank, index) => ({
@@ -101,11 +103,12 @@ const CompanyBankMaster = () => {
     );
 
     try {
-      const response = await UpdateBank({
+      const response = await UpdateCompanyBankName({
         id: row.id,
         display_index: Number(row.display_index) || 0,
         bank_name: row.bank_name,
         is_active: nextStatus,
+        created_by: authData?.user_id,
       });
 
       if (response?.status) {
@@ -171,13 +174,14 @@ const CompanyBankMaster = () => {
         const req = {
           display_index: Number(values.index),
           bank_name: values.bank_name.trim(),
+          created_by: authData?.user_id,
         };
 
         let response;
 
         // UPDATE
         if (isEdit) {
-          response = await UpdateBank({
+          response = await UpdateCompanyBankName({
             id: editingBankId,
             ...req,
           });
@@ -185,7 +189,7 @@ const CompanyBankMaster = () => {
 
         // CREATE
         else {
-          response = await CreateBank(req);
+          response = await CreateCompanyBankName(req);
         }
 
         if (response?.status) {
@@ -233,12 +237,12 @@ const CompanyBankMaster = () => {
   // =========================================================
 
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row.sn,
-      sortable: true,
-      width: "80px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row.sn,
+    //   sortable: true,
+    //   width: "80px",
+    // },
     {
       name: "Index",
       selector: (row) => row.display_index ?? "-",
