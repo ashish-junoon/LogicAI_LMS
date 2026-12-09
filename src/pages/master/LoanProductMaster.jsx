@@ -169,7 +169,7 @@ const LoanProductMaster = () => {
       repayment_frequency: row.repayment_frequency || "",
       lpf: row.lpf ?? "",
       interest_rate: row.interest_rate ?? "",
-      insurance_rate: row.insurance_rate ?? row.insurance_fee ?? "",
+      insurance_fee: row.insurance_fee ?? row.insurance_fee ?? "",
       collection_date: row.collection_date ? String(row.collection_date).slice(0, 10) : "",
       tenure_months: row.tenure_months ?? "",
       apr_rate: row.apr_rate ?? "",
@@ -391,7 +391,7 @@ const LoanProductMaster = () => {
       collection_date: "",
       lpf: "",
       interest_rate: "",
-      insurance_rate: "",
+      insurance_fee: "",
       tenure_months: "",
       apr_rate: "",
       eir_rate: "",
@@ -422,7 +422,7 @@ const LoanProductMaster = () => {
           collection_date: values.collection_date,
           lpf: Number(values.lpf),
           interest_rate: Number(values.interest_rate),
-          insurance_rate: Number(values.insurance_rate),
+          insurance_fee: Number(values.insurance_fee),
           tenure_months: Number(values.tenure_months),
           apr_rate: Number(values.apr_rate),
           eir_rate: Number(values.eir_rate),
@@ -820,15 +820,15 @@ const LoanProductMaster = () => {
             <div>
               <TextInput
                 label="Insurance (%)"
-                name="insurance_rate"
+                name="insurance_fee"
                 type="number"
                 step="0.01"
                 placeholder="Enter insurance rate"
-                value={productFormik.values.insurance_rate}
+                value={productFormik.values.insurance_fee}
                 onChange={productFormik.handleChange}
                 onBlur={productFormik.handleBlur}
               />
-              <ErrorText name="insurance_rate" />
+              <ErrorText name="insurance_fee" />
             </div>
 
             <div>

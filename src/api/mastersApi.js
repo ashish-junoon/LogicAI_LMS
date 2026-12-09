@@ -1007,6 +1007,41 @@ export const CreateState = async (req) => {
 
 
 // ?===========================
+// * State MASTER API'S
+// ?===========================
+
+export const GetAllDistrict = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllDistrict", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllDistrict:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdateDistrict = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdateDistrict", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdateDistrict:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreateDistrict = async (req) => {
+    try {
+        const response = await api.post("/Master/CreateDistrict", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreateDistrict:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+
+// ?===========================
 // * FY MASTER API'S
 // ?===========================
 

@@ -361,6 +361,7 @@ const KycInformation = ({
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   disabled={!isEditing}
+                  masked
                 />
 
                 {/* Verification button */}
@@ -375,7 +376,7 @@ const KycInformation = ({
                     }
                     className="
                       absolute
-                      right-1
+                      right-11
                       top-[25px]
                       flex
                       items-center
@@ -411,7 +412,7 @@ const KycInformation = ({
                   <div
                     className="
                       absolute
-                      right-2
+                      right-11
                       top-[25px]
                       flex
                       items-center
@@ -530,6 +531,7 @@ const KycInformation = ({
                   // onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   disabled={!isEditing}
+                  masked
                 />
 
                 {/* Verification button */}
@@ -544,7 +546,7 @@ const KycInformation = ({
                     }
                     className="
                       absolute
-                      right-1
+                      right-11
                       top-[24px]
                       flex
                       items-center

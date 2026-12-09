@@ -3,9 +3,11 @@ import CreditWrapper from "../../components/lead/CreditWrapper";
 import UserHeader from "../../components/utils/UserHeader";
 import Breadcrumbs from "../../components/utils/Breadcrumbs";
 import Loader from "../../components/utils/Loader";
-import { CustomerDetails } from "../../api/application";
+import { CustomerDetails, GenerateLoanId } from "../../api/application";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthData } from "../../context/authContext";
+import Button from "../../components/utils/Button";
+import { toast } from "react-toastify";
 
 const CreditDetails = () => {
   const location = useLocation();
@@ -19,14 +21,14 @@ const CreditDetails = () => {
   const [customerDetails, setCustomerDetails] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const {authData} = useAuthData()
+  const { authData } = useAuthData()
   const navigate = useNavigate()
 
 
-  if(!customerId && !applicationId){
+  if (!customerId && !applicationId) {
     navigate("/")
   }
-  
+
   const fetchCustomerDetails = async (isCurrent = true) => {
     if (!customerId || !applicationId) {
       setError(
@@ -59,13 +61,29 @@ const CreditDetails = () => {
       if (isCurrent) {
         setError(
           fetchError?.response?.data?.message ||
-            fetchError?.message ||
-            "Something went wrong while loading customer details.",
+          fetchError?.message ||
+          "Something went wrong while loading customer details.",
         );
       }
     } finally {
       if (isCurrent) setLoading(false);
     }
+  };
+
+  const handleTelecalling = () => {
+    return (
+      <>
+        <div>
+          <Button
+            variant="secondary"
+            style="!border-white/0 !bg-white !text-primary hover:!bg-white/90 rounded-md text-sm font-medium"
+            onClick={() => { }}
+          >
+            Move to Next Stage
+          </Button>
+        </div>
+      </>
+    );
   };
 
   useEffect(() => {
@@ -88,11 +106,11 @@ const CreditDetails = () => {
   };
   const scopedDetails = customerDetails
     ? Object.fromEntries(
-        Object.entries(customerDetails).map(([key, value]) => [
-          key,
-          Array.isArray(value) ? value.filter(matchesLead) : value,
-        ]),
-      )
+      Object.entries(customerDetails).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? value.filter(matchesLead) : value,
+      ]),
+    )
     : null;
   const marketSurvey = scopedDetails?.marketSurvey?.[0];
   const personalKyc = scopedDetails?.personalKyc?.[0];
@@ -100,7 +118,7 @@ const CreditDetails = () => {
   const lead = {
     ...routeLead,
     customer_name:
-    personalKyc?.full_name ||
+      personalKyc?.full_name ||
       marketSurvey?.business_owner_name ||
       routeLead?.business_owner_name,
     loan_id: applicationId,
@@ -111,6 +129,29 @@ const CreditDetails = () => {
     app_form_status: scopedDetails?.workflowNodes?.[0]?.app_form_status,
   };
 
+  //// generate loan id function
+  const generateLoanId = async () => {
+    // generate loan ID
+    try {
+      const req = {
+        customer_id: customerId,
+        application_id: applicationId,
+      };
+
+      const response = await GenerateLoanId(req);
+      console.log("response", response)
+
+      if (!response?.status) {
+        // toast.info(response?.message || "Unable to create LoanId");
+        console.warn(response?.message || "Unable to create LoanId")
+        return;
+      }
+    } catch (error) {
+      showValidationError(error);
+      toast.error(error?.message);
+    }
+  }
+
   return (
     <div>
       <Breadcrumbs
@@ -119,7 +160,7 @@ const CreditDetails = () => {
           { label: applicationId || "Credit Details" },
         ]}
       />
-      <UserHeader permisssion lead={lead} data={customerDetails} />
+      <UserHeader permisssion={true} lead={lead} data={customerDetails} onSuccess={generateLoanId} />
       {loading ? (
         <Loader text="Loading customer details..." />
       ) : error ? (

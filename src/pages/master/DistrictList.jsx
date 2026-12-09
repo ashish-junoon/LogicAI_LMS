@@ -4,29 +4,39 @@ import { IoMap, IoTrashBin } from "react-icons/io5";
 import Table from "../../components/Table";
 import Modal from "../../components/utils/Modal";
 import TextInput from "../../components/fields/TextInput";
+import SelectInput from "../../components/fields/SelectInput";
 import TogleInput from "../../components/fields/TogleInput";
 import Button from "../../components/utils/Button";
-import { GetAllState, CreateState, UpdateState } from "../../api/mastersApi";
+import {
+  GetAllDistrict,
+  CreateDistrict,
+  UpdateDistrict,
+  GetAllState,
+} from "../../api/mastersApi";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useAuthData } from "../../context/authContext";
 
-const CityList = () => {
+const DistrictList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [districts, setDistricts] = useState([]);
   const [states, setStates] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const [isEdit, setIsEdit] = useState(false);
-  const [editingStateId, setEditingStateId] = useState(null);
+  const [editingDistrictId, setEditingDistrictId] = useState(null);
+
+  const { authData } = useAuthData();
 
   // =========================================================
-  // FETCH ALL STATES
+  // FETCH ALL DISTRICTS
   // =========================================================
-  const fetchAllStates = async () => {
+  const fetchAllDistricts = async () => {
     try {
       setIsLoading(true);
 
-      const response = await GetAllState();
+      const response = await GetAllDistrict();
 
       const transformedData =
         response?.data?.map((item, index) => ({
@@ -34,7 +44,34 @@ const CityList = () => {
           sn: index + 1,
         })) || [];
 
-      setStates(transformedData);
+      setDistricts(transformedData);
+    } catch (error) {
+      console.error("Error fetching districts:", error);
+
+      toast.error(
+        error?.response?.data?.title ||
+          error?.response?.data?.errors?.request?.[0] ||
+          error?.message ||
+          "Failed to fetch districts!"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // =========================================================
+  // FETCH ALL STATES (for the dropdown)
+  // =========================================================
+  const fetchAllStates = async () => {
+    try {
+      const response = await GetAllState();
+
+      if (response?.status) {
+        const activeStates =
+          response?.data?.filter((item) => item?.is_active) || [];
+
+        setStates(activeStates);
+      }
     } catch (error) {
       console.error("Error fetching states:", error);
 
@@ -44,18 +81,18 @@ const CityList = () => {
           error?.message ||
           "Failed to fetch states!"
       );
-    } finally {
-      setIsLoading(false);
     }
   };
 
   // =========================================================
   // FORMIK
   // =========================================================
-  const stateFormik = useFormik({
+  const districtFormik = useFormik({
     initialValues: {
       index: "",
-      state_name: "",
+      district_name: "",
+      state_id: "",
+      pin_code: "",
       is_active: true,
     },
 
@@ -67,47 +104,59 @@ const CityList = () => {
         .integer("Index must be a whole number")
         .min(1, "Index must be at least 1")
         .max(
-          isEdit ? states?.length : states?.length + 1,
+          isEdit ? districts?.length : districts?.length + 1,
           `Index must be between 1 and ${
-            isEdit ? states?.length : states?.length + 1
+            isEdit ? districts?.length : districts?.length + 1
           }`
         )
         .required("Index is required"),
 
-      state_name: Yup.string()
+      district_name: Yup.string()
         .trim()
-        .required("State name is required")
-        .min(2, "State name must be at least 2 characters")
-        .max(100, "State name cannot exceed 100 characters"),
+        .required("District name is required")
+        .min(2, "District name must be at least 2 characters")
+        .max(100, "District name cannot exceed 100 characters"),
+
+      state_id: Yup.number()
+        .required("Please select a state")
+        .moreThan(0, "Please select a valid state"),
+
+      pin_code: Yup.string()
+        .trim()
+        .required("Pin code is required")
+        .matches(/^[0-9]{6}$/, "Pin code must be exactly 6 digits"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
           display_index: Number(values.index),
-          state_name: values.state_name.trim(),
+          district_name: values.district_name.trim(),
+          state_id: Number(values.state_id),
+          pin_code: values.pin_code.trim(),
           is_active: values.is_active,
+          created_by: authData?.user_id,
         };
 
         let response;
 
         if (isEdit) {
-          response = await UpdateState({
-            id: editingStateId,
+          response = await UpdateDistrict({
+            id: editingDistrictId,
             ...req,
           });
         } else {
-          response = await CreateState(req);
+          response = await CreateDistrict(req);
         }
 
         if (response?.status) {
-          await fetchAllStates();
+          await fetchAllDistricts();
 
           toast.success(
             response?.message ||
               (isEdit
-                ? "State updated successfully!"
-                : "State created successfully!")
+                ? "District updated successfully!"
+                : "District created successfully!")
           );
 
           closeModal();
@@ -116,13 +165,13 @@ const CityList = () => {
           toast.info(
             response?.message ||
               (isEdit
-                ? "Unable to update state!"
-                : "Unable to create state!")
+                ? "Unable to update district!"
+                : "Unable to create district!")
           );
         }
       } catch (error) {
         console.error(
-          isEdit ? "Error updating state:" : "Error creating state:",
+          isEdit ? "Error updating district:" : "Error creating district:",
           error
         );
 
@@ -137,16 +186,16 @@ const CityList = () => {
   });
 
   // =========================================================
-  // ADD STATE
+  // ADD DISTRICT
   // =========================================================
-  const handleAddState = () => {
+  const handleAddDistrict = () => {
     setIsEdit(false);
-    setEditingStateId(null);
+    setEditingDistrictId(null);
 
-    stateFormik.resetForm({
+    districtFormik.resetForm({
       values: {
-        ...stateFormik.initialValues,
-        index: states?.length + 1,
+        ...districtFormik.initialValues,
+        index: districts?.length + 1,
       },
     });
 
@@ -154,15 +203,17 @@ const CityList = () => {
   };
 
   // =========================================================
-  // EDIT STATE
+  // EDIT DISTRICT
   // =========================================================
-  const handleEditState = (row) => {
+  const handleEditDistrict = (row) => {
     setIsEdit(true);
-    setEditingStateId(row?.id);
+    setEditingDistrictId(row?.id);
 
-    stateFormik.setValues({
+    districtFormik.setValues({
       index: row?.display_index ?? "",
-      state_name: row?.state_name || "",
+      district_name: row?.district_name || "",
+      state_id: row?.state_id ?? "",
+      pin_code: (row?.pin_code || "").trim(),
       is_active:
         typeof row?.is_active === "boolean" ? row.is_active : true,
     });
@@ -177,7 +228,7 @@ const CityList = () => {
     const nextStatus = !row?.is_active;
 
     // Optimistic update
-    setStates((prev) =>
+    setDistricts((prev) =>
       prev.map((item) =>
         item.id === row?.id
           ? { ...item, is_active: nextStatus }
@@ -189,19 +240,22 @@ const CityList = () => {
       const req = {
         id: row?.id,
         display_index: Number(row?.display_index) || 0,
-        state_name: row?.state_name,
+        district_name: row?.district_name,
+        state_id: row?.state_id,
+        pin_code: (row?.pin_code || "").trim(),
         is_active: nextStatus,
+        created_by: authData?.user_id,
       };
 
-      const response = await UpdateState(req);
+      const response = await UpdateDistrict(req);
 
       if (response?.status) {
         toast.success(
-          response?.message || "State status updated successfully!"
+          response?.message || "District status updated successfully!"
         );
       } else {
         // Revert
-        setStates((prev) =>
+        setDistricts((prev) =>
           prev.map((item) =>
             item.id === row?.id
               ? { ...item, is_active: row?.is_active }
@@ -210,12 +264,12 @@ const CityList = () => {
         );
 
         toast.info(
-          response?.message || "Unable to update state status!"
+          response?.message || "Unable to update district status!"
         );
       }
     } catch (error) {
       // Revert
-      setStates((prev) =>
+      setDistricts((prev) =>
         prev.map((item) =>
           item.id === row?.id
             ? { ...item, is_active: row?.is_active }
@@ -223,7 +277,7 @@ const CityList = () => {
         )
       );
 
-      console.error("Error updating state status:", error);
+      console.error("Error updating district status:", error);
 
       toast.error(
         error?.response?.data?.title ||
@@ -235,11 +289,11 @@ const CityList = () => {
   };
 
   // =========================================================
-  // DELETE STATE
+  // DELETE DISTRICT
   // =========================================================
-  const handleDeleteState = async (row) => {
+  const handleDeleteDistrict = async (row) => {
     // Preserved UI-only delete (other masters don't have a delete handler).
-    // Wire this up to a `DeleteState` API when available.
+    // Wire this up to a `DeleteDistrict` API when available.
     console.warn("Delete not yet wired to API for row:", row);
   };
 
@@ -249,12 +303,18 @@ const CityList = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setIsEdit(false);
-    setEditingStateId(null);
+    setEditingDistrictId(null);
 
-    stateFormik.resetForm({
-      values: { ...stateFormik.initialValues },
+    districtFormik.resetForm({
+      values: { ...districtFormik.initialValues },
     });
   };
+
+  // =========================================================
+  // RESOLVE STATE NAME
+  // =========================================================
+  const getStateName = (id) =>
+    states.find((s) => s.id === Number(id))?.state_name || "-";
 
   // =========================================================
   // TABLE COLUMNS
@@ -276,9 +336,22 @@ const CityList = () => {
     },
     {
       name: "State",
-      selector: (row) => row?.state_name || "-",
+      selector: (row) => getStateName(row?.state_id),
+      sortable: true,
+      width: 160,
+    },
+    {
+      name: "District",
+      selector: (row) => row?.district_name || "-",
       sortable: true,
       grow: 1,
+    },
+    {
+      name: "Pin Code",
+      selector: (row) => (row?.pin_code || "").trim() || "-",
+      sortable: true,
+      center: true,
+      width: 130,
     },
     {
       name: "Action",
@@ -286,7 +359,7 @@ const CityList = () => {
       width: 100,
       selector: (row) => (
         <div className="flex gap-5">
-          <button type="button" onClick={() => handleEditState(row)}>
+          <button type="button" onClick={() => handleEditDistrict(row)}>
             <Icon name="FaEdit" size={18} color="black" />
           </button>
         </div>
@@ -306,7 +379,7 @@ const CityList = () => {
     // {
     //   name: "Delete",
     //   selector: (row) => (
-    //     <button type="button" onClick={() => handleDeleteState(row)}>
+    //     <button type="button" onClick={() => handleDeleteDistrict(row)}>
     //       <IoTrashBin color="red" size={16} />
     //     </button>
     //   ),
@@ -319,6 +392,7 @@ const CityList = () => {
   // FETCH ON LOAD
   // =========================================================
   useEffect(() => {
+    fetchAllDistricts();
     fetchAllStates();
   }, []);
 
@@ -327,28 +401,28 @@ const CityList = () => {
       <div className="flex-1">
         {/* header  */}
         <div className="flex justify-between px-4">
-          <div className="text-md font-medium self-center">State Master</div>
+          <div className="text-md font-medium self-center">District Master</div>
           <button
-            onClick={handleAddState}
+            onClick={handleAddDistrict}
             className="flex items-center gap-2 p-1.5 px-3 rounded-sm bg-primary hover:bg-primary/90 cursor-pointer text-sm font-medium text-white"
           >
             {" "}
-            New State <IoMap className="self-center" />
+            New District <IoMap className="self-center" />
           </button>
         </div>
 
         {/* table data */}
-        <Table data={states} columns={columns} loading={isLoading} />
+        <Table data={districts} columns={columns} loading={isLoading} />
       </div>
 
       <Modal
-        title={isEdit ? "Update State" : "Add State"}
+        title={isEdit ? "Update District" : "Add District"}
         // description={'Read-only asset return status for this offboarding employee.'}
         isOpen={isModalOpen}
         onClose={closeModal}
       >
         {/* content  */}
-        <form onSubmit={stateFormik.handleSubmit}>
+        <form onSubmit={districtFormik.handleSubmit}>
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div>
               <TextInput
@@ -357,32 +431,80 @@ const CityList = () => {
                 type="number"
                 step="1"
                 placeholder="Enter index"
-                value={stateFormik.values.index}
-                onChange={stateFormik.handleChange}
-                onBlur={stateFormik.handleBlur}
+                value={districtFormik.values.index}
+                onChange={districtFormik.handleChange}
+                onBlur={districtFormik.handleBlur}
               />
 
-              {stateFormik.touched.index && stateFormik.errors.index && (
-                <p className="mt-1 text-xs text-red-500">
-                  {stateFormik.errors.index}
-                </p>
-              )}
+              {districtFormik.touched.index &&
+                districtFormik.errors.index && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {districtFormik.errors.index}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <SelectInput
+                label="State"
+                name="state_id"
+                placeholder="Select state"
+                options={states.map((item) => ({
+                  value: item.id,
+                  label: item.state_name,
+                }))}
+                value={districtFormik.values.state_id}
+                onChange={(e) =>
+                  districtFormik.setFieldValue(
+                    "state_id",
+                    e.target.value
+                  )
+                }
+                onBlur={districtFormik.handleBlur}
+              />
+
+              {districtFormik.touched.state_id &&
+                districtFormik.errors.state_id && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {districtFormik.errors.state_id}
+                  </p>
+                )}
             </div>
 
             <div>
               <TextInput
-                label="State Name"
-                name="state_name"
-                placeholder="Enter State Name"
-                value={stateFormik.values.state_name}
-                onChange={stateFormik.handleChange}
-                onBlur={stateFormik.handleBlur}
+                label="District Name"
+                name="district_name"
+                placeholder="Enter District Name"
+                value={districtFormik.values.district_name}
+                onChange={districtFormik.handleChange}
+                onBlur={districtFormik.handleBlur}
               />
 
-              {stateFormik.touched.state_name &&
-                stateFormik.errors.state_name && (
+              {districtFormik.touched.district_name &&
+                districtFormik.errors.district_name && (
                   <p className="mt-1 text-xs text-red-500">
-                    {stateFormik.errors.state_name}
+                    {districtFormik.errors.district_name}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <TextInput
+                label="Pin Code"
+                name="pin_code"
+                type="text"
+                maxLength={6}
+                placeholder="Enter Pin Code"
+                value={districtFormik.values.pin_code}
+                onChange={districtFormik.handleChange}
+                onBlur={districtFormik.handleBlur}
+              />
+
+              {districtFormik.touched.pin_code &&
+                districtFormik.errors.pin_code && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {districtFormik.errors.pin_code}
                   </p>
                 )}
             </div>
@@ -399,7 +521,7 @@ const CityList = () => {
               btnName={isEdit ? "Update" : "Submit"}
               type="submit"
               disabled={
-                !stateFormik.isValid || stateFormik.isSubmitting
+                !districtFormik.isValid || districtFormik.isSubmitting
               }
               style="bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             />
@@ -410,4 +532,4 @@ const CityList = () => {
   );
 };
 
-export default CityList;
+export default DistrictList;

@@ -1,225 +1,57 @@
-import React, { useRef, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Icon from "../utils/Icon";
 import Modal from "../utils/Modal";
 import { useAuthData } from "../../context/authContext";
-import { SaveOtherDocuments, UpdateDisbursement } from "../../api/application";
-import { convertFileToBase64, showValidationError } from "../utils/common";
+import {
+  UpdateDisbursement,
+  GenerateLoanDocuments,
+} from "../../api/application";
+import { showValidationError } from "../utils/common";
+import MaskedValue from "../utils/MaskedValue";
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
 /* -------------------------------------------------------------------------- */
 
-const MIME_BY_EXT = {
-  pdf: "application/pdf",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  png: "image/png",
-  doc: "application/msword",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
-
-const detectMimeFromBase64 = (b64) => {
-  if (b64.startsWith("/9j/")) return "image/jpeg";
-  if (b64.startsWith("iVBORw0KGgo")) return "image/png";
-  if (b64.startsWith("JVBERi")) return "application/pdf";
-  return null;
-};
-
-const openBlobInNewTab = (blobUrl) => {
-  const a = document.createElement("a");
-  a.href = blobUrl;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-};
-
-const openDocumentInNewTab = (doc) => {
-  if (!doc) {
-    toast.error("Document not available.");
+const openUrlInNewTab = (url) => {
+  if (!url) {
+    toast.error("Document not available. Try regenerating.");
     return;
   }
-
-  const directUrl =
-    doc.document_url || doc.file_url || doc.url || doc.signed_url || null;
-
-  if (typeof directUrl === "string" && /^https?:\/\//i.test(directUrl)) {
-    window.open(directUrl, "_blank", "noopener,noreferrer");
-    return;
-  }
-
-  let base64 =
-    doc.document_base64 || doc.base64 || doc.file_content || doc.data || null;
-
-  if (!base64 || typeof base64 !== "string") {
-    toast.error("Document content not available. Try refreshing.");
-    return;
-  }
-
-  if (base64.includes(",")) base64 = base64.split(",").pop();
-  base64 = base64.replace(/\s+/g, "");
-
-  try {
-    const ext = (doc.file_extension || doc.extension || "")
-      .toString()
-      .toLowerCase()
-      .replace(/^\./, "");
-
-    const mime =
-      MIME_BY_EXT[ext] ||
-      detectMimeFromBase64(base64) ||
-      "application/octet-stream";
-
-    const byteChars = atob(base64);
-    const bytes = new Uint8Array(byteChars.length);
-    for (let i = 0; i < byteChars.length; i++)
-      bytes[i] = byteChars.charCodeAt(i);
-
-    const blob = new Blob([bytes], { type: mime });
-    const blobUrl = URL.createObjectURL(blob);
-    openBlobInNewTab(blobUrl);
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
-  } catch (err) {
-    console.error("[openDocumentInNewTab] failed:", err);
-    toast.error("Failed to open document. The file may be corrupted.");
-  }
-};
-
-const formatFileSize = (size) => {
-  if (!size) return "";
-  if (size < 1024) return `${size} B`;
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+  window.open(url, "_blank", "noopener,noreferrer");
 };
 
 /* -------------------------------------------------------------------------- */
 /*  Compact document row                                                      */
 /* -------------------------------------------------------------------------- */
 
-const DocumentRow = ({
-  label,
-  icon,
-  documentType,
-  document,
-  customerId,
-  applicationId,
-  userId,
-  uploading,
-  onUploadStart,
-  onUploadEnd,
-  onUploaded,
-}) => {
-  const fileRef = useRef(null);
-  const allowed = ["pdf", "jpg", "jpeg", "png", "doc", "docx"];
-  const maxFileSize = 10 * 1024 * 1024;
-
-  const handleFile = async (file) => {
-    if (!file) return;
-
-    const ext = file.name.split(".").pop().toLowerCase();
-    if (!allowed.includes(ext)) {
-      toast.error(
-        `Only ${allowed.join(", ").toUpperCase()} files are allowed.`,
-      );
-      return;
-    }
-    if (file.size > maxFileSize) {
-      toast.error("File size should not exceed 10 MB.");
-      return;
-    }
-    if (!customerId || !applicationId) {
-      toast.error("Customer ID and Application ID are required.");
-      return;
-    }
-
-    try {
-      onUploadStart?.();
-      const base64 = await convertFileToBase64(file);
-      const res = await SaveOtherDocuments({
-        id: document?.id ?? 0,
-        customer_id: customerId,
-        application_id: applicationId,
-        document_type: documentType,
-        document_base64: base64,
-        file_extension: ext,
-        is_active: true,
-        created_by: userId,
-        company_id: import.meta.env.VITE_COMPANY_ID,
-        product_name: import.meta.env.VITE_PRODUCT_NAME,
-      });
-
-      if (res?.status) {
-        toast.success(res?.message || `${label} uploaded successfully.`);
-        onUploaded?.({
-          id: res?.data?.id ?? document?.id,
-          document_type: documentType,
-          document_base64: base64,
-          file_extension: ext,
-        });
-      } else {
-        toast.error(res?.message || `${label} upload failed.`);
-      }
-    } catch (err) {
-      console.error(`${label} upload error:`, err);
-      toast.error("Something went wrong while uploading.");
-    } finally {
-      onUploadEnd?.();
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  };
-
-  const isUploaded = Boolean(document);
+const DocumentRow = ({ label, icon, url, loading }) => {
+  const disabled = loading || !url;
 
   return (
     <div className="flex items-center justify-between gap-2 bg-slate-50 rounded-md px-2 py-1.5">
       <div className="flex items-center gap-1.5 min-w-0">
         <Icon name={icon} size={12} color="#64748B" />
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium text-slate-700 truncate">
-            {label}
-          </p>
-          <p
-            className={`text-[9px] ${
-              isUploaded ? "text-emerald-600" : "text-slate-400"
-            }`}
-          >
-            {isUploaded ? "Uploaded" : "Not uploaded"}
-          </p>
-        </div>
+        <p className="text-[11px] font-medium text-slate-700 truncate">
+          {label}
+        </p>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
-        {isUploaded && (
-          <button
-            type="button"
-            onClick={() => openDocumentInNewTab(document)}
-            className="text-[10px] font-medium px-2 py-1 rounded border border-primary text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer"
-          >
-            View
-          </button>
-        )}
-
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => fileRef.current?.click()}
-          className="text-[10px] font-medium px-2 py-1 rounded bg-primary text-white hover:bg-primary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          {uploading ? "Uploading..." : isUploaded ? "Replace" : "Upload"}
-        </button>
-
-        <input
-          ref={fileRef}
-          type="file"
-          className="hidden"
-          onChange={(e) => handleFile(e.target.files?.[0])}
-        />
-      </div>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => openUrlInNewTab(url)}
+        className={`text-[10px] font-medium px-2 py-1 rounded border transition-colors ${disabled
+          ? "border-slate-200 text-slate-400 cursor-not-allowed"
+          : "border-primary text-primary hover:bg-primary hover:text-white cursor-pointer"
+          }`}
+      >
+        {loading ? "..." : "View"}
+      </button>
     </div>
   );
 };
@@ -237,67 +69,92 @@ const FieldError = ({ touched, error }) =>
 /*  Main component                                                            */
 /* -------------------------------------------------------------------------- */
 
-const Disbursement = ({data}) => {
+const Disbursement = ({ data }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [disbursementStatus, setDisbursementStatus] = useState(null);
 
-  // Documents (start empty; if the parent already fetched them, seed these).
-  const [sanctionLetter, setSanctionLetter] = useState(null);
-  const [agreementLetter, setAgreementLetter] = useState(null);
-  const [uploadingDoc, setUploadingDoc] = useState(null); // "SANCTION_LETTER" | "AGREEMENT_LETTER" | null
+  // Generated loan documents (URLs keyed by document type).
+  const [loanDocuments, setLoanDocuments] = useState([]);
+  const [isGeneratingDocs, setIsGeneratingDocs] = useState(false);
+  const hasGeneratedRef = useRef(false);
 
-  const utrFileInputRef = useRef(null);
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-
-  console.log(data?.loanDetails?.[0]);
-  console.log(data?.bankDetails?.[0]);
+  // console.log(data?.loanDetails?.[0]);
+  // console.log(data?.bankDetails?.[0]);
   const loanData = data?.loanDetails?.[0];
   const bankData = data?.bankDetails?.[0];
-  
 
   const { authData } = useAuthData();
-  // const [searchParams] = useSearchParams();
-  // const customerId = searchParams.get("customer_id");
-  // const applicationId = searchParams.get("application_id");
 
   const location = useLocation();
   const routeLead = location.state?.lead;
   const { customerId, applicationId } = location.state?.pera || {};
 
   const disbursementData = {
-    loanAmount: `₹${loanData?.loan_amount}`,
-    disbursementAmount: "₹4,75,000",
+    loanAmount: `₹${loanData?.loan_amount || "-"}`,
+    // disbursementAmount: "₹4,75,000",
     // approvedBy: "Rajesh Khanna",
-    bankName: bankData?.bank_name,
-    accountNumber: bankData?.account_number,
-    ifscCode: bankData?.ifsc_code,
-    accountHolderName: bankData?.account_holder_name,
+    bankName: bankData?.bank_name || "-",
+    accountNumber: bankData?.account_number || "-",
+    ifscCode: bankData?.ifsc_code || "-",
+    accountHolderName: bankData?.account_holder_name || "-",
     // modeOfPayment: "Bank Transfer",
     date: new Date().toISOString().split("T")[0],
 
     // EMI Details
-    emiAmount: `₹${loanData?.emi_amount}`,
-    emiTenure: `${loanData?.tenure} Months`,
-    interestRate: `${loanData?.interest_rate}%`,
-    loan_type: `${loanData?.loan_type}`,
-    insurance_fee: `₹${loanData?.insurance_fee}`,
-    login_fee: `₹${loanData?.login_fee}`,
-    repayment_frequency: `${loanData?.repayment_frequency?.toUpperCase()}`,
-    totalInterest: "₹1,15,360",
-    totalPayable: "₹6,15,360",
-    firstEmiDate: "2026-02-01",
-    emiDay: "1st of every month",
+    emiAmount: `₹${loanData?.emi_amount || "-"}`,
+    emiTenure: `${loanData?.tenure || "-"} Months`,
+    interestRate: `${loanData?.interest_rate || "-"}%`,
+    loan_type: `${loanData?.loan_type || "-"}`,
+    insurance_fee: `₹${loanData?.insurance_fee ?? "-"}`,
+    login_fee: `₹${loanData?.login_fee ?? "-"}`,
+    repayment_frequency: `${loanData?.repayment_frequency?.toUpperCase() || "-"}`,
   };
 
   const SelectedVendor = data?.vendorMappings?.[0];
-  
+  const vendorId = SelectedVendor?.vendor_id;
+  const vendorName = "VIRIDIAN"
+
+  /* ---------- Generate loan documents (once, when ids are available) ------ */
+
+  useEffect(() => {
+    if (hasGeneratedRef.current) return;
+    if (!customerId || !applicationId) return;
+
+    hasGeneratedRef.current = true;
+
+    const generateDocuments = async () => {
+      setIsGeneratingDocs(true);
+      try {
+        const response = await GenerateLoanDocuments({
+          application_id: applicationId,
+          customer_id: customerId,
+          vender_name: SelectedVendor?.vendor_name,
+          created_by: authData?.user_id,
+          document_type: "",
+          document_url: "",
+        });
+
+        if (response?.status && response?.data?.document_data) {
+          setLoanDocuments(response.data.document_data);
+        } else {
+          toast.info(response?.message || "Unable to generate loan documents.");
+        }
+      } catch (err) {
+        console.error("Generate loan documents error:", err);
+        showValidationError(err);
+      } finally {
+        setIsGeneratingDocs(false);
+      }
+    };
+
+    generateDocuments();
+
+  }, [customerId, applicationId, vendorId, authData?.user_id]);
 
   /* ---------- Formik: disbursement + UTR form ---------- */
-
-  const allowedUtrExts = ["pdf", "jpg", "jpeg", "png", "doc", "docx"];
-  const maxUtrSize = 10 * 1024 * 1024;
 
   const formik = useFormik({
     initialValues: {
@@ -305,17 +162,16 @@ const Disbursement = ({data}) => {
       bank_name: "",
       payment_mode: "",
       disbursement_date: "",
-      remarks: "",
       disbursement_amount: "",
+      broken_period_amount: "",
       confirmed: false,
+      // remarks: "",
     },
     validationSchema: Yup.object({
       utr_number: Yup.string()
         .trim()
         .required("UTR number is required")
         .min(6, "UTR number looks too short"),
-
-      // transaction_type: Yup.string().required("Transaction type is required"),
 
       bank_name: Yup.string().required("Please select bank"),
 
@@ -331,7 +187,7 @@ const Disbursement = ({data}) => {
         .required("Disbursement date is required")
         .max(new Date(), "Cannot be a future date"),
 
-      remarks: Yup.string().max(500, "Remarks cannot exceed 500 characters"),
+      // remarks: Yup.string().max(500, "Remarks cannot exceed 500 characters"),
 
       confirmed: Yup.boolean().oneOf(
         [true],
@@ -349,9 +205,11 @@ const Disbursement = ({data}) => {
           reference_no: values.utr_number,
           disbursement_amount: Number(values.disbursement_amount),
           disbursement_date: values.disbursement_date,
-
-          updated_by: authData?.user_id,
+          broken_period_amount: 0, // to be bound
           bank_name: values.bank_name,
+
+          loan_id: "", // to be bound
+          updated_by: authData?.user_id,
           vendor_id: String(SelectedVendor?.vendor_id),
           company_id: import.meta.env.VITE_COMPANY_ID,
           product_name: import.meta.env.VITE_PRODUCT_NAME,
@@ -374,33 +232,16 @@ const Disbursement = ({data}) => {
         setIsModalOpen(false);
         resetForm();
         navigate("/lead-management/leads-disbursement");
-
-        // 3) Existing simulated processing
-        // setTimeout(() => {
-        //   setDisbursementStatus({
-        //     success: true,
-        //     message: "Disbursement completed successfully!",
-        //     reference: `UTR: ${values.utr_number} | DISB-${Date.now()
-        //       .toString()
-        //       .slice(-6)}`,
-        //   });
-        //   setIsProcessing(false);
-        //   setIsModalOpen(false);
-        //   resetForm();
-        //   if (utrFileInputRef.current) utrFileInputRef.current.value = "";
-        //   setTimeout(() => setDisbursementStatus(null), 5000);
-        // }, 2000);
       } catch (err) {
         console.error("Disbursement error:", err);
         showValidationError(err);
         setIsProcessing(false);
       } finally {
         setSubmitting(false);
-        setIsProcessing(false)
+        setIsProcessing(false);
       }
     },
   });
-  
 
   const handleDisburse = () => setIsModalOpen(true);
 
@@ -408,7 +249,6 @@ const Disbursement = ({data}) => {
     if (!isProcessing) {
       setIsModalOpen(false);
       formik.resetForm();
-      if (utrFileInputRef.current) utrFileInputRef.current.value = "";
     }
   };
 
@@ -433,20 +273,16 @@ const Disbursement = ({data}) => {
               </p>
             </div>
           </div>
-          {/* <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-            LA-1250
-          </span> */}
         </div>
 
         {/* Content */}
         <div className="p-4">
           {disbursementStatus ? (
             <div
-              className={`rounded-md px-3 py-2 flex items-center gap-2 ${
-                disbursementStatus.success
-                  ? "bg-emerald-50 border border-primary/10"
-                  : "bg-red-50 border border-red-200"
-              }`}
+              className={`rounded-md px-3 py-2 flex items-center gap-2 ${disbursementStatus.success
+                ? "bg-emerald-50 border border-primary/10"
+                : "bg-red-50 border border-red-200"
+                }`}
             >
               <Icon
                 name={
@@ -459,11 +295,10 @@ const Disbursement = ({data}) => {
               />
               <div className="flex-1">
                 <p
-                  className={`text-xs font-semibold ${
-                    disbursementStatus.success
-                      ? "text-emerald-700"
-                      : "text-red-700"
-                  }`}
+                  className={`text-xs font-semibold ${disbursementStatus.success
+                    ? "text-emerald-700"
+                    : "text-red-700"
+                    }`}
                 >
                   {disbursementStatus.message}
                 </p>
@@ -478,39 +313,15 @@ const Disbursement = ({data}) => {
             <div>
               {/* Compact Summary Grid - 4 columns */}
               <div className="grid grid-cols-4 gap-1.5 mb-3">
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     Loan Amount
                   </p>
                   <p className="text-xs font-bold text-slate-800">
-                    {disbursementData.loanAmount}
+                    {disbursementData?.loanAmount}
                   </p>
                 </div>
-                {/* <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
-                  <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                    Disburse
-                  </p>
-                  <p className="text-xs font-bold text-primary">
-                    {disbursementData.disbursementAmount}
-                  </p>
-                </div> */}
-                {/* <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
-                  <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                    Mode
-                  </p>
-                  <p className="text-xs font-semibold text-slate-800">
-                    {disbursementData.modeOfPayment}
-                  </p>
-                </div> */}
-                {/* <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
-                  <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                    Approved By
-                  </p>
-                  <p className="text-xs font-semibold text-slate-800 truncate">
-                    {disbursementData.approvedBy}
-                  </p>
-                </div> */}
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     Bank
                   </p>
@@ -518,17 +329,18 @@ const Disbursement = ({data}) => {
                     {disbursementData.bankName}
                   </p>
                 </div>
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     Account
                   </p>
-                  <p className="text-xs font-semibold text-slate-800">
+                  {/* <p className="text-xs font-semibold text-slate-800">
                     {disbursementData.accountNumber}
-                  </p>
+                  </p> */}
+                  <MaskedValue value={disbursementData?.accountNumber} showEye />
                 </div>
-                <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                    Account
+                    IFSC
                   </p>
                   <p className="text-xs font-semibold text-slate-800">
                     {disbursementData.ifscCode}
@@ -545,7 +357,7 @@ const Disbursement = ({data}) => {
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center border border-primary/10">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center border border-primary/10">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       EMI Amount
                     </p>
@@ -553,7 +365,7 @@ const Disbursement = ({data}) => {
                       {disbursementData.emiAmount}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Tenure
                     </p>
@@ -561,7 +373,7 @@ const Disbursement = ({data}) => {
                       {disbursementData.emiTenure}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Interest
                     </p>
@@ -569,7 +381,7 @@ const Disbursement = ({data}) => {
                       {disbursementData.interestRate}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Loan Type
                     </p>
@@ -577,7 +389,7 @@ const Disbursement = ({data}) => {
                       {disbursementData.loan_type}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Frequency
                     </p>
@@ -585,7 +397,7 @@ const Disbursement = ({data}) => {
                       {disbursementData.repayment_frequency}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Insurance Fee
                     </p>
@@ -593,7 +405,7 @@ const Disbursement = ({data}) => {
                       {disbursementData.insurance_fee}
                     </p>
                   </div>
-                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Login Fee
                     </p>
@@ -601,102 +413,65 @@ const Disbursement = ({data}) => {
                       {disbursementData.login_fee}
                     </p>
                   </div>
-                  {/* <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
-                    <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                      Total Payable
-                    </p>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {disbursementData.totalPayable}
-                    </p>
-                  </div> */}
                 </div>
-
-                {/* EMI Schedule Quick View */}
-                {/* <div className="flex items-center justify-between mt-1.5 px-2 py-2 bg-blue-50/50 rounded-md border border-blue-100">
-                  <div className="flex items-center gap-1.5">
-                    <Icon name="RiCalendarLine" size={12} color="#3B82F6" />
-                    <span className="text-[11px] text-slate-600">
-                      First EMI:
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-800">
-                      {disbursementData.firstEmiDate}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Icon name="RiTimeLine" size={12} color="#3B82F6" />
-                    <span className="text-[11px] text-slate-600">Due on:</span>
-                    <span className="text-[11px] font-semibold text-slate-800">
-                      {disbursementData.emiDay}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Icon name="RiPieChartLine" size={12} color="#3B82F6" />
-                    <span className="text-[11px] text-slate-600">
-                      Total Interest:
-                    </span>
-                    <span className="text-[11px] font-semibold text-amber-600">
-                      {disbursementData.totalInterest}
-                    </span>
-                  </div>
-                </div> */}
               </div>
 
-              {/* Required Documents (Sanction + Agreement) */}
+              {/* Generated Loan Documents (view only) */}
               <div className="mb-3 pt-2.5 border-t border-slate-200">
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <Icon name="RiFileTextLine" size={12} color="#64748B" />
-                  <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
-                    Required Documents
-                  </span>
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Icon name="RiFileTextLine" size={12} color="#64748B" />
+                    <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
+                      Loan Documents
+                    </span>
+                  </div>
+                  {isGeneratingDocs && (
+                    <span className="flex items-center gap-1 text-[9px] text-slate-500">
+                      <span className="animate-spin">
+                        <Icon name="RiRefreshLine" size={10} color="#64748B" />
+                      </span>
+                      Generating...
+                    </span>
+                  )}
                 </div>
 
-                <div className="space-y-1.5 grid grid-cols-2 gap-4">
-                  <DocumentRow
-                    label="Sanction Letter"
-                    icon="RiFileShield2Line"
-                    documentType="SANCTION_LETTER"
-                    document={sanctionLetter}
-                    customerId={customerId}
-                    applicationId={applicationId}
-                    userId={authData?.user_id}
-                    uploading={uploadingDoc === "SANCTION_LETTER"}
-                    onUploadStart={() => setUploadingDoc("SANCTION_LETTER")}
-                    onUploadEnd={() => setUploadingDoc(null)}
-                    onUploaded={setSanctionLetter}
-                  />
-
-                  <DocumentRow
-                    label="Agreement Letter"
-                    icon="RiFilePaper2Line"
-                    documentType="AGREEMENT_LETTER"
-                    document={agreementLetter}
-                    customerId={customerId}
-                    applicationId={applicationId}
-                    userId={authData?.user_id}
-                    uploading={uploadingDoc === "AGREEMENT_LETTER"}
-                    onUploadStart={() => setUploadingDoc("AGREEMENT_LETTER")}
-                    onUploadEnd={() => setUploadingDoc(null)}
-                    onUploaded={setAgreementLetter}
-                  />
-                </div>
+                {loanDocuments?.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {loanDocuments?.map((document, idx) => (
+                      <DocumentRow
+                        key={idx}
+                        label={document?.document_name}
+                        icon="RiFileList3Line"
+                        url={document?.document_url}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-6 text-center">
+                    <p className="text-sm font-medium text-gray-600">No documents found</p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Loan documents will appear here once generated.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Compact Button */}
               <div className="flex justify-end">
                 <button
-                onClick={handleDisburse}
-                className="w-fit bg-primary text-white px-4 py-3 rounded-md font-semibold hover:bg-primary/80 transition-all flex items-center justify-center gap-1.5 text-xs shadow-xl cursor-pointer"
-              >
-                <Icon name="RiSendPlane2Line" size={14} color="#FFFFFF" />
-                <span>Mark as Disbursed</span>
-              </button>
+                  onClick={handleDisburse}
+                  className="w-fit bg-primary text-white px-4 py-3 rounded-md font-semibold hover:bg-primary/80 transition-all flex items-center justify-center gap-1.5 text-xs shadow-xl cursor-pointer"
+                >
+                  <Icon name="RiSendPlane2Line" size={14} color="#FFFFFF" />
+                  <span>Mark as Disbursed</span>
+                </button>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Modal — now Formik-managed with UTR fields */}
+      {/* Modal — Formik-managed with UTR fields */}
       <Modal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
@@ -704,82 +479,6 @@ const Disbursement = ({data}) => {
         size="sm"
       >
         <form onSubmit={formik.handleSubmit} noValidate className="space-y-3">
-          {/* Compact Summary */}
-          {/* <div className="bg-slate-50 rounded-md p-3 grid grid-cols-2 gap-5">
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Loan Amount</span>
-              <span className="font-semibold text-slate-800">
-                {disbursementData.loanAmount}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Disbursement</span>
-              <span className="font-bold text-primary">
-                {disbursementData.disbursementAmount}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Payment Mode</span>
-              <span className="font-semibold text-slate-800">
-                {disbursementData.modeOfPayment}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Bank</span>
-              <span className="font-semibold text-slate-800">
-                {disbursementData.bankName}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Account</span>
-              <span className="font-semibold text-slate-800">
-                {disbursementData.accountNumber}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Date</span>
-              <span className="font-semibold text-slate-800">
-                {disbursementData.date}
-              </span>
-            </div>
-          </div> */}
-
-          {/* EMI Summary in Modal */}
-          {/* <div className="p-2 mt-1.5 border-t border-slate-200 bg-gray-100">
-            <div className="flex items-center gap-1.5 mb-1">
-              <Icon name="RiBankCardLine" size={12} color="#64748B" />
-              <span className="text-[10px] font-semibold text-slate-600">
-                EMI Summary
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-slate-500">EMI Amount</span>
-                <span className="font-semibold text-primary">
-                  {disbursementData.emiAmount}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-slate-500">Tenure</span>
-                <span className="font-semibold text-slate-800">
-                  {disbursementData.emiTenure}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-slate-500">Interest Rate</span>
-                <span className="font-semibold text-slate-800">
-                  {disbursementData.interestRate}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-slate-500">Total Payable</span>
-                <span className="font-semibold text-slate-800">
-                  {disbursementData.totalPayable}
-                </span>
-              </div>
-            </div>
-          </div> */}
-
           {/* ── UTR Details ─────────────────────────────────────────── */}
           <div className="pt-2 border-t border-slate-200 space-y-2">
             <div className="flex items-center gap-1.5">
@@ -790,88 +489,6 @@ const Disbursement = ({data}) => {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {/* UTR Number */}
-              <div>
-                <label
-                  htmlFor="utr_number"
-                  className="block text-[10px] font-medium text-slate-600 mb-1"
-                >
-                  UTR Number <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="utr_number"
-                  name="utr_number"
-                  type="text"
-                  autoComplete="off"
-                  value={formik.values.utr_number}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  placeholder="e.g. HDFC1234567890123"
-                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${
-                    formik.touched.utr_number && formik.errors.utr_number
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
-                      : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  }`}
-                />
-                <FieldError
-                  touched={formik.touched.utr_number}
-                  error={formik.errors.utr_number}
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-medium text-slate-600 mb-1">
-                  Disbursement Amount
-                </label>
-                <input
-                  type="number"
-                  name="disbursement_amount"
-                  value={formik.values.disbursement_amount}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  placeholder="Enter disbursement amount"
-                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${
-                    formik.touched.disbursement_amount &&
-                    formik.errors.disbursement_amount
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
-                      : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  }`}
-                />
-                <FieldError
-                  touched={formik.touched.disbursement_amount}
-                  error={formik.errors.disbursement_amount}
-                />
-              </div>
-
-              {/* Transaction Type */}
-              {/* <div>
-                <label
-                  htmlFor="transaction_type"
-                  className="block text-[10px] font-medium text-slate-600 mb-1"
-                >
-                  Transaction Type <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="transaction_type"
-                  name="transaction_type"
-                  type="text"
-                  autoComplete="off"
-                  value={formik.values.transaction_type}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  placeholder="e.g. Cash"
-                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${
-                    formik.touched.transaction_type &&
-                    formik.errors.transaction_type
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
-                      : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  }`}
-                />
-                <FieldError
-                  touched={formik.touched.transaction_type}
-                  error={formik.errors.transaction_type}
-                />
-              </div> */}
 
               {/* Bank Name */}
               <div>
@@ -884,11 +501,10 @@ const Disbursement = ({data}) => {
                   value={formik.values.bank_name}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${
-                    formik.touched.bank_name && formik.errors.bank_name
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-slate-200 focus:border-primary"
-                  }`}
+                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${formik.touched.bank_name && formik.errors.bank_name
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-slate-200 focus:border-primary"
+                    }`}
                 >
                   <option value="">Select Bank</option>
                   <option value="HDFC Bank">HDFC Bank</option>
@@ -905,35 +521,6 @@ const Disbursement = ({data}) => {
                 />
               </div>
 
-              {/* Payment Mode */}
-              <div>
-                <label className="block text-[10px] font-medium text-slate-600 mb-1">
-                  Payment Mode <span className="text-red-500">*</span>
-                </label>
-
-                <select
-                  name="payment_mode"
-                  value={formik.values.payment_mode}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${
-                    formik.touched.payment_mode && formik.errors.payment_mode
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-slate-200 focus:border-primary"
-                  }`}
-                >
-                  <option value="">Select Payment Mode</option>
-                  <option value="NEFT">NEFT</option>
-                  <option value="RTGS">RTGS</option>
-                  <option value="IMPS">IMPS</option>
-                  <option value="UPI">UPI</option>
-                </select>
-
-                <FieldError
-                  touched={formik.touched.payment_mode}
-                  error={formik.errors.payment_mode}
-                />
-              </div>
 
               {/* Disbursement Date */}
               <div>
@@ -951,12 +538,11 @@ const Disbursement = ({data}) => {
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   max={new Date().toISOString().split("T")[0]}
-                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${
-                    formik.touched.disbursement_date &&
+                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${formik.touched.disbursement_date &&
                     formik.errors.disbursement_date
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
-                      : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  }`}
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                    : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
+                    }`}
                 />
                 <FieldError
                   touched={formik.touched.disbursement_date}
@@ -964,11 +550,114 @@ const Disbursement = ({data}) => {
                 />
               </div>
 
+              <div>
+                <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                  Disbursement Amount
+                </label>
+                <input
+                  type="number"
+                  name="disbursement_amount"
+                  value={formik.values.disbursement_amount}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="Enter disbursement amount"
+                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${formik.touched.disbursement_amount &&
+                    formik.errors.disbursement_amount
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                    : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
+                    }`}
+                />
+                <FieldError
+                  touched={formik.touched.disbursement_amount}
+                  error={formik.errors.disbursement_amount}
+                />
+              </div>
+
+              {/* <div>
+                <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                  Broken Period Amount
+                </label>
+                <input
+                  type="number"
+                  name="broken_period_amount"
+                  value={formik.values.broken_period_amount}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="Enter disbursement amount"
+                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${formik.touched.broken_period_amount &&
+                    formik.errors.broken_period_amount
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                    : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
+                    }`}
+                />
+                <FieldError
+                  touched={formik.touched.broken_period_amount}
+                  error={formik.errors.broken_period_amount}
+                />
+              </div> */}
+
+              {/* Payment Mode */}
+              <div>
+                <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                  Payment Mode <span className="text-red-500">*</span>
+                </label>
+
+                <select
+                  name="payment_mode"
+                  value={formik.values.payment_mode}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${formik.touched.payment_mode && formik.errors.payment_mode
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-slate-200 focus:border-primary"
+                    }`}
+                >
+                  <option value="">Select Payment Mode</option>
+                  <option value="NEFT">NEFT</option>
+                  <option value="RTGS">RTGS</option>
+                  <option value="IMPS">IMPS</option>
+                  <option value="UPI">UPI</option>
+                </select>
+
+                <FieldError
+                  touched={formik.touched.payment_mode}
+                  error={formik.errors.payment_mode}
+                />
+              </div>
+
+              {/* UTR Number */}
+              <div>
+                <label
+                  htmlFor="utr_number"
+                  className="block text-[10px] font-medium text-slate-600 mb-1"
+                >
+                  UTR Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="utr_number"
+                  name="utr_number"
+                  type="text"
+                  autoComplete="off"
+                  value={formik.values.utr_number}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="e.g. HDFC1234567890123"
+                  className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 transition-all ${formik.touched.utr_number && formik.errors.utr_number
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                    : "border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
+                    }`}
+                />
+                <FieldError
+                  touched={formik.touched.utr_number}
+                  error={formik.errors.utr_number}
+                />
+              </div>
+
             </div>
           </div>
 
           {/* Remarks */}
-          <div>
+          {/* <div>
             <label
               htmlFor="remarks"
               className="block text-[10px] font-medium text-slate-600 mb-1"
@@ -989,7 +678,7 @@ const Disbursement = ({data}) => {
               touched={formik.touched.remarks}
               error={formik.errors.remarks}
             />
-          </div>
+          </div> */}
 
           {/* Confirmation */}
           {formik.values.disbursement_amount > 0 && (
@@ -1012,7 +701,7 @@ const Disbursement = ({data}) => {
                   of
                   <span className="font-semibold text-primary">
                     {" "}
-                    {formik.values.disbursement_amount}
+                    ₹{formik.values.disbursement_amount}
                   </span>
                 </label>
               </div>

@@ -569,14 +569,14 @@ const MultipleBankInformation = ({
                         >
 
                           <div>
-                            <p className="mb-1 text-[10px] text-slate-400">
-                              Account Number
-                            </p>
-
-                            <p className="text-xs font-semibold tracking-wide text-slate-700">
-                              {account.accountNumber ||
-                                "-"}
-                            </p>
+                            <TextInput
+                              label="Account Number"
+                              name={`accountNumber-${index}`}
+                              value={account.accountNumber || "-"}
+                              disabled
+                              masked
+                              style="!border-0 !bg-transparent !ps-0 !pe-10 !py-0 !text-xs !font-semibold !tracking-wide"
+                            />
                           </div>
 
                           <div>
@@ -765,14 +765,14 @@ const MultipleBankInformation = ({
                       </div>
 
                       <div>
-                        <p className="text-[10px] text-slate-400">
-                          Account Number
-                        </p>
-
-                        <p className="text-xs font-semibold text-slate-700">
-                          {account.accountNumber ||
-                            "-"}
-                        </p>
+                        <TextInput
+                          label="Account Number"
+                          name={`accountNumber-${index}`}
+                          value={account.accountNumber || "-"}
+                          disabled
+                          masked
+                          style="!border-0 !bg-transparent !ps-0 !pe-10 !py-0 !text-xs !font-semibold"
+                        />
                       </div>
 
                       <div>
@@ -974,6 +974,7 @@ const MultipleBankInformation = ({
                         disabled={
                           step && !isEditing
                         }
+                        masked
                       />
 
                       <ErrorMsg

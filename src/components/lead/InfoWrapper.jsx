@@ -101,12 +101,6 @@ const InfoWrapper = ({ customerDetails, onRefresh, setCustomerDetails }) => {
         );
       case "documents":
         return (
-          // <DocumentsList
-          //   permission={true}
-          //   documents={customerDetails?.documents || []}
-          //   customerDetails={customerDetails}
-          //   onRefresh={onRefresh}
-          // />
           <DocumentVault
             documents={customerDetails?.documents ?? EMPTY_DOCUMENTS}
             customerDetails={customerDetails}

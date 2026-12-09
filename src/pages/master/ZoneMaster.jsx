@@ -93,7 +93,6 @@ const ZoneMaster = () => {
           display_index: Number(values.index),
           zone_name: values.zone_name.trim(),
           is_active: values.is_active,
-          display_index: values.display_index,
           created_by: authData?.user_id,
         };
 

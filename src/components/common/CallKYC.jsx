@@ -215,7 +215,7 @@ const CallKYC = ({
       status: score >= PASSING_SCORE ? "verified" : "re_kyc_required",
     };
 
-    console.log("Live KYC Payload:", payload);
+    // console.log("Live KYC Payload:", payload);
 
     // TODO:
     // Complete Live KYC API
