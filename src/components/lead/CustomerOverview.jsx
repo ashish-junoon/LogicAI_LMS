@@ -6,7 +6,6 @@ import { formatCurrency, formatDate } from "../utils/common";
 import Button from "../utils/Button";
 import { GrClose } from "react-icons/gr";
 
-
 const Field = ({ label, value }) => (
   <div>
     <p className="text-[10px] uppercase tracking-wide font-semibold text-ink-400">
@@ -24,9 +23,7 @@ const Section = ({ title, children }) => (
       <h3 className="text-xs font-bold text-ink-800">{title}</h3>
     </div>
 
-    <div className="p-3">
-      {children}
-    </div>
+    <div className="p-3">{children}</div>
   </div>
 );
 
@@ -77,7 +74,6 @@ const CashFlowAnalysis = ({ data = {} }) => {
   return (
     <Section title={`Cash Flow Analysis — ${viewData.result || "Result"}`}>
       <div className="space-y-4">
-
         {/* Loan + Income */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3">
           <Field
@@ -113,15 +109,15 @@ const CashFlowAnalysis = ({ data = {} }) => {
           <Field
             label="Existing EMIs"
             value={`₹${Number(viewData.totalExistingEmis || 0).toLocaleString(
-              "en-IN"
+              "en-IN",
             )}`}
           />
 
           <Field
             label="Surplus Before New EMI"
-            value={`₹${Number(
-              viewData.surplusBeforeNewEmi || 0
-            ).toLocaleString("en-IN")}`}
+            value={`₹${Number(viewData.surplusBeforeNewEmi || 0).toLocaleString(
+              "en-IN",
+            )}`}
           />
         </div>
 
@@ -138,9 +134,7 @@ const CashFlowAnalysis = ({ data = {} }) => {
                   key={index}
                   className="flex items-center justify-between rounded-md bg-ink-50 px-3 py-2"
                 >
-                  <span className="text-xs text-ink-600">
-                    {emi.name}
-                  </span>
+                  <span className="text-xs text-ink-600">{emi.name}</span>
 
                   <span className="text-xs font-semibold text-ink-800">
                     ₹{Number(emi.amount || 0).toLocaleString("en-IN")}
@@ -155,9 +149,9 @@ const CashFlowAnalysis = ({ data = {} }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 border-t border-ink-100 pt-3">
           <Field
             label="Surplus After New EMI"
-            value={`₹${Number(
-              viewData.surplusAfterNewEmi || 0
-            ).toLocaleString("en-IN")}`}
+            value={`₹${Number(viewData.surplusAfterNewEmi || 0).toLocaleString(
+              "en-IN",
+            )}`}
           />
 
           <Field
@@ -173,15 +167,15 @@ const CashFlowAnalysis = ({ data = {} }) => {
           <Field
             label="Largest Supported Loan"
             value={`₹${Number(
-              viewData.largestSupportedLoan || 0
+              viewData.largestSupportedLoan || 0,
             ).toLocaleString("en-IN")}`}
           />
 
           <Field
             label="Maximum Supported EMI"
-            value={`₹${Number(
-              viewData.largestSupportedEmi || 0
-            ).toLocaleString("en-IN")}`}
+            value={`₹${Number(viewData.largestSupportedEmi || 0).toLocaleString(
+              "en-IN",
+            )}`}
           />
         </div>
 
@@ -286,8 +280,6 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
   const cashflow = responseData?.cashflow?.[0] ?? {};
   const documents = responseData?.documents ?? [];
 
-
-
   // Doc URL lookup by document_type (first hit wins — API is newest-first)
   const getDocUrl = (type) =>
     documents.find((d) => d.document_type === type)?.document_path || "";
@@ -320,7 +312,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
       }
       if (r.relative_name || r.relative_mobile || r.relative_address) {
         out.push({
-          type: r.relation || "Relative",
+          type: r.relation ? `Relation - ${r.relation}` : "Relative",
           name: r.relative_name,
           mobile: r.relative_mobile,
           address: r.relative_address,
@@ -342,8 +334,8 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
     maritalStatus: applicant.marital_status,
     mobile: <MaskedValue value={marketSurvey.business_owner_mobile_no} />,
     email: applicant.email_id,
-    pan:  <MaskedValue value={applicant.pan_number}/>,
-    aadhaar:  <MaskedValue value={applicant.uid_number} />,
+    pan: <MaskedValue value={applicant.pan_number} />,
+    aadhaar: <MaskedValue value={applicant.uid_number} />,
     alternate_mobile: <MaskedValue value={applicant.alternate_mobile} />,
     whatsapp_no: <MaskedValue value={applicant.whatsapp_no} />,
 
@@ -355,10 +347,15 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
     isAadhaarVerified: nodes.is_aadhaar_verified,
 
     // Address
-    addressLine: address.current_address || address.permanent_address,
-    city: address.current_city || address.permanent_city,
-    state: address.current_state || address.permanent_state,
-    pincode: address.current_pin_code || address.permanent_pin_code,
+    addressLine: address.current_address,
+    city: address.current_city,
+    state: address.current_state,
+    pincode: address.current_pin_code,
+
+    addressLinePermanent: address.permanent_address,
+    cityPermanent: address.permanent_city,
+    statePermanent: address.permanent_state,
+    pincodePermanent: address.permanent_pin_code,
 
     // Bank
     bankName: bank.bank_name,
@@ -371,7 +368,9 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
     coBorrowerMobile: <MaskedValue value={coBorrower.co_borrower_mobile} />,
     coBorrowerRelation: coBorrower.co_borrower_relation,
     coBorrowerPan: <MaskedValue value={coBorrower.co_borrower_pan} />,
-    coBorrowerAadhaar: <MaskedValue value={coBorrower.co_borrower_aahaar_number} />,
+    coBorrowerAadhaar: (
+      <MaskedValue value={coBorrower.co_borrower_aahaar_number} />
+    ),
     coBorrowerAddress: coBorrower.co_borrower_address,
 
     // Guarantor
@@ -379,7 +378,9 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
     guarantorMobile: <MaskedValue value={coBorrower.guarantor_mobile} />,
     guarantorRelation: coBorrower.guarantor_relation,
     guarantorPan: <MaskedValue value={coBorrower.guarantor_pan} />,
-    guarantorAadhaar: <MaskedValue value={coBorrower.guarantor_aahaar_number} />,
+    guarantorAadhaar: (
+      <MaskedValue value={coBorrower.guarantor_aahaar_number} />
+    ),
     guarantorAddress: coBorrower.guarantor_address,
 
     // Business
@@ -453,7 +454,10 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
           </p>
         </div>
 
-        <button className="border border-gray-300 p-2 rounded-full bg-primary-50 shadow cursor-pointer" onClick={onClose}>
+        <button
+          className="border border-gray-300 p-2 rounded-full bg-primary-50 shadow cursor-pointer"
+          onClick={onClose}
+        >
           <GrClose size={15} />
         </button>
 
@@ -478,12 +482,25 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             <PreviewField label="Date of Birth" value={data.dob} />
             <PreviewField label="Gender" value={data.gender} />
             <PreviewField label="Mobile Number" value={data.mobile} />
-            <PreviewField label="Alternate Number" value={data.alternate_mobile} />
+            <PreviewField
+              label="Alternate Number"
+              value={data.alternate_mobile}
+            />
             <PreviewField label="WhatsApp Number" value={data.whatsapp_no} />
             <PreviewField label="Email" value={data.email} />
-            <PreviewField label="Marital Status" value={applicant.marital_status} />
-            {applicant?.religion_name && <PreviewField label="Religion Name" value={applicant.religion_name} />}
-            {applicant?.caste_name && <PreviewField label="Caste Name" value={applicant.caste_name} />}
+            <PreviewField
+              label="Marital Status"
+              value={applicant.marital_status}
+            />
+            {applicant?.religion_name && (
+              <PreviewField
+                label="Religion Name"
+                value={applicant.religion_name}
+              />
+            )}
+            {applicant?.caste_name && (
+              <PreviewField label="Caste Name" value={applicant.caste_name} />
+            )}
           </PreviewGrid>
         </PreviewSection>
 
@@ -493,21 +510,35 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
         <PreviewSection title="Family Details">
           <PreviewGrid>
             <PreviewField label="Father Name" value={applicant.father_name} />
-            {applicant.father_dob &&
+            {applicant.father_dob && (
               <>
                 <PreviewField label="Father DOB" value={applicant.father_dob} />
                 <PreviewField label="Father Age" value={applicant.father_age} />
-              </>}
+              </>
+            )}
             <PreviewField label="Mother Name" value={applicant.mother_name} />
-            {applicant.mother_dob &&
+            {applicant.mother_dob && (
               <>
                 <PreviewField label="Mother DOB" value={applicant.mother_dob} />
                 <PreviewField label="Mother Age" value={applicant.mother_age} />
-              </>}
-            <PreviewField label="Number of Children" value={applicant.number_of_children} />
-            <PreviewField label="Number of Dependents" value={applicant.number_of_dependents} />
-            <PreviewField label="Number of Years Since Marriage" value={applicant.number_of_years_since_marriage} />
-            <PreviewField label="Children Go to School?" value={applicant.whether_children_attend_school} />
+              </>
+            )}
+            <PreviewField
+              label="Number of Children"
+              value={applicant.number_of_children}
+            />
+            <PreviewField
+              label="Number of Dependents"
+              value={applicant.number_of_dependents}
+            />
+            <PreviewField
+              label="Number of Years Since Marriage"
+              value={applicant.number_of_years_since_marriage}
+            />
+            <PreviewField
+              label="Children Go to School?"
+              value={applicant.whether_children_attend_school}
+            />
           </PreviewGrid>
         </PreviewSection>
 
@@ -519,8 +550,14 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             {/* <PreviewField label="KYC Document" value={data.kycDocumentType} /> */}
             <PreviewField label="KYC Document" value={"AADHAAR/PAN"} />
             <PreviewField label="Aadhaar Number" value={data.kycAadhaar} />
-            <PreviewField label="PAN Status" value={data.isPanVerified ? "verified" : "-"} />
-            <PreviewField label="Aadhaar Status" value={data.isAadhaarVerified ? "verified" : "-"} />
+            <PreviewField
+              label="PAN Status"
+              value={data.isPanVerified ? "verified" : "-"}
+            />
+            <PreviewField
+              label="Aadhaar Status"
+              value={data.isAadhaarVerified ? "verified" : "-"}
+            />
           </PreviewGrid>
         </PreviewSection>
 
@@ -529,11 +566,26 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
         ------------------------------------------------ */}
         <PreviewSection title="Address Details">
           <PreviewGrid>
-            <PreviewField label="Current Address" value={data.addressLine} span="lg:col-span-2" />
+            <PreviewField
+              label="Current Address"
+              value={data.addressLine}
+              span="lg:col-span-2"
+            />
             <PreviewField label="City" value={data.city} />
             <PreviewField label="State" value={data.state} />
             <PreviewField label="PIN Code" value={data.pincode} />
-            <PreviewField label="Permanent Address" value="Same as Current Address" />
+          </PreviewGrid>
+
+          <br />
+          <PreviewGrid>
+            <PreviewField
+              label="Permanent Address"
+              value={data.addressLinePermanent}
+              span="lg:col-span-2"
+            />
+            <PreviewField label="City" value={data.cityPermanent} />
+            <PreviewField label="State" value={data.statePermanent} />
+            <PreviewField label="PIN Code" value={data.pincodePermanent} />
           </PreviewGrid>
         </PreviewSection>
 
@@ -545,7 +597,10 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             <PreviewField label="Bank Name" value={data.bankName} />
             <PreviewField label="Account Number" value={data.accountNumber} />
             <PreviewField label="IFSC Code" value={data.ifsc} />
-            <PreviewField label="Account Holder" value={data.accountHolderName} />
+            <PreviewField
+              label="Account Holder"
+              value={data.accountHolderName}
+            />
             <PreviewField label="Branch Address" value={bank?.branch_address} />
           </PreviewGrid>
         </PreviewSection>
@@ -560,7 +615,11 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             <PreviewField label="Relation" value={data.coBorrowerRelation} />
             <PreviewField label="PAN" value={data.coBorrowerPan} />
             <PreviewField label="Aadhaar" value={data.coBorrowerAadhaar} />
-            <PreviewField label="Address" value={data.coBorrowerAddress} span="lg:col-span-2" />
+            <PreviewField
+              label="Address"
+              value={data.coBorrowerAddress}
+              span="lg:col-span-2"
+            />
           </PreviewGrid>
         </PreviewSection>
 
@@ -574,7 +633,11 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             <PreviewField label="Relation" value={data.guarantorRelation} />
             <PreviewField label="PAN" value={data.guarantorPan} />
             <PreviewField label="Aadhaar" value={data.guarantorAadhaar} />
-            <PreviewField label="Address" value={data.guarantorAddress} span="lg:col-span-2" />
+            <PreviewField
+              label="Address"
+              value={data.guarantorAddress}
+              span="lg:col-span-2"
+            />
           </PreviewGrid>
         </PreviewSection>
 
@@ -583,12 +646,30 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
 ------------------------------------------------ */}
         <PreviewSection title="Business Details">
           <PreviewGrid>
-            <PreviewField label="Business Name" value={businessDetails.business_name} />
-            <PreviewField label="Business Type" value={businessDetails.business_type} />
-            <PreviewField label="Business Trade" value={businessDetails.business_trade} />
-            <PreviewField label="Business Premises" value={businessDetails.business_premises} />
-            <PreviewField label="Business Income" value={businessDetails.business_income} />
-            <PreviewField label="Business Expense" value={businessDetails.business_expense} />
+            <PreviewField
+              label="Business Name"
+              value={businessDetails.business_name}
+            />
+            <PreviewField
+              label="Business Type"
+              value={businessDetails.business_type}
+            />
+            <PreviewField
+              label="Business Trade"
+              value={businessDetails.business_trade}
+            />
+            <PreviewField
+              label="Business Premises"
+              value={businessDetails.business_premises}
+            />
+            <PreviewField
+              label="Business Income"
+              value={businessDetails.business_income}
+            />
+            <PreviewField
+              label="Business Expense"
+              value={businessDetails.business_expense}
+            />
             <PreviewField
               label="Business Address"
               value={marketSurvey.address || marketSurvey.lat_long_address}
@@ -624,8 +705,13 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             ];
 
             const rows = assetKeys
-              .filter(([key]) => assets?.[key] != null && Number(assets[key]) !== 0)
-              .map(([key, label]) => [label, formatCurrency(Number(assets[key]) || 0)]);
+              .filter(
+                ([key]) => assets?.[key] != null && Number(assets[key]) !== 0,
+              )
+              .map(([key, label]) => [
+                label,
+                formatCurrency(Number(assets[key]) || 0),
+              ]);
 
             if (rows.length === 0) {
               return (
@@ -637,18 +723,14 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
 
             const total = assetKeys.reduce(
               (sum, [key]) => sum + (Number(assets?.[key]) || 0),
-              0
+              0,
             );
             rows.push(["Total Assets", formatCurrency(total)]);
 
             return (
               <PreviewGrid>
                 {rows.map(([label, value], i) => (
-                  <PreviewField
-                    key={i}
-                    label={label}
-                    value={value}
-                  />
+                  <PreviewField key={i} label={label} value={value} />
                 ))}
               </PreviewGrid>
             );
@@ -665,7 +747,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
         ------------------------------------------------ */}
         <PreviewSection title="Loan Details">
           <PreviewGrid>
-            <PreviewField label="Loan Product" value={loan.product_code} />
+            {/* <PreviewField label="Loan Product" value={loan.product_code} /> */}
             <PreviewField label="Loan Type" value={loan.loan_type} />
             <PreviewField label="Loan Amount" value={`₹${loan.loan_amount || 0}`} />
             <PreviewField label="Interest Rate" value={loan?.interest_rate || 0 + '%'} />
@@ -697,8 +779,12 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
 
             const isYes = (v) => v === "Yes";
             const hasFarming = isYes(agri.is_the_applicant_engaged_in_farming);
-            const hasCattle = isYes(agri.is_the_applicant_engaged_in_cattle_activity);
-            const hasDairy = isYes(agri.is_the_applicant_engaged_in_dairy_farming);
+            const hasCattle = isYes(
+              agri.is_the_applicant_engaged_in_cattle_activity,
+            );
+            const hasDairy = isYes(
+              agri.is_the_applicant_engaged_in_dairy_farming,
+            );
 
             return (
               <div className="space-y-4">
@@ -714,13 +800,34 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                     />
                     {hasFarming && (
                       <>
-                        <PreviewField label="Type of Farming" value={agri.type_of_farming} />
-                        <PreviewField label="Land Ownership" value={agri.land_ownership_type} />
-                        <PreviewField label="Total Land Area" value={agri.total_land_area} />
-                        <PreviewField label="Irrigation Source" value={agri.irrigation_source} />
-                        <PreviewField label="Farming Experience (yrs)" value={agri.farming_experience} />
-                        <PreviewField label="Agriculture Income" value={formatCurrency(agri.agriculture_income)} />
-                        <PreviewField label="Agriculture Expenses" value={formatCurrency(agri.agriculture_expenses)} />
+                        <PreviewField
+                          label="Type of Farming"
+                          value={agri.type_of_farming}
+                        />
+                        <PreviewField
+                          label="Land Ownership"
+                          value={agri.land_ownership_type}
+                        />
+                        <PreviewField
+                          label="Total Land Area"
+                          value={agri.total_land_area}
+                        />
+                        <PreviewField
+                          label="Irrigation Source"
+                          value={agri.irrigation_source}
+                        />
+                        <PreviewField
+                          label="Farming Experience (yrs)"
+                          value={agri.farming_experience}
+                        />
+                        <PreviewField
+                          label="Agriculture Income"
+                          value={formatCurrency(agri.agriculture_income)}
+                        />
+                        <PreviewField
+                          label="Agriculture Expenses"
+                          value={formatCurrency(agri.agriculture_expenses)}
+                        />
                       </>
                     )}
                   </PreviewGrid>
@@ -738,12 +845,30 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                     />
                     {hasCattle && (
                       <>
-                        <PreviewField label="Livestock Activity" value={agri.livestock_activity} />
-                        <PreviewField label="Types of Livestock" value={agri.types_of_Livestock} />
-                        <PreviewField label="Livestock Ownership" value={agri.livestock_ownership} />
-                        <PreviewField label="Livestock Experience (yrs)" value={agri.livestock_experience} />
-                        <PreviewField label="Livestock Income" value={formatCurrency(agri.livestock_income)} />
-                        <PreviewField label="Livestock Expenses" value={formatCurrency(agri.livestock_expenses)} />
+                        <PreviewField
+                          label="Livestock Activity"
+                          value={agri.livestock_activity}
+                        />
+                        <PreviewField
+                          label="Types of Livestock"
+                          value={agri.types_of_Livestock}
+                        />
+                        <PreviewField
+                          label="Livestock Ownership"
+                          value={agri.livestock_ownership}
+                        />
+                        <PreviewField
+                          label="Livestock Experience (yrs)"
+                          value={agri.livestock_experience}
+                        />
+                        <PreviewField
+                          label="Livestock Income"
+                          value={formatCurrency(agri.livestock_income)}
+                        />
+                        <PreviewField
+                          label="Livestock Expenses"
+                          value={formatCurrency(agri.livestock_expenses)}
+                        />
                       </>
                     )}
                   </PreviewGrid>
@@ -761,13 +886,36 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                     />
                     {hasDairy && (
                       <>
-                        <PreviewField label="Avg Milk Production / Day (L)" value={agri.average_milk_production_day} />
-                        <PreviewField label="Milk Selling Price" value={formatCurrency(agri.milk_selling_price)} />
-                        <PreviewField label="Monthly Dairy Income" value={formatCurrency(agri.monthly_dairy_income)} />
-                        <PreviewField label="Feeding Cost" value={formatCurrency(agri.feeding_cost)} />
-                        <PreviewField label="Veterinary & Medical" value={formatCurrency(agri.veterinary_and_medical)} />
-                        <PreviewField label="Other Expenses" value={formatCurrency(agri.other_expenses)} />
-                        <PreviewField label="Total Monthly Dairy Expenses" value={formatCurrency(agri.total_monthly_dairy_expenses)} />
+                        <PreviewField
+                          label="Avg Milk Production / Day (L)"
+                          value={agri.average_milk_production_day}
+                        />
+                        <PreviewField
+                          label="Milk Selling Price"
+                          value={formatCurrency(agri.milk_selling_price)}
+                        />
+                        <PreviewField
+                          label="Monthly Dairy Income"
+                          value={formatCurrency(agri.monthly_dairy_income)}
+                        />
+                        <PreviewField
+                          label="Feeding Cost"
+                          value={formatCurrency(agri.feeding_cost)}
+                        />
+                        <PreviewField
+                          label="Veterinary & Medical"
+                          value={formatCurrency(agri.veterinary_and_medical)}
+                        />
+                        <PreviewField
+                          label="Other Expenses"
+                          value={formatCurrency(agri.other_expenses)}
+                        />
+                        <PreviewField
+                          label="Total Monthly Dairy Expenses"
+                          value={formatCurrency(
+                            agri.total_monthly_dairy_expenses,
+                          )}
+                        />
                       </>
                     )}
                   </PreviewGrid>
@@ -778,7 +926,9 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                     <h4 className="text-[10px] uppercase tracking-wide font-semibold text-ink-500 mb-1">
                       Field Officer Remarks
                     </h4>
-                    <p className="text-xs text-ink-800">{agri.field_officer_remarks}</p>
+                    <p className="text-xs text-ink-800">
+                      {agri.field_officer_remarks}
+                    </p>
                   </div>
                 )}
               </div>
@@ -796,7 +946,10 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
 
             return (
               <PreviewGrid>
-                <PreviewField label="Political Connections" value={bg.political_connections} />
+                <PreviewField
+                  label="Political Connections"
+                  value={bg.political_connections}
+                />
                 {bg.political_connections === "Yes" && (
                   <PreviewField
                     label="Political Details"
@@ -810,7 +963,10 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                     value={bg.criminal_case_details}
                   />
                 )}
-                <PreviewField label="Communication Skills" value={bg.communication_skills} />
+                <PreviewField
+                  label="Communication Skills"
+                  value={bg.communication_skills}
+                />
               </PreviewGrid>
             );
           })()}
@@ -835,7 +991,9 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
                   <p className="mt-0.5 truncate text-xs font-semibold text-ink-800">
                     {ref.name || "—"}
                   </p>
-                  <p className="text-[10px] text-ink-500">{<MaskedValue value={ref.mobile} /> || "—"}</p>
+                  <p className="text-[10px] text-ink-500">
+                    {<MaskedValue value={ref.mobile} /> || "—"}
+                  </p>
                   {ref.address && (
                     <p className="mt-1 text-[10px] text-ink-400 leading-snug">
                       {ref.address}
@@ -846,8 +1004,6 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             </div>
           )}
         </PreviewSection>
-
-
       </div>
 
       {/* ------------------------------------------------

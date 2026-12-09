@@ -73,6 +73,7 @@ import AreaMaster from "./pages/master/AreaMaster";
 import CountryMaster from "./pages/master/CountryMaster";
 import CompanyBankMaster from "./pages/master/CompanyBank";
 import PaymentModeMaster from "./pages/master/PaymentModeMaster";
+import LoanInfo from "./components/forms/LoanInfo";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -156,6 +157,9 @@ const routeComponents = {
   "/lead-management/leads-kyc": KycLeads,
   "/lead-management/leads-telecalling": TelecallingLeads,
 
+  //Loans
+  "/loan-management/all-loans": AllLoans,
+
   // Loan
   "/loan-all": AllLoans,
   "/loan-detail": LoanManagement,
@@ -179,6 +183,7 @@ const noPermissionRequired = [
 
   "/master/company-bank-master",
   "/master/payment-mode-master",
+  "/loan-detail",
 
   "/leads-detail",
   "/credit-detail",

@@ -149,7 +149,7 @@ const TelecallingLeads = () => {
     // },
     {
       name: "Created Date",
-      selector: (row) => formatDate(row.created_date),
+      selector: (row) => row.created_date,
       sortable: true,
     },
     {
@@ -159,7 +159,7 @@ const TelecallingLeads = () => {
     },
     {
       name: "Updated Date",
-      selector: (row) => formatDate(row.updated_date),
+      selector: (row) => row.updated_date,
       sortable: true,
     },
     {

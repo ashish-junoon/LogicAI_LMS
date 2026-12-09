@@ -126,7 +126,7 @@ const DisbursementList = () => {
     // },
     {
       name: "Creted Date",
-      selector: (row) => formatDate(row.created_date) || "N/A",
+      selector: (row) => row.created_date || "-",
       sortable: true,
     },
     {
@@ -136,7 +136,7 @@ const DisbursementList = () => {
     },
     {
       name: "Updated Date",
-      selector: (row) => formatDate(row.updated_date) || "N/A",
+      selector: (row) => row.updated_date || "-",
       sortable: true,
     },
     {
