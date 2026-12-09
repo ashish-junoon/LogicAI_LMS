@@ -150,7 +150,7 @@ const NewLeads = () => {
     // },
     {
       name: "Created Date",
-      selector: (row) => formatDate(row.created_date),
+      selector: (row) => row.created_date,
       sortable: true,
     },
     {

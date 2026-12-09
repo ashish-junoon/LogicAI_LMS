@@ -71,6 +71,7 @@ import ZoneMaster from "./pages/master/ZoneMaster";
 import RegionMaster from "./pages/master/RegionMaster";
 import AreaMaster from "./pages/master/AreaMaster";
 import CountryMaster from "./pages/master/CountryMaster";
+import LoanInfo from "./components/forms/LoanInfo";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -164,6 +165,7 @@ const routeComponents = {
   "/disbursement-detail": DisbursementDetails,
   "/lead-center/all-leads": LeadCenter,
   "/product-leads-detail": LeadDetailsOther,
+  "/all-loans": AllLoans,
 };
 
 const noPermissionRequired = [
@@ -172,6 +174,7 @@ const noPermissionRequired = [
   "/admin/manage-user",
   "/lead-center/all-leads",
 
+  "/loan-detail",
 
   "/leads-detail",
   "/credit-detail",

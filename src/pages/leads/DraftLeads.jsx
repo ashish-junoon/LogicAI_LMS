@@ -184,7 +184,7 @@ const DraftLeads = () => {
     {
       name: "Created Date",
       width: "150px",
-      selector: (row) => formatDate(row.created_date),
+      selector: (row) => row.created_date,
       sortable: true,
     },
     {
@@ -196,7 +196,7 @@ const DraftLeads = () => {
     {
       name: "Updated Date",
       width: "150px",
-      selector: (row) => formatDate(row.updated_date),
+      selector: (row) => row.updated_date,
       sortable: true,
     },
     {
