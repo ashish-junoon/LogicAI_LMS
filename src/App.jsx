@@ -71,6 +71,8 @@ import ZoneMaster from "./pages/master/ZoneMaster";
 import RegionMaster from "./pages/master/RegionMaster";
 import AreaMaster from "./pages/master/AreaMaster";
 import CountryMaster from "./pages/master/CountryMaster";
+import CompanyBankMaster from "./pages/master/CompanyBank";
+import PaymentModeMaster from "./pages/master/PaymentModeMaster";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -124,6 +126,8 @@ const routeComponents = {
   "/master/business-trade-master": BusinessTradesMaster,
   "/master/business-type-master": BusinessTypeMaster,
   "/master/bank-master": BankMaster,
+  "/master/company-bank-master": CompanyBankMaster,
+  "/master/payment-mode-master": PaymentModeMaster,
   "/master/document-master": DocumentMaster,
   "/master/loan-purpose-master": LoanPurposeMaster,
   "/master/loan-subpurpose-master": LoanSubPurposeMaster,
@@ -173,6 +177,8 @@ const noPermissionRequired = [
   "/lead-center/all-leads",
   "/master/district-master",
 
+  "/master/company-bank-master",
+  "/master/payment-mode-master",
 
   "/leads-detail",
   "/credit-detail",

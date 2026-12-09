@@ -491,7 +491,7 @@ const GroupManagement = () => {
 
             <div>
               <TextInput
-                label="Group Display Index"
+                label="Group Index"
                 name="group_display_index"
                 type="number"
                 placeholder="Enter display index"

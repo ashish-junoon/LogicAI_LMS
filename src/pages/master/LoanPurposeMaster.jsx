@@ -316,7 +316,7 @@ const LoanPurposeMaster = () => {
     },
 
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
       center: true,
@@ -430,7 +430,7 @@ const LoanPurposeMaster = () => {
           <div className="flex gap-3">
             <div className="mt-3">
             <TextInput
-              label="Display Index"
+              label="Index"
               name="index"
               type="number"
               step="1"

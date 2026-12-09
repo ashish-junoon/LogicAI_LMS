@@ -324,7 +324,7 @@ const StateList = () => {
       center: true,
     },
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -412,7 +412,7 @@ const StateList = () => {
           <div className="grid grid-cols-2 gap-4 mt-6">
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

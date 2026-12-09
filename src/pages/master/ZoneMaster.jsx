@@ -80,10 +80,10 @@ const ZoneMaster = () => {
         .max(100, "Zone name cannot exceed 100 characters"),
 
       display_index: Yup.number()
-        .typeError("Display Index must be a number")
-        .required("Display Index is required")
+        .typeError("Index must be a number")
+        .required("Index is required")
         .integer("Only whole numbers are allowed")
-        .min(0, "Display Index cannot be negative"),
+        .min(0, "Index cannot be negative"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
@@ -253,7 +253,7 @@ const ZoneMaster = () => {
       center: true,
     },
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -357,7 +357,7 @@ const ZoneMaster = () => {
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="display_index"
                 type="number"
                 step="1"

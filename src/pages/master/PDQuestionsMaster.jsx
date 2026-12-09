@@ -413,7 +413,7 @@ const PDQuestionsMaster = () => {
     },
 
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -575,7 +575,7 @@ const PDQuestionsMaster = () => {
             {/* DISPLAY INDEX */}
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

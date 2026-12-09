@@ -299,7 +299,7 @@ const CasteMaster = () => {
     },
 
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -412,7 +412,7 @@ const CasteMaster = () => {
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

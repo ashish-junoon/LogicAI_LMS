@@ -238,7 +238,7 @@ const TelecallerQuetionsMaster = () => {
       width: "80px",
     },
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
       center: true,
@@ -326,7 +326,7 @@ const TelecallerQuetionsMaster = () => {
           <div className="flex grid-cols-1 gap-4 mt-6">
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

@@ -340,7 +340,7 @@ const LoanSubPurposeMaster = () => {
     },
 
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
       center: true,
@@ -468,10 +468,10 @@ const LoanSubPurposeMaster = () => {
       >
         <form onSubmit={subPurposeFormik.handleSubmit}>
           <div className="flex gap-3">
-          {/* Display Index input */}
+          {/* Index input */}
             <div className="mt-6">
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"
