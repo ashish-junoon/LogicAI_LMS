@@ -290,15 +290,16 @@ const FinantialYears = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "60px",
+    //   center: true,
+    // },
+    
     {
-      name: "#",
-      selector: (row) => row?.sn,
-      sortable: true,
-      width: "60px",
-      center: true,
-    },
-    {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -390,7 +391,7 @@ const FinantialYears = () => {
           <div className="mt-6 grid grid-cols-2 gap-4">
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

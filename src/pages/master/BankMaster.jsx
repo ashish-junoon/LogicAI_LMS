@@ -233,14 +233,14 @@ const BankMaster = () => {
   // =========================================================
 
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row) => row.sn,
+    //   sortable: true,
+    //   width: "80px",
+    // },
     {
-      name: "#",
-      selector: (row) => row.sn,
-      sortable: true,
-      width: "80px",
-    },
-    {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
       center: true,
@@ -339,7 +339,7 @@ const BankMaster = () => {
           <div className="mt-6 flex gap-3">
             <div>
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

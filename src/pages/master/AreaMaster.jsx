@@ -109,10 +109,10 @@ const AreaMaster = () => {
         .moreThan(0, "Please select a valid region"),
 
       display_index: Yup.number()
-        .typeError("Display Index must be a number")
-        .required("Display Index is required")
+        .typeError("Index must be a number")
+        .required("Index is required")
         .integer("Only whole numbers are allowed")
-        .min(0, "Display Index cannot be negative"),
+        .min(0, "Index cannot be negative"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
@@ -282,15 +282,15 @@ const AreaMaster = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "60px",
+    //   center: true,
+    // },
     {
-      name: "#",
-      selector: (row) => row?.sn,
-      sortable: true,
-      width: "60px",
-      center: true,
-    },
-    {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -401,7 +401,7 @@ const AreaMaster = () => {
             <div>
               {/* AREA NAME */}
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="display_index"
                 placeholder="Enter index value"
                 value={areaFormik.values.display_index}

@@ -17,18 +17,11 @@ import {
   UpdateLoanPurpose,
 } from "../../api/mastersApi";
 import { useNavigate } from "react-router-dom";
-
-// =========================================================
-// LOGGED-IN USER (used for `created_by` field of the API)
-// =========================================================
-
-const getCreatedBy = () =>
-  localStorage.getItem("username") ||
-  localStorage.getItem("userName") ||
-  localStorage.getItem("email") ||
-  "admin";
+import { useAuthData } from "../../context/authContext";
 
 const LoanPurposeMaster = () => {
+  const { authData } = useAuthData();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [purposeList, setPurposeList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -111,8 +104,6 @@ const LoanPurposeMaster = () => {
 
     onSubmit: async (values, { resetForm }) => {
       try {
-        const createdBy = getCreatedBy();
-
         // UPDATE
         if (isEdit) {
           const req = {
@@ -120,7 +111,7 @@ const LoanPurposeMaster = () => {
             display_index: Number(values.index),
             loan_purpose: values.loan_purpose.trim(),
             is_active: values.is_active,
-            created_by: createdBy,
+            created_by: authData?.user_id,
           };
 
           const response = await UpdateLoanPurpose(req);
@@ -147,7 +138,7 @@ const LoanPurposeMaster = () => {
             display_index: Number(values.index),
             loan_purpose: values.loan_purpose.trim(),
             is_active: values.is_active,
-            created_by: createdBy,
+            created_by: authData?.user_id,
           };
 
           const response = await CreateLoanPurpose(req);
@@ -244,7 +235,7 @@ const LoanPurposeMaster = () => {
         display_index: Number(row.display_index) || 0,
         loan_purpose: row.loan_purpose,
         is_active: nextStatus,
-        created_by: getCreatedBy(),
+        created_by: authData?.user_id,
       });
 
       if (response?.status) {
@@ -308,15 +299,15 @@ const LoanPurposeMaster = () => {
   // =========================================================
 
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row.sn,
-      sortable: true,
-      width: "80px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row.sn,
+    //   sortable: true,
+    //   width: "80px",
+    // },
 
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
       center: true,
@@ -430,7 +421,7 @@ const LoanPurposeMaster = () => {
           <div className="flex gap-3">
             <div className="mt-3">
             <TextInput
-              label="Display Index"
+              label="Index"
               name="index"
               type="number"
               step="1"

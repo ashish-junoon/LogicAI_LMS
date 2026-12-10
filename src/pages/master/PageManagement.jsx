@@ -399,7 +399,7 @@ const PageManagement = () => {
     //   wrap: true,
     // },
     // {
-    //   name: "Display Index",
+    //   name: "Index",
     //   selector: (row) => row?.page_display_index ?? "-",
     //   sortable: true,
     //   width: "120px",
@@ -593,7 +593,7 @@ const PageManagement = () => {
             {/* DISPLAY INDEX */}
             <div>
               <TextInput
-                label="Page Display Index"
+                label="Page Index"
                 name="page_display_index"
                 type="number"
                 placeholder="Enter display index"

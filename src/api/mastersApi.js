@@ -1076,3 +1076,73 @@ export const CreateFinancialYears = async (req) => {
 }
 
 
+// ?===========================
+// * Payment Mode MASTER API'S
+// ?===========================
+
+export const GetAllPaymentMode = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllPaymentMode", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllPaymentMode:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdatePaymentMode = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdatePaymentMode", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdatePaymentMode:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreatePaymentMode = async (req) => {
+    try {
+        const response = await api.post("/Master/CreatePaymentMode", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreatePaymentMode:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+
+
+// ?===========================
+// * Payment Mode MASTER API'S
+// ?===========================
+
+export const GetAllCompanyBankName = async (req) => {
+    try {
+        const response = await api.get("/Master/GetAllCompanyBankName", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetAllCompanyBankName:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const UpdateCompanyBankName = async (req) => {
+    try {
+        const response = await api.put("/Master/UpdateCompanyBankName", req);
+        return response.data;
+    } catch (error) {
+        console.error("UpdateCompanyBankName:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+export const CreateCompanyBankName = async (req) => {
+    try {
+        const response = await api.post("/Master/CreateCompanyBankName", req);
+        return response.data;
+    } catch (error) {
+        console.error("CreateCompanyBankName:", error.response?.data || error.message);
+        throw error;
+    }
+}
+

@@ -340,15 +340,15 @@ const DocumentMaster = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
-    {
-      name: "#",
-      selector: (row) => row?.sn,
-      sortable: true,
-      // width: "70px",
-    },
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   // width: "70px",
+    // },
 
     {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -485,7 +485,7 @@ const DocumentMaster = () => {
           <div className="grid grid-cols-2 gap-3">
             <div className="mt-3">
               <TextInput
-                label="Display Index"
+                label="Index"
                 name="index"
                 type="number"
                 step="1"

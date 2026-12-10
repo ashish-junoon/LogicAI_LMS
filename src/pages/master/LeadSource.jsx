@@ -129,7 +129,7 @@ const LeadSource = () => {
     const trimmed = formData.lead_source.trim();
 
     if (!formData.index || Number(formData.index) < 1) {
-      toast.info("Display Index is required and must be at least 1!");
+      toast.info("Index is required and must be at least 1!");
       return;
     }
 
@@ -282,14 +282,14 @@ const LeadSource = () => {
   // TABLE COLUMNS
   // =========================================================
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row, index) => index + 1,
+    //   sortable: true,
+    //   width: "80px",
+    // },
     {
-      name: "#",
-      selector: (row, index) => index + 1,
-      sortable: true,
-      width: "80px",
-    },
-    {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -369,7 +369,7 @@ const LeadSource = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2 my-4">
             <TextInput
-              label="Display Index"
+              label="Index"
               name="index"
               type="number"
               step="1"

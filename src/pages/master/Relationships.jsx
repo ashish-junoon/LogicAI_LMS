@@ -244,15 +244,15 @@ const Relationships = () => {
   // =========================================================
 
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row, i) => i + 1,
+    //   sortable: true,
+    //   width: "70px",
+    //   center: true,
+    // },
     {
-      name: "#",
-      selector: (row, i) => i + 1,
-      sortable: true,
-      width: "70px",
-      center: true,
-    },
-    {
-      name: "Display Index",
+      name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
       center: true,
@@ -327,7 +327,7 @@ const Relationships = () => {
           <div className="flex gap-4 mt-6">
            <div>
              <TextInput
-              label="Display Index"
+              label="Index"
               placeholder="Enter index"
               name="index"
               type="number"
