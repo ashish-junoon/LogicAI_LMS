@@ -166,6 +166,8 @@ const LoanProductMaster = () => {
       product_type: row.product_type || "",
       loan_type: String(row.loan_type ?? ""),
       principle_amount: row.principle_amount ?? "",
+      min_amount: row.min_amount ?? "",
+      max_amount: row.max_amount ?? "",
       repayment_frequency: row.repayment_frequency || "",
       lpf: row.lpf ?? "",
       interest_rate: row.interest_rate ?? "",
@@ -210,6 +212,8 @@ const LoanProductMaster = () => {
         vendor_name: row?.vendor_name,
         product_type: row?.product_type,
         principle_amount: Number(row?.principle_amount),
+        min_amount: Number(row?.min_amount),
+        max_amount: Number(row?.max_amount),
         repayment_frequency: row?.repayment_frequency,
         collection_date: row?.collection_date,
         lpf: Number(row?.lpf),
@@ -306,6 +310,14 @@ const LoanProductMaster = () => {
           .typeError("Principle amount must be a number")
           .positive("Principle amount must be positive")
           .required("Principle amount is required"),
+        min_amount: Yup.number()
+          .typeError("Minmum amount must be a number")
+          .positive("Minmum amount must be positive")
+          .required("Minmum amount is required"),
+        max_amount: Yup.number()
+          .typeError("Maximun amount must be a number")
+          .positive("Maximun amount must be positive")
+          .required("Maximun amount is required"),
 
         repayment_frequency: Yup.string()
           .required("Repayment frequency is required"),
@@ -387,6 +399,8 @@ const LoanProductMaster = () => {
       product_type: "",
       loan_type: "",
       principle_amount: "",
+      min_amount: "",
+      max_amount: "",
       repayment_frequency: "",
       collection_date: "",
       lpf: "",
@@ -418,6 +432,8 @@ const LoanProductMaster = () => {
           vendor_name: values.vendor_name.trim(),
           product_type: values.product_type.trim(),
           principle_amount: Number(values.principle_amount),
+          min_amount: Number(values.min_amount),
+          max_amount: Number(values.max_amount),
           repayment_frequency: values?.repayment_frequency,
           collection_date: values.collection_date,
           lpf: Number(values.lpf),
@@ -498,6 +514,17 @@ const LoanProductMaster = () => {
     if (value === "" || value === null || value === undefined) return "-";
     return `${value}%`;
   };
+  const formatAmount = (amount) => {
+    if (amount >= 100000) {
+      return `${amount / 100000}L`;
+    }
+
+    if (amount >= 1000) {
+      return `${amount / 1000}K`;
+    }
+
+    return amount;
+  };
 
   const columns = [
     // {
@@ -506,7 +533,7 @@ const LoanProductMaster = () => {
     //   sortable: true,
     //   width: "70px",
     // },
-    
+
     {
       name: "Index",
       selector: (row) => row?.display_index ?? "-",
@@ -514,6 +541,115 @@ const LoanProductMaster = () => {
       center: true,
       width: "120px",
     },
+
+    // {
+    //   name: "Product ID",
+    //   selector: (row) => row?.product_id || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Product Name",
+    //   selector: (row) => row?.product_name || "-",
+    //   sortable: true,
+    // },
+    {
+      name: "Loan Partner",
+      selector: (row) => loanPartnerLabel(row?.vendor_name) || "-",
+      sortable: true,
+    },
+    {
+      name: "Prod Type",
+      selector: (row) => row?.product_type || "-",
+      sortable: true,
+    },
+    {
+      name: "Loan Type",
+      selector: (row) => loanTypeLabel(row?.loan_type),
+      sortable: true,
+    },
+    {
+      name: "Principle Amount",
+      selector: (row) => formatCurrency(row?.principle_amount),
+      sortable: true,
+      right: true,
+    },
+    {
+      name: "Prod Range",
+      selector: (row) => `${formatAmount(row?.min_amount)} - ${formatAmount(row?.max_amount)}`,
+      sortable: true,
+      right: true,
+    },
+    // {
+    //   name: "LPF",
+    //   selector: (row) => formatPercentage(row?.lpf),
+    //   sortable: true,
+    //   center: true,
+    // },
+    {
+      name: "ROI",
+      selector: (row) => formatPercentage(row?.interest_rate),
+      sortable: true,
+      center: true,
+    },
+    // {
+    //   name: "Collection Date",
+    //   selector: (row) => formatPercentage(row?.collection_date),
+    //   sortable: true,
+    //   center: true,
+    // },
+    {
+      name: "Tenure(M)",
+      selector: (row) => row?.tenure_months ?? "-",
+      sortable: true,
+      center: true,
+    },
+    // {
+    //   name: "APR Rate",
+    //   selector: (row) => formatPercentage(row?.apr_rate),
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "EIR Rate",
+    //   selector: (row) => formatPercentage(row?.eir_rate),
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "MRR Rate",
+    //   selector: (row) => formatPercentage(row?.mrr_rate),
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "Calculation Method",
+    //   selector: (row) => row?.calculation_method || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Disbursement Charges",
+    //   selector: (row) => formatPercentage(row?.disbursement_charges_rate),
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "Membership Fee",
+    //   selector: (row) => formatCurrency(row?.membership_fee),
+    //   sortable: true,
+    //   right: true,
+    // },
+    // {
+    //   name: "Pre-Closure Rate",
+    //   selector: (row) => formatPercentage(row?.pre_closure_rate),
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "Flexi EMI",
+    //   selector: (row) => (row?.flexi_emi ? "Yes" : "No"),
+    //   sortable: true,
+    //   center: true,
+    // },
     {
       name: "Status",
       center: true,
@@ -534,108 +670,6 @@ const LoanProductMaster = () => {
           </button>
         </div>
       ),
-    },
-    {
-      name: "Product ID",
-      selector: (row) => row?.product_id || "-",
-      sortable: true,
-    },
-    // {
-    //   name: "Product Name",
-    //   selector: (row) => row?.product_name || "-",
-    //   sortable: true,
-    // },
-    {
-      name: "Loan Partner",
-      selector: (row) => loanPartnerLabel(row?.vendor_name) || "-",
-      sortable: true,
-    },
-    {
-      name: "Product Type",
-      selector: (row) => row?.product_type || "-",
-      sortable: true,
-    },
-    {
-      name: "Loan Type",
-      selector: (row) => loanTypeLabel(row?.loan_type),
-      sortable: true,
-    },
-    {
-      name: "Principle Amount",
-      selector: (row) => formatCurrency(row?.principle_amount),
-      sortable: true,
-      right: true,
-    },
-    {
-      name: "LPF",
-      selector: (row) => formatPercentage(row?.lpf),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Interest Rate",
-      selector: (row) => formatPercentage(row?.interest_rate),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Collection Date",
-      selector: (row) => formatPercentage(row?.collection_date),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Tenure (Months)",
-      selector: (row) => row?.tenure_months ?? "-",
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "APR Rate",
-      selector: (row) => formatPercentage(row?.apr_rate),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "EIR Rate",
-      selector: (row) => formatPercentage(row?.eir_rate),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "MRR Rate",
-      selector: (row) => formatPercentage(row?.mrr_rate),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Calculation Method",
-      selector: (row) => row?.calculation_method || "-",
-      sortable: true,
-    },
-    {
-      name: "Disbursement Charges",
-      selector: (row) => formatPercentage(row?.disbursement_charges_rate),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Membership Fee",
-      selector: (row) => formatCurrency(row?.membership_fee),
-      sortable: true,
-      right: true,
-    },
-    {
-      name: "Pre-Closure Rate",
-      selector: (row) => formatPercentage(row?.pre_closure_rate),
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Flexi EMI",
-      selector: (row) => (row?.flexi_emi ? "Yes" : "No"),
-      sortable: true,
-      center: true,
     },
 
   ];
@@ -776,6 +810,30 @@ const LoanProductMaster = () => {
                 onBlur={productFormik.handleBlur}
               />
               <ErrorText name="principle_amount" />
+            </div>
+            <div>
+              <TextInput
+                label="Minimum Loan Amount (₹)"
+                name="min_amount"
+                type="number"
+                placeholder="Enter min amount"
+                value={productFormik.values.min_amount}
+                onChange={productFormik.handleChange}
+                onBlur={productFormik.handleBlur}
+              />
+              <ErrorText name="min_amount" />
+            </div>
+            <div>
+              <TextInput
+                label="Maximum Loan Amount (₹)"
+                name="max_amount"
+                type="number"
+                placeholder="Enter maxmun amount"
+                value={productFormik.values.max_amount}
+                onChange={productFormik.handleChange}
+                onBlur={productFormik.handleBlur}
+              />
+              <ErrorText name="max_amount" />
             </div>
 
             <div>
