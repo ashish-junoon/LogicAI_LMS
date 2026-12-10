@@ -309,7 +309,7 @@ const GroupManagement = () => {
   const columns = [
     {
       name: "#",
-      selector: (row) => row?.sn,
+      selector: (row) => row?.group_display_index,
       sortable: true,
       width: "60px",
       center: true,
