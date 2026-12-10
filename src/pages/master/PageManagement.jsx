@@ -171,7 +171,7 @@ const PageManagement = () => {
           page_small_discription: values.page_small_discription.trim(),
           is_active: values.is_active,
           created_by: authData?.user_id,
-          page_name_type: values.page_name_type || "LMS",
+          page_name_type: values.page_name_type || "",
         };        
 
         const response = isEdit
@@ -222,6 +222,7 @@ const PageManagement = () => {
   // ADD PAGE
   // =========================================================
   const handleAddPage = () => {
+    fetchAllGroups()
     setIsEdit(false);
     setEditingPageId(null);
 
@@ -236,6 +237,7 @@ const PageManagement = () => {
   // EDIT PAGE
   // =========================================================
   const handleEditPage = (row) => {
+    fetchAllGroups();
     setIsEdit(true);
     setEditingPageId(row?.page_id);
 
@@ -246,6 +248,7 @@ const PageManagement = () => {
       page_display_name: row?.page_display_name || "",
       page_url: row?.page_url || "",
       page_display_index: row?.page_display_index ?? "",
+      page_name_type: row?.page_name_type || "",
       page_small_discription: row?.page_small_discription || "",
       is_active: typeof row?.is_active === "boolean" ? row.is_active : true,
     });
@@ -465,7 +468,7 @@ const PageManagement = () => {
   // FETCH ON LOAD
   // =========================================================
   useEffect(() => {
-    fetchAllGroups();
+    // fetchAllGroups();
     fetchAllPages();
   }, []);
 

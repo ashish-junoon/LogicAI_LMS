@@ -13,15 +13,11 @@ import {
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useAuthData } from "../../context/authContext";
 
 // =========================================================
 // LOGGED-IN USER (used for `created_by` field of the API)
 // =========================================================
-const getCreatedBy = () =>
-  localStorage.getItem("username") ||
-  localStorage.getItem("userName") ||
-  localStorage.getItem("email") ||
-  "admin";
 
 const CasteMaster = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,6 +26,8 @@ const CasteMaster = () => {
 
   const [isEdit, setIsEdit] = useState(false);
   const [editingCasteId, setEditingCasteId] = useState(null);
+
+  const {authData} = useAuthData()
 
   // =========================================================
   // FETCH ALL CASTES
@@ -113,7 +111,7 @@ const CasteMaster = () => {
           display_index: Number(values.index),
           caste_name: values.caste_name.trim(),
           is_active: values.is_active,
-          created_by: getCreatedBy(),
+          created_by: authData?.user_id,
         };
 
         const response = isEdit
@@ -218,7 +216,7 @@ const CasteMaster = () => {
         display_index: Number(row?.display_index) || 0,
         caste_name: row?.caste_name,
         is_active: nextStatus,
-        created_by: getCreatedBy(),
+        created_by: authData?.user_id,
       };
 
       const response = await UpdateCaste(req);

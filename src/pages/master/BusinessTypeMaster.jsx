@@ -237,7 +237,7 @@ const BusinessTypeMaster = () => {
       name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
-      center: true,
+      // center: true,
       width: "120px",
     },
     {
@@ -247,7 +247,7 @@ const BusinessTypeMaster = () => {
     },
     {
       name: "Action",
-      center: true,
+      // center: true,
       cell: (row) => (
         <button
           type="button"
@@ -261,7 +261,7 @@ const BusinessTypeMaster = () => {
     },
     {
       name: "Status",
-      center: true,
+      // center: true,
       cell: (row) => (
         <TogleInput
           checked={row.is_active}

@@ -15,6 +15,7 @@ const Table = ({
 }) => {
   const [localSearch, setLocalSearch] = useState(searchText);
   const [hoverTooltip, setHoverTooltip] = useState(null);
+  const [hoveredRow, setHoveredRow] = useState(null);
 
   // Keep local search synced with parent
   useEffect(() => {
@@ -77,6 +78,7 @@ const Table = ({
 
   const handleRowEnter = (e, row) => {
     clearTimeout(tooltipTimer.current);
+    setHoveredRow(row);
     setHoverTooltip(null);
 
     const x = e.clientX;
@@ -95,6 +97,7 @@ const Table = ({
 
   const handleRowLeave = () => {
     clearTimeout(tooltipTimer.current);
+    setHoveredRow(null);
 
     tooltipTimer.current = setTimeout(() => {
       setHoverTooltip(null);
@@ -112,9 +115,7 @@ const Table = ({
           cell: (row, rowIndex, columnData, id) => (
             <div
               className="w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
-              onMouseEnter={(e) => handleRowEnter(e, row)}
               onMouseMove={handleRowMove}
-              onMouseLeave={handleRowLeave}
             >
               {originalCell
                 ? originalCell(row, rowIndex, columnData, id)
@@ -180,10 +181,13 @@ const Table = ({
         color: "#183B63",
         backgroundColor: "#FFFFFF",
         borderBottom: "1px solid #E2E8F0",
+        transition: "background-color 150ms ease, box-shadow 150ms ease",
+        cursor: "pointer"
       },
 
       highlightOnHoverStyle: {
-        backgroundColor: "#F8FAFC",
+        backgroundColor: "#E8F1FA",
+        boxShadow: "inset 4px 0 0 #3368A0",
         cursor: "default",
       },
     },
@@ -272,12 +276,31 @@ const Table = ({
         columns={tooltipColumns} // ADDED FOR TOOLTIP
         data={filteredData}
         customStyles={customStyles}
-        highlightOnHover={false}
-        pointerOnHover={false}
         striped={false}
         responsive
         pagination
         {...props}
+        highlightOnHover
+        pointerOnHover={false}
+        onRowMouseEnter={(row, event) => {
+          props.onRowMouseEnter?.(row, event);
+          handleRowEnter(event, row);
+        }}
+        onRowMouseLeave={(row, event) => {
+          props.onRowMouseLeave?.(row, event);
+          handleRowLeave();
+        }}
+        conditionalRowStyles={[
+          ...(props.conditionalRowStyles || []),
+          {
+            when: (row) => row === hoveredRow,
+            style: {
+              backgroundColor: "#E8F1FA",
+              // boxShadow: "inset 4px 0 0 #3368A0",
+              transition: "background-color 150ms ease",
+            },
+          },
+        ]}
       />
 
       {hoverTooltip && (

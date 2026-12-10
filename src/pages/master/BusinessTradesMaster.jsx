@@ -207,8 +207,8 @@ const BusinessTradesMaster = () => {
       name: "Index",
       selector: (row) => row.display_index ?? "-",
       sortable: true,
-      center: true,
-      width: "120px",
+      // center: true,
+      // width: "120px",
     },
     {
       name: "Business Trade",
@@ -217,7 +217,7 @@ const BusinessTradesMaster = () => {
     },
     {
       name: "Action",
-      center: true,
+      // center: true,
       selector: (row) => (
         <div className="flex gap-5 cursor-pointer">
           <button onClick={() => handleEditBranch(row)}>
@@ -228,7 +228,7 @@ const BusinessTradesMaster = () => {
     },
     {
       name: "Status",
-      center: true,
+      // center: true,a
       selector: (row) => (
         <TogleInput
           checked={row.is_active}

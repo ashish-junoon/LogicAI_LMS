@@ -1,16 +1,35 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { FiChevronDown, FiLogOut, FiChevronLeft, FiChevronRight, FiFolder } from "react-icons/fi";
+import {
+  FiChevronDown,
+  FiLogOut,
+  FiChevronLeft,
+  FiChevronRight,
+  FiFolder,
+} from "react-icons/fi";
 import { sidebarData } from "../content/data";
 import officepulsefav2 from "../assets/img/officepulsefav2.png";
 import { useAuthData } from "../context/authContext";
-import LOGO from "../assets/img/logo.jpeg"
+import LOGO from "../assets/img/logo.jpeg";
 
-export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggleSidebar,}) {
-  
+export default function Sidebar({
+  collapsed,
+  mobileOpen,
+  onCloseMobile,
+  onToggleSidebar,
+}) {
   const location = useLocation();
   const { authData, logout, permissions } = useAuthData();
   const [openGroups, setOpenGroups] = useState({});
+
+  const MASTER_SUB_GROUPS = {
+    1: "Loan & Finance",
+    2: "Location & Organization",
+    3: "Business & Employment",
+    4: "Employee & Customer",
+    5: "Document & Banking",
+    6: "Communication & Lead",
+  };
 
   // ---------------------------------------------------------
   // Normalize URL
@@ -42,9 +61,43 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
   // ---------------------------------------------------------
   // Convert API Data into Sidebar Groups
   // ---------------------------------------------------------
+  // const dynamicSidebarData = Object.values(
+  //   permissions.reduce((groups, page) => {
+  //     const groupKey = page.group_id;
+
+  //     if (!groups[groupKey]) {
+  //       const existingGroup = findExistingGroup(page.group_display_name);
+
+  //       groups[groupKey] = {
+  //         id: groupKey,
+  //         title: page.group_display_name,
+  //         icon: existingGroup?.icon || FiFolder,
+  //         displayIndex: page.group_display_index || 0,
+  //         children: [],
+  //       };
+  //     }
+
+  //     const existingPage = findExistingPage(page.page_url);
+
+  //     groups[groupKey].children.push({
+  //       pageId: page.page_id,
+  //       title: page.page_display_name,
+  //       path: normalizePath(page.page_url),
+  //       icon: existingPage?.icon,
+  //       set_permission_access: page.set_permission_access,
+  //       r_w_permission: page.r_w_permission,
+  //     });
+
+  //     return groups;
+  //   }, {}),
+  // ).sort((a, b) => a.displayIndex  - b.displayIndex ); // Removed group_display_index
+
+  // ! ADDED FOR SUBGROUPING
   const dynamicSidebarData = Object.values(
     permissions.reduce((groups, page) => {
       const groupKey = page.group_id;
+      const isMasters =
+        page.group_display_name?.trim().toLowerCase() === "masters";
 
       if (!groups[groupKey]) {
         const existingGroup = findExistingGroup(page.group_display_name);
@@ -60,18 +113,50 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
 
       const existingPage = findExistingPage(page.page_url);
 
-      groups[groupKey].children.push({
+      const pageItem = {
         pageId: page.page_id,
         title: page.page_display_name,
         path: normalizePath(page.page_url),
         icon: existingPage?.icon,
         set_permission_access: page.set_permission_access,
         r_w_permission: page.r_w_permission,
-      });
+      };
+
+      // Masters ke liye subgroups
+      if (isMasters) {
+        const subGroupIndex = Number(page.page_display_index);
+
+        const subGroupTitle = MASTER_SUB_GROUPS[subGroupIndex] || "Others";
+
+        const subGroupKey = MASTER_SUB_GROUPS[subGroupIndex]
+          ? subGroupIndex
+          : "others";
+
+        let subGroup = groups[groupKey].children.find(
+          (item) => item.subGroupIndex === subGroupKey,
+        );
+
+        if (!subGroup) {
+          subGroup = {
+            id: `master-${subGroupKey}`,
+            subGroupIndex: subGroupKey,
+            title: subGroupTitle,
+            icon: FiFolder,
+            children: [],
+          };
+
+          groups[groupKey].children.push(subGroup);
+        }
+
+        subGroup.children.push(pageItem);
+      } else {
+        // Other groups ka existing behavior
+        groups[groupKey].children.push(pageItem);
+      }
 
       return groups;
     }, {}),
-  ).sort((a, b) => a.displayIndex  - b.displayIndex ); // Removed group_display_index
+  ).sort((a, b) => a.displayIndex - b.displayIndex);
 
   // ---------------------------------------------------------
   // Toggle Sidebar Group
@@ -386,7 +471,7 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
                   {/* =================================================
                       CHILDREN
                   ================================================== */}
-                  {!collapsed && (
+                  {/* {!collapsed && (
                     <div
                       className={[
                         "grid transition-all duration-200",
@@ -448,6 +533,100 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
                               </NavLink>
                             </li>
                           ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )} */}
+
+                  {!collapsed && (
+                    <div
+                      className={[
+                        "grid transition-all duration-200",
+                        open
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0",
+                      ].join(" ")}
+                    >
+                      <div className="overflow-hidden">
+                        <ul className="relative ml-[22px] mt-1.5 space-y-1.5 border-l border-slate-200 pl-4">
+                          {item.children.map((child) => {
+                            const isSubGroup = Array.isArray(child.children);
+
+                            const subGroupKey = `${item.title}-${child.id}`;
+                            const subGroupOpen = !!openGroups[subGroupKey];
+
+                            // Subgroup rendering (Masters)
+                            if (isSubGroup) {
+                              return (
+                                <li key={child.id} className="relative">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleGroup(subGroupKey)}
+                                    className="flex min-h-[36px] w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-[12px] font-semibold text-slate-600 bg-primary-100/80 cursor-pointer transition-colorsbg-primary hover:bg-primary-200/80 hover:text-[#1558bd]"
+                                  >
+                                    <span className="truncate">
+                                      {child.title}
+                                    </span>
+
+                                    <FiChevronDown
+                                      size={14}
+                                      className={[
+                                        "shrink-0 transition-transform duration-200",
+                                        subGroupOpen ? "rotate-180" : "",
+                                      ].join(" ")}
+                                    />
+                                  </button>
+
+                                  {/* Subgroup Pages */}
+                                  {subGroupOpen && (
+                                    <ul className="ml-2 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
+                                      {child.children.map((page) => (
+                                        <li key={page.pageId}>
+                                          <NavLink
+                                            to={page.path}
+                                            onClick={onCloseMobile}
+                                            className={({ isActive }) =>
+                                              [
+                                                "flex min-h-[36px] items-center rounded-lg px-2",
+                                                "text-[12.5px] transition-all duration-150",
+                                                isActive
+                                                  ? "bg-[#edf4ff] font-semibold text-[#1558bd]"
+                                                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-800",
+                                              ].join(" ")
+                                            }
+                                          >
+                                            {page.title}
+                                          </NavLink>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </li>
+                              );
+                            }
+
+                            // Normal groups (Existing behavior)
+                            return (
+                              <li key={child.pageId}>
+                                <NavLink
+                                  to={child.path}
+                                  onClick={onCloseMobile}
+                                  className={({ isActive }) =>
+                                    [
+                                      "relative flex min-h-[38px] items-center",
+                                      "rounded-lg px-3 text-[13px]",
+                                      "transition-all duration-150",
+                                      isActive
+                                        ? "bg-[#edf4ff] font-semibold text-[#1558bd]"
+                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-800",
+                                    ].join(" ")
+                                  }
+                                >
+                                  {child.title}
+                                </NavLink>
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     </div>

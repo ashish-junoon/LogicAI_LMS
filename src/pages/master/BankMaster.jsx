@@ -318,10 +318,12 @@ const BankMaster = () => {
         </div>
 
         {/* Table */}
-        <Table
+        <div className="">
+          <Table
           data={bankList}
           columns={columns}
         />
+        </div>
       </div>
 
       {/* Add / Update Modal */}
