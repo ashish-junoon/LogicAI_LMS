@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import DataTable from "react-data-table-component";
 import { FiSearch, FiFilter, FiDownload } from "react-icons/fi";
 import { toast } from "react-toastify";
@@ -9,11 +9,12 @@ const Table = ({
   handleFilterBtn,
   searchText,
   onSearchChange,
-  serverSideSearch=false,
+  serverSideSearch = false,
   debounceDelay = 500,
   ...props
 }) => {
   const [localSearch, setLocalSearch] = useState(searchText);
+  const [hoverTooltip, setHoverTooltip] = useState(null);
 
   // Keep local search synced with parent
   useEffect(() => {
@@ -57,12 +58,77 @@ const Table = ({
           return false;
         }
 
-        return String(value)
-          .toLowerCase()
-          .includes(search);
-      })
+        return String(value).toLowerCase().includes(search);
+      }),
     );
   }, [data, localSearch, serverSideSearch]);
+
+  const getRowTooltip = (row) => {
+    return Object.entries(row || {}).filter(
+      ([key, value]) =>
+        value !== null &&
+        value !== undefined &&
+        typeof value !== "function" &&
+        String(value).trim() !== "",
+    );
+  };
+
+  const tooltipTimer = useRef(null);
+
+  const handleRowEnter = (e, row) => {
+    clearTimeout(tooltipTimer.current);
+    setHoverTooltip(null);
+
+    const x = e.clientX;
+    const y = e.clientY;
+
+    tooltipTimer.current = setTimeout(() => {
+      setHoverTooltip({ row, x, y });
+    }, 1000);
+  };
+
+  const handleRowMove = (e) => {
+    setHoverTooltip((prev) =>
+      prev ? { ...prev, x: e.clientX, y: e.clientY } : prev,
+    );
+  };
+
+  const handleRowLeave = () => {
+    clearTimeout(tooltipTimer.current);
+
+    tooltipTimer.current = setTimeout(() => {
+      setHoverTooltip(null);
+    }, 500);
+  };
+
+  const tooltipColumns = useMemo(
+    () =>
+      columns.map((column) => {
+        const originalCell = column.cell;
+
+        return {
+          ...column,
+
+          cell: (row, rowIndex, columnData, id) => (
+            <div
+              className="w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+              onMouseEnter={(e) => handleRowEnter(e, row)}
+              onMouseMove={handleRowMove}
+              onMouseLeave={handleRowLeave}
+            >
+              {originalCell
+                ? originalCell(row, rowIndex, columnData, id)
+                : column.format
+                  ? column.format(row, rowIndex)
+                  : column.selector
+                    ? column.selector(row)
+                    : null}
+            </div>
+          ),
+        };
+      }),
+    [columns],
+  );
 
   const customStyles = {
     table: {
@@ -187,7 +253,12 @@ const Table = ({
             <FiFilter size={16} />
           </button>
 
-          <button onClick={()=> toast.info("Export functionality is in under developement!")} className="flex cursor-pointer items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/80">
+          <button
+            onClick={() =>
+              toast.info("Export functionality is in under developement!")
+            }
+            className="flex cursor-pointer items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/80"
+          >
             <FiDownload size={16} />
             Export
           </button>
@@ -197,7 +268,8 @@ const Table = ({
       {/* Enhanced Table */}
 
       <DataTable
-        columns={columns}
+        // columns={columns} // COMENTED
+        columns={tooltipColumns} // ADDED FOR TOOLTIP
         data={filteredData}
         customStyles={customStyles}
         highlightOnHover={false}
@@ -207,6 +279,38 @@ const Table = ({
         pagination
         {...props}
       />
+
+      {hoverTooltip && (
+        <div
+          className="fixed z-[9999] w-80 max-h-90 overflow-y-auto no-scrollbar rounded-lg border border-slate-200 bg-white p-3 shadow-xl pointer-events-auto"
+          style={{
+            left: Math.min(hoverTooltip.x + 15, window.innerWidth - 340),
+            top: Math.min(hoverTooltip.y + 15, window.innerHeight - 300),
+          }}
+          onMouseEnter={() => clearTimeout(tooltipTimer.current)}
+          onMouseLeave={handleRowLeave}
+        >
+          <p className="text-xs font-bold text-slate-800 border-b border-slate-200 pb-2 mb-2">
+            Row Details
+          </p>
+
+          <div className="space-y-2">
+            {getRowTooltip(hoverTooltip.row).map(([key, value]) => (
+              <div key={key} className="flex justify-between gap-3 text-xs">
+                <span className="font-medium text-slate-500 capitalize">
+                  {key.replace(/_/g, " ")}
+                </span>
+
+                <span className="text-slate-800 text-right break-all truncate">
+                  {typeof value === "object"
+                    ? JSON.stringify(value)
+                    : String(value)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
