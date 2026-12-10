@@ -254,20 +254,27 @@ const ManageRole = () => {
 
   // TABLE COLUMNS
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "70px",
+    //   center: true,
+    // },
     {
-      name: "#",
+      name: "Index",
       selector: (row) => row?.sn,
       sortable: true,
-      width: "70px",
+      width: "100px",
       center: true,
     },
-    {
-      name: "Role ID",
-      selector: (row) => row?.role_id ?? "-",
-      sortable: true,
-      width: "120px",
-      center: true,
-    },
+    // {
+    //   name: "Role ID",
+    //   selector: (row) => row?.role_id ?? "-",
+    //   sortable: true,
+    //   width: "120px",
+    //   center: true,
+    // },
     {
       name: "Role Name",
       selector: (row) => row?.role_name || "-",

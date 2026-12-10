@@ -2,17 +2,14 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { FiChevronDown, FiLogOut, FiChevronLeft, FiChevronRight, FiFolder } from "react-icons/fi";
 import { sidebarData } from "../content/data";
-import officepulselogo2 from "../assets/img/officepulselogo2.png";
 import officepulsefav2 from "../assets/img/officepulsefav2.png";
 import { useAuthData } from "../context/authContext";
-import { GetPagePermission } from "../api/userApi";
 import LOGO from "../assets/img/logo.jpeg"
 
 export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggleSidebar,}) {
   
   const location = useLocation();
   const { authData, logout, permissions } = useAuthData();
-  const user_id = authData?.user_id;
   const [openGroups, setOpenGroups] = useState({});
 
   // ---------------------------------------------------------
@@ -21,46 +18,6 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
   const normalizePath = (path = "") => {
     const normalized = `/${path}`.replace(/\/+/g, "/").replace(/\/$/, "");
     return normalized || "/";
-  };
-
-  // ---------------------------------------------------------
-  // Fetch Page Permissions
-  // ---------------------------------------------------------
-  useEffect(() => {
-    if (user_id) {
-      // fetchPermissions();
-    }
-  }, [user_id]);
-
-  const fetchPermissions = async () => {
-    try {
-      const response = await GetPagePermission({
-        user_id: "",
-        login_user: user_id,
-        page_name_type: "LMS",
-      });
-
-      // Support both direct API response and Axios response
-      const responseData =
-        response?.data?.data ??
-        response?.data ??
-        response?.getPermissions ??
-        [];
-
-      // Only pages with set_permission_access === true
-      const allowedPages = Array.isArray(responseData)
-        ? responseData.sort(
-            (a, b) =>
-              (a.group_display_index || 0) - (b.group_display_index || 0) ||
-              (a.page_display_index || 0) - (b.page_display_index || 0),
-          )
-        : [];
-
-      setPermissions(allowedPages);
-    } catch (error) {
-      console.error("Page Permission Error:", error);
-      setPermissions([]);
-    }
   };
 
   // ---------------------------------------------------------
@@ -114,7 +71,7 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile, onToggle
 
       return groups;
     }, {}),
-  ).sort((a, b) => a.group_display_index - b.group_display_index);
+  ).sort((a, b) => a.displayIndex  - b.displayIndex ); // Removed group_display_index
 
   // ---------------------------------------------------------
   // Toggle Sidebar Group

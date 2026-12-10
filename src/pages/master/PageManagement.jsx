@@ -351,11 +351,18 @@ const PageManagement = () => {
   // TABLE COLUMNS
   // =========================================================
   const pageColumns = [
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "60px",
+    //   center: true,
+    // },
     {
-      name: "#",
-      selector: (row) => row?.sn,
+      name: "Index",
+      selector: (row) => row?.page_display_index,
       sortable: true,
-      width: "60px",
+      width: "100px",
       center: true,
     },
     {

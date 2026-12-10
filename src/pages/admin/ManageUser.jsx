@@ -873,11 +873,18 @@ const ManageUser = () => {
 
   // TABLE COLUMNS
   const columns = [
+    // {
+    //   name: "#",
+    //   selector: (row) => row?.sn,
+    //   sortable: true,
+    //   width: "65px",
+    //   center: true,
+    // },
     {
-      name: "#",
+      name: "Index",
       selector: (row) => row?.sn,
       sortable: true,
-      width: "65px",
+      width: "100px",
       center: true,
     },
     {
@@ -889,7 +896,7 @@ const ManageUser = () => {
     {
       name: "Permission",
       selector: (row) => row.user_id,
-      center: true,
+      // center: true,
       cell: (row) => (
         <Link
           className="text-xl"
@@ -907,25 +914,31 @@ const ManageUser = () => {
       wrap: true,
     },
     {
-      name: "Gender",
-      selector: (row) => row?.gender || "-",
-      sortable: true,
-      width: "100px",
-      center: true,
-    },
-    {
-      name: "Email",
-      selector: (row) => row?.email_id || "-",
+      name: "Role",
+      selector: (row) => row?.role || "-",
       sortable: true,
       wrap: true,
-      width: "250px",
     },
-    {
-      name: "Mobile",
-      selector: (row) => row?.mobile || "-",
-      sortable: true,
-      width: "130px",
-    },
+    // {
+    //   name: "Gender",
+    //   selector: (row) => row?.gender || "-",
+    //   sortable: true,
+    //   width: "100px",
+    //   center: true,
+    // },
+    // {
+    //   name: "Email",
+    //   selector: (row) => row?.email_id || "-",
+    //   sortable: true,
+    //   wrap: true,
+    //   width: "250px",
+    // },
+    // {
+    //   name: "Mobile",
+    //   selector: (row) => row?.mobile || "-",
+    //   sortable: true,
+    //   width: "130px",
+    // },
     // {
     //   name: "Branch",
     //   selector: (row) =>

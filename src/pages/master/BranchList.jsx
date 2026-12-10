@@ -424,7 +424,7 @@ const BranchList = () => {
       name: "Index",
       selector: (row) => row?.display_index ?? "-",
       sortable: true,
-      center: true,
+      // center: true,
       width: "120px",
     },
     {
@@ -433,14 +433,19 @@ const BranchList = () => {
       sortable: true,
       grow: 1,
     },
+    // {
+    //   name: "Branch Type",
+    //   selector: (row) => row?.branch_type || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Branch Code",
+    //   selector: (row) => row?.branch_code || "-",
+    //   sortable: true,
+    // },
     {
-      name: "Branch Type",
-      selector: (row) => row?.branch_type || "-",
-      sortable: true,
-    },
-    {
-      name: "Branch Code",
-      selector: (row) => row?.branch_code || "-",
+      name: "Zone",
+      selector: (row) => row?.zone_name || "-",
       sortable: true,
     },
     {
@@ -453,39 +458,39 @@ const BranchList = () => {
       selector: (row) => row?.owner_name || "-",
       sortable: true,
     },
-    {
-      name: "Contact No.",
-      selector: (row) =>
-        row?.branchOffice_contactNumber || "-",
-      sortable: true,
-    },
-    {
-      name: "Branch Email",
-      selector: (row) => row?.branch_emailid || "-",
-    },
-    {
-      name: "Opening Date",
-      selector: (row) =>
-        row?.date_of_opening?.split("T")[0] || "-",
-      sortable: true,
-    },
-    {
-      name: "Pin Code",
-      selector: (row) => row?.branch_pin_code || "-",
-      sortable: true,
-    },
-    {
-      name: "Latitude",
-      selector: (row) =>
-        row?.branch_lat_log?.split(",")[0] || "-",
-      sortable: true,
-    },
-    {
-      name: "Longitude",
-      selector: (row) =>
-        row?.branch_lat_log?.split(",")[1] || "-",
-      sortable: true,
-    },
+    // {
+    //   name: "Contact No.",
+    //   selector: (row) =>
+    //     row?.branchOffice_contactNumber || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Branch Email",
+    //   selector: (row) => row?.branch_emailid || "-",
+    // },
+    // {
+    //   name: "Opening Date",
+    //   selector: (row) =>
+    //     row?.date_of_opening?.split("T")[0] || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Pin Code",
+    //   selector: (row) => row?.branch_pin_code || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Latitude",
+    //   selector: (row) =>
+    //     row?.branch_lat_log?.split(",")[0] || "-",
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Longitude",
+    //   selector: (row) =>
+    //     row?.branch_lat_log?.split(",")[1] || "-",
+    //   sortable: true,
+    // },
     {
       name: "Action",
       width: "80px",

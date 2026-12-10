@@ -84,7 +84,7 @@ const Table = ({
 
     tooltipTimer.current = setTimeout(() => {
       setHoverTooltip({ row, x, y });
-    }, 1000);
+    }, 800);
   };
 
   const handleRowMove = (e) => {
