@@ -485,11 +485,18 @@ const PagePermission = () => {
 
   // TABLE COLUMNS
   const columnsData = [
+    // {
+    //   name: "#",
+    //   selector: (row, index) => index + 1,
+    //   sortable: true,
+    //   width: "65px",
+    //   center: true,
+    // },
     {
-      name: "#",
-      selector: (row, index) => index + 1,
+      name: "Index",
+      selector: (row, index) => row.page_display_index,
       sortable: true,
-      width: "65px",
+      width: "100px",
       center: true,
     },
     {
