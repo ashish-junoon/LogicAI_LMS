@@ -203,6 +203,7 @@ const TelecallinWrapper = ({ customerDetails, onRefresh }) => {
               answerData={customerDetails?.questionAnsDetails}
               customerId={customerId}
               applicationId={applicationId}
+              onRefresh={onRefresh}
             />
           </div>
         );

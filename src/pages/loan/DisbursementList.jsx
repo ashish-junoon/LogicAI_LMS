@@ -22,7 +22,7 @@ const DisbursementList = () => {
       const response = await GetAllApplications({
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "1,2,3, 7"
+        step_status: "7"
       });
 
       if (!response?.status || !Array.isArray(response?.data)) {
