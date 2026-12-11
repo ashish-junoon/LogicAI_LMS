@@ -80,6 +80,7 @@ const Disbursement = ({ data }) => {
 
   // Generated loan documents (URLs keyed by document type).
   const [loanDocuments, setLoanDocuments] = useState([]);
+  const [disbursementData2, setDisbursementData2] = useState({});
   const [isGeneratingDocs, setIsGeneratingDocs] = useState(false);
   const hasGeneratedRef = useRef(false);
 
@@ -95,22 +96,27 @@ const Disbursement = ({ data }) => {
   const { customerId, applicationId } = location.state?.pera || {};
 
   const disbursementData = {
-    loanAmount: `₹${loanData?.loan_amount || "-"}`,
-    // disbursementAmount: "₹4,75,000",
+    // loanAmount: `₹${loanData?.loan_amount || "-"}`,
+    loanAmount: `₹${disbursementData2?.sanction_amount || "-"}`, //
+    disbursementAmount: `₹${disbursementData2?.disbursement_amount || "-"}`, //
+    broken_period_amount: `₹${disbursementData2?.broken_period_amount || "-"}`, //
     // approvedBy: "Rajesh Khanna",
     bankName: bankData?.bank_name || "-",
     accountNumber: bankData?.account_number || "-",
-    ifscCode: bankData?.ifsc_code || "-",
-    accountHolderName: bankData?.account_holder_name || "-",
+    // ifscCode: bankData?.ifsc_code || "-",
+    // accountHolderName: bankData?.account_holder_name || "-",
     // modeOfPayment: "Bank Transfer",
     date: new Date().toISOString().split("T")[0],
 
     // EMI Details
     emiAmount: `₹${loanData?.emi_amount || "-"}`,
     emiTenure: `${loanData?.tenure || "-"} Months`,
-    interestRate: `${loanData?.interest_rate || "-"}%`,
+    // interestRate: `${loanData?.interest_rate || "-"}%`,
+    interestRate: `₹${disbursementData2?.interest_amount || "-"}`, //
+    processing_fee_amount: `₹${disbursementData2?.processing_fee_amount || "-"}`, //
     loan_type: `${loanData?.loan_type || "-"}`,
-    insurance_fee: `₹${loanData?.insurance_fee ?? "-"}`,
+    // insurance_fee: `₹${loanData?.insurance_fee ?? "-"}`,
+    insurance_fee: `₹${loanData?.insurinsurance_amountance_fee ?? "-"}`,
     login_fee: `₹${loanData?.login_fee ?? "-"}`,
     repayment_frequency: `${loanData?.repayment_frequency?.toUpperCase() || "-"}`,
   };
@@ -119,6 +125,7 @@ const Disbursement = ({ data }) => {
   const vendorId = SelectedVendor?.vendor_id;
 
   useEffect(() => {
+    if (!isModalOpen) return;
     const fetchMasters = async () => {
       setMasterLoading(true);
       try {
@@ -155,7 +162,7 @@ const Disbursement = ({ data }) => {
     };
 
     fetchMasters();
-  }, []);
+  }, [isModalOpen]);
 
   /* ---------- Generate loan documents (once, when ids are available) ------ */
   useEffect(() => {
@@ -193,6 +200,49 @@ const Disbursement = ({ data }) => {
 
   }, [customerId, applicationId, vendorId, authData?.user_id]);
 
+  /* ---------- Get Disbursement Details ------ */
+  useEffect(() => {
+    if (!customerId || !applicationId) return;
+
+    const getDisbursementDetails = async () => {
+      // loading?
+      try {
+        const req = {
+          application_id: applicationId,
+          customer_id: customerId,
+        }
+        // const response = await GetDisbursmentDetails(req);
+        const response = {
+          "status": true,
+          "message": "Disbursement details fetched successfully.",
+          "loan_id_": "LN_100245",
+          "getDisbursmentDetails": {
+            "sanction_amount": 500000.00,
+            "disbursement_amount": 475000.00,
+            "broken_period_amount": 1250.50,
+            "interest_amount": 8500.00,
+            "processing_fee_amount": 10000.00,
+            "insurance_amount": 5250.00
+          }
+        };
+
+        if (response?.status) {
+          setDisbursementData2(response?.getDisbursmentDetails)
+        } else {
+          toast.info(response?.message || "Unable to get disbursement details");
+        }
+      } catch (err) {
+        console.error("Disbursement details error:", err);
+        showValidationError(err);
+      } finally {
+        // loading?
+      }
+    };
+
+    getDisbursementDetails();
+
+  }, [customerId, applicationId]);
+
   /* ---------- Formik: disbursement + UTR form ---------- */
 
   const formik = useFormik({
@@ -219,7 +269,8 @@ const Disbursement = ({ data }) => {
       disbursement_amount: Yup.number()
         .typeError("Please enter a valid disbursement amount")
         .required("Disbursement amount is required")
-        .positive("Amount must be greater than 0"),
+        .positive("Amount must be greater than 0")
+        .max(loanData?.loan_amount, "Disbursment amount must be less than loan amount"),
 
       disbursement_date: Yup.date()
         .typeError("Please select a valid disbursement date")
@@ -298,7 +349,7 @@ const Disbursement = ({ data }) => {
       {/* Compact Disbursement Card */}
       <div className="bg-white rounded-lg shadow-sm border border-slate-200">
         {/* Compact Header */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-linear-to-r from-slate-50 to-white">
           <div className="flex items-center gap-2">
             <div className="p-1.5 bg-primary/10 rounded-md">
               <Icon name="RiMoneyDollarCircleLine" size={16} color="#5050b8" />
@@ -377,14 +428,14 @@ const Disbursement = ({ data }) => {
                   </p> */}
                   <MaskedValue value={disbursementData?.accountNumber} showEye />
                 </div>
-                <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                {/* <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                   <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                     IFSC
                   </p>
                   <p className="text-xs font-semibold text-slate-800">
                     {disbursementData.ifscCode}
                   </p>
-                </div>
+                </div> */}
               </div>
 
               {/* EMI Details Section */}
@@ -438,18 +489,26 @@ const Disbursement = ({ data }) => {
                   </div>
                   <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                      Insurance Fee
+                      Processing Fee
                     </p>
                     <p className="text-xs font-semibold text-slate-800">
-                      {disbursementData.insurance_fee}
+                      {disbursementData.processing_fee_amount}
                     </p>
                   </div>
                   <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                      Login Fee
+                      Broken Period Amount
                     </p>
                     <p className="text-xs font-semibold text-slate-800">
-                      {disbursementData.login_fee}
+                      {disbursementData.broken_period_amount}
+                    </p>
+                  </div>
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                    <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
+                      Disbursement Date
+                    </p>
+                    <p className="text-xs font-semibold text-slate-800">
+                      {"13/12/2026"}
                     </p>
                   </div>
                 </div>
@@ -542,8 +601,8 @@ const Disbursement = ({ data }) => {
                   onBlur={formik.handleBlur}
                   disabled={masterLoading}
                   className={`w-full rounded-md border bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 ${formik.touched.bank_name && formik.errors.bank_name
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-slate-200 focus:border-primary"
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-slate-200 focus:border-primary"
                     } disabled:opacity-60 disabled:cursor-not-allowed`}
                 >
                   <option value="">

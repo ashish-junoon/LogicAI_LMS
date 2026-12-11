@@ -24,6 +24,7 @@ const CallKYC = ({
   answerData,
   customerId,
   applicationId,
+  onRefresh,
   type = "TELECALLING",
 }) => {
   const { authData } = useAuthData();
@@ -33,10 +34,11 @@ const CallKYC = ({
   const [answers, setAnswers] = useState({});
   const [questions, setQuetions] = useState(questionsData ?? [])
   const [savingAnswer, setSavingAnswer] = useState(false);
+  const [refreshingDetails, setRefreshingDetails] = useState(false);
 
 
   useEffect(() => {
-    if (!Array.isArray(answerData) || !questionsData?.length) return;
+    if (!Array.isArray(questionsData)) return;
 
     const norm = (v) => String(v ?? "").trim().toLowerCase();
 
@@ -51,7 +53,7 @@ const CallKYC = ({
 
     // question_id → "yes" | "no"  (last row wins per type+question)
     const byQuestionId = {};
-    answerData.forEach((row) => {
+    (Array.isArray(answerData) ? answerData : []).forEach((row) => {
       if (!row?.question_id || !typeMatches(row.type)) return;
       const ans = norm(row.answer);
       if (ans === "yes" || ans === "no") {
@@ -60,23 +62,25 @@ const CallKYC = ({
     });
 
     const prefilled = {};
-    questions.forEach((q, idx) => {
+    questionsData.forEach((q, idx) => {
       const matched = byQuestionId[String(q.id)];
       if (matched) prefilled[idx] = matched;
     });
-
-    if (Object.keys(prefilled).length === 0) return;
 
     setAnswers(prefilled);
 
     // Jump to the first unanswered question so the operator lands on
     // the next item to ask, not question 1 again.
-    const firstUnanswered = questions.findIndex((_, i) => !prefilled[i]);
-    setCurrentQuestion(firstUnanswered === -1 ? questions.length - 1 : firstUnanswered);
-  }, [answerData, questionsData]);
+    const firstUnanswered = questionsData.findIndex((_, i) => !prefilled[i]);
+    setCurrentQuestion(
+      firstUnanswered === -1
+        ? Math.max(questionsData.length - 1, 0)
+        : firstUnanswered,
+    );
+  }, [answerData, questionsData, type]);
 
   useEffect(() => {
-    if (questionsData?.length) setQuetions(questionsData);
+    if (Array.isArray(questionsData)) setQuetions(questionsData);
   }, [questionsData]);
 
   // =========================================================
@@ -204,8 +208,15 @@ const CallKYC = ({
   // COMPLETE KYC
   // =========================================================
 
-  const handleCompleteKyc = () => {
+  const handleCompleteKyc = async () => {
     if (!isAllQuestionsAnswered) return;
+
+    // call customer Details api
+    const refreshed = await onRefresh?.();
+    if (!refreshed) {
+      toast.error("Unable to refresh customer details. Please try again.");
+      return;
+    }
 
     const score = calculateKycScore();
 
@@ -229,17 +240,25 @@ const CallKYC = ({
   // RETRY KYC
   // =========================================================
 
-  const handleRetryKyc = () => {
-    // TODO:
-    // Reset / create new Live KYC session API
-    //
-    // await RetryLiveKyc();
+  const handleRetryKyc = async () => {
+    if (refreshingDetails) return;
 
-    setAnswers({});
-    setCurrentQuestion(0);
+    setRefreshingDetails(true);
+    try {
+      // const refreshed = await onRefresh?.();
+      // if (!refreshed) {
+      //   toast.error("Unable to refresh customer details. Please try again.");
+      //   return;
+      // }
 
-    // Same flow from beginning
-    setKycStatus("pending");
+      setKycStatus("pending");
+    } catch (error) {
+      toast.error(
+        error?.message || "Unable to refresh customer details. Please try again.",
+      );
+    } finally {
+      setRefreshingDetails(false);
+    }
   };
 
   const finalScore = calculateKycScore();
@@ -777,10 +796,15 @@ const CallKYC = ({
             <button
               type="button"
               onClick={handleRetryKyc}
-              className="px-4 py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-2"
+              disabled={refreshingDetails}
+              className="px-4 py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <RiRefreshLine size={15} />
-              Retry Live KYC
+              {refreshingDetails ? (
+                <RiLoader4Line size={15} className="animate-spin" />
+              ) : (
+                <RiRefreshLine size={15} />
+              )}
+              {refreshingDetails ? "Refreshing..." : "Retry Live KYC"}
             </button>
           </div>
         </div>
