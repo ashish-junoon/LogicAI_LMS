@@ -81,7 +81,7 @@ const LoanProductMaster = () => {
       const response = await GetAllVendors();
       // assume response.data is an array of loan type objects
       const options = (response?.data || []).filter((item) => item?.is_active).map((item) => ({
-        label: item?.vendor_id,
+        label: item?.vendor_name,
         value: String(item.id),
       }));
       // console.log("options", options)
@@ -554,7 +554,7 @@ const LoanProductMaster = () => {
     // },
     {
       name: "Loan Partner",
-      selector: (row) => loanPartnerLabel(row?.vendor_id) || "-",
+      selector: (row) => row?.vendor_name || "-",
       sortable: true,
     },
     {

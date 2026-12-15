@@ -77,11 +77,6 @@ const Table = ({
   const tooltipTimer = useRef(null);
 
   const handleRowEnter = (e, row) => {
-    let urlStack = ["master", "admin"];
-    const url = window.location.pathname?.split("/")?.[1];
-
-    if (!urlStack.includes(url)) return;
-
     clearTimeout(tooltipTimer.current);
     setHoveredRow(row);
     setHoverTooltip(null);
@@ -119,8 +114,7 @@ const Table = ({
 
           cell: (row, rowIndex, columnData, id) => (
             <div
-              // className="w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
-              className="inline-block max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+              className="w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
               onMouseMove={handleRowMove}
             >
               {originalCell
@@ -188,7 +182,7 @@ const Table = ({
         backgroundColor: "#FFFFFF",
         borderBottom: "1px solid #E2E8F0",
         transition: "background-color 150ms ease, box-shadow 150ms ease",
-        cursor: "pointer",
+        cursor: "pointer"
       },
 
       highlightOnHoverStyle: {
