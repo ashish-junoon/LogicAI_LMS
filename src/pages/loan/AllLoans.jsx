@@ -18,9 +18,11 @@ const AllLoans = () => {
       setLoading(true);
       try {
         const res = await GetActiveLoans({
-          application_id: null,
-          from_date: null,
-          to_date: null,
+          "search_text": "",
+          "from_date": "",
+          "to_date": "",
+          "page_number": 0,
+          "page_size": 0
         });
 
         if (!res?.status) {
@@ -41,11 +43,11 @@ const AllLoans = () => {
   }, []);
 
   const columns = [
-    // {
-    //   name: "Loan ID",
-    //   selector: (row) => row.loanId,
-    //   sortable: true,
-    // },
+    {
+      name: "Loan ID",
+      selector: (row) => row.loan_id,
+      sortable: true,
+    },
     // {
     //   name: "Customer Name",
     //   selector: (row) => row.customerName,
@@ -61,6 +63,26 @@ const AllLoans = () => {
       selector: (row) => row.application_id,
       sortable: true,
     },
+    {
+      name: "Full Name",
+      selector: (row) => row.full_name ?? "-",
+      sortable: true,
+    },
+    {
+      name: "Mobile",
+      selector: (row) => row.business_owner_mobile_no ?? "-",
+      sortable: true,
+    },
+    {
+      name: "Disbursement Amt",
+      selector: (row) => row.disbursement_amount ? `₹${row.disbursement_amount}`: "-",
+      sortable: true,
+    },
+    {
+      name: "Mode",
+      selector: (row) => row.payment_mode ?? "-",
+      sortable: true,
+    },
     // {
     //   name: "Loan Amount",
     //   selector: (row) => `₹${row.loanAmount.toLocaleString()}`,
@@ -69,25 +91,25 @@ const AllLoans = () => {
     // },
     {
       name: "Status",
-      selector: (row) => row.active_loan_status,
+      selector: (row) => row.loan_status,
       sortable: true,
       center: true,
       cell: (row) => (
         <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${row.active_loan_status === "Approved"
-              ? "bg-green-100 text-green-700"
-              : row.active_loan_status === "Pending"
-                ? "bg-yellow-100 text-yellow-700"
-                : row.active_loan_status === "Rejected"
-                  ? "bg-red-100 text-red-700"
-                  : row.active_loan_status === "Disbursed"
-                    ? "bg-blue-100 text-blue-700"
-                    : row.active_loan_status === "Closed"
-                      ? "bg-gray-100 text-gray-700"
-                      : "bg-orange-100 text-orange-700"
+          className={`px-2 py-1 rounded-full text-xs font-medium ${row.loan_status === "Approved"
+            ? "bg-green-100 text-green-700"
+            : row.loan_status === "Pending"
+              ? "bg-yellow-100 text-yellow-700"
+              : row.loan_status === "Rejected"
+                ? "bg-red-100 text-red-700"
+                : row.loan_status === "Disbursed"
+                  ? "bg-blue-100 text-blue-700"
+                  : row.loan_status === "Closed"
+                    ? "bg-gray-100 text-gray-700"
+                    : "bg-orange-100 text-orange-700"
             }`}
         >
-          {row.active_loan_status}
+          {row.loan_status}
         </span>
       ),
     },
