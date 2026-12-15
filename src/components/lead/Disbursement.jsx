@@ -118,44 +118,44 @@ const Disbursement = ({ data }) => {
   const SelectedVendor = data?.vendorMappings?.[0];
   const vendorId = SelectedVendor?.vendor_id;
 
-  useEffect(() => {
-    const fetchMasters = async () => {
-      setMasterLoading(true);
-      try {
-        const [banksRes, modesRes] = await Promise.all([
-          GetAllCompanyBankName(),
-          GetAllPaymentMode(),
-        ]);
+  // useEffect(() => {
+  //   const fetchMasters = async () => {
+  //     setMasterLoading(true);
+  //     try {
+  //       const [banksRes, modesRes] = await Promise.all([
+  //         GetAllCompanyBankName(),
+  //         GetAllPaymentMode(),
+  //       ]);
 
-        if (banksRes?.status) {
-          setBanks(
-            (banksRes.data || [])
-              .filter((b) => b.is_active)
-            // .sort((a, b) => a.display_index - b.display_index)
-          );
-        } else {
-          toast.info(banksRes?.message || "Unable to load banks.");
-        }
+  //       if (banksRes?.status) {
+  //         setBanks(
+  //           (banksRes.data || [])
+  //             .filter((b) => b.is_active)
+  //           // .sort((a, b) => a.display_index - b.display_index)
+  //         );
+  //       } else {
+  //         toast.info(banksRes?.message || "Unable to load banks.");
+  //       }
 
-        if (modesRes?.status) {
-          setPaymentModes(
-            (modesRes.data || [])
-              .filter((p) => p.is_active)
-              .filter((p) => p.id !== 5)
-          );
-        } else {
-          toast.info(modesRes?.message || "Unable to load payment modes.");
-        }
-      } catch (err) {
-        console.error("Master fetch error:", err);
-        showValidationError(err);
-      } finally {
-        setMasterLoading(false);
-      }
-    };
+  //       if (modesRes?.status) {
+  //         setPaymentModes(
+  //           (modesRes.data || [])
+  //             .filter((p) => p.is_active)
+  //             .filter((p) => p.id !== 5)
+  //         );
+  //       } else {
+  //         toast.info(modesRes?.message || "Unable to load payment modes.");
+  //       }
+  //     } catch (err) {
+  //       console.error("Master fetch error:", err);
+  //       showValidationError(err);
+  //     } finally {
+  //       setMasterLoading(false);
+  //     }
+  //   };
 
-    fetchMasters();
-  }, []);
+  //   fetchMasters();
+  // }, []);
 
   /* ---------- Generate loan documents (once, when ids are available) ------ */
   useEffect(() => {
@@ -282,7 +282,47 @@ const Disbursement = ({ data }) => {
     },
   });
 
-  const handleDisburse = () => setIsModalOpen(true);
+  const handleDisburse = () => 
+  {
+    const fetchMasters = async () => {
+      setMasterLoading(true);
+      try {
+        const [banksRes, modesRes] = await Promise.all([
+          GetAllCompanyBankName(),
+          GetAllPaymentMode(),
+        ]);
+
+        if (banksRes?.status) {
+          setBanks(
+            (banksRes.data || [])
+              .filter((b) => b.is_active)
+            // .sort((a, b) => a.display_index - b.display_index)
+          );
+        } else {
+          toast.info(banksRes?.message || "Unable to load banks.");
+        }
+
+        if (modesRes?.status) {
+          setPaymentModes(
+            (modesRes.data || [])
+              .filter((p) => p.is_active)
+              .filter((p) => p.id !== 5)
+          );
+        } else {
+          toast.info(modesRes?.message || "Unable to load payment modes.");
+        }
+      } catch (err) {
+        console.error("Master fetch error:", err);
+        showValidationError(err);
+      } finally {
+        setMasterLoading(false);
+      }
+    };
+
+    fetchMasters();
+    setIsModalOpen(true);
+  }
+    
 
   const handleCloseModal = () => {
     if (!isProcessing) {
