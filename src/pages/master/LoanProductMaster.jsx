@@ -81,7 +81,7 @@ const LoanProductMaster = () => {
       const response = await GetAllVendors();
       // assume response.data is an array of loan type objects
       const options = (response?.data || []).filter((item) => item?.is_active).map((item) => ({
-        label: item?.vendor_name,
+        label: item?.vendor_id,
         value: String(item.id),
       }));
       // console.log("options", options)
@@ -162,7 +162,7 @@ const LoanProductMaster = () => {
       index: row.display_index ?? "",
       product_id: row.product_id || "",
       // product_name: row.product_name || "",
-      vendor_name: row.vendor_name || "",
+      vendor_id: row.vendor_id || "",
       product_type: row.product_type || "",
       loan_type: String(row.loan_type ?? ""),
       principle_amount: row.principle_amount ?? "",
@@ -209,7 +209,7 @@ const LoanProductMaster = () => {
         product_id: row?.product_id,
         loan_type: Number(row?.loan_type),
         // product_name: row?.product_name,
-        vendor_name: row?.vendor_name,
+        vendor_id: row?.vendor_id,
         product_type: row?.product_type,
         principle_amount: Number(row?.principle_amount),
         min_amount: Number(row?.min_amount),
@@ -290,7 +290,7 @@ const LoanProductMaster = () => {
           )
           .required("Index is required"),
 
-        vendor_name: Yup.string()
+        vendor_id: Yup.string()
           .trim()
           .required("Loan partner is required"),
 
@@ -395,13 +395,13 @@ const LoanProductMaster = () => {
       index: "",
       product_id: "",
       // product_name: "",
-      vendor_name: "",
+      vendor_id: "",
       product_type: "",
       loan_type: "",
       principle_amount: "",
       min_amount: "",
       max_amount: "",
-      repayment_frequency: "",
+      repayment_frequency: "MONTHLY",
       collection_date: "",
       lpf: "",
       interest_rate: "",
@@ -429,7 +429,7 @@ const LoanProductMaster = () => {
           product_id: values.product_id.trim(),
           loan_type: Number(values.loan_type),
           // product_name: values.product_name.trim(),
-          vendor_name: values.vendor_name.trim(),
+          vendor_id: values.vendor_id.trim(),
           product_type: values.product_type.trim(),
           principle_amount: Number(values.principle_amount),
           min_amount: Number(values.min_amount),
@@ -554,7 +554,7 @@ const LoanProductMaster = () => {
     // },
     {
       name: "Loan Partner",
-      selector: (row) => loanPartnerLabel(row?.vendor_name) || "-",
+      selector: (row) => loanPartnerLabel(row?.vendor_id) || "-",
       sortable: true,
     },
     {
@@ -760,14 +760,14 @@ const LoanProductMaster = () => {
             <div>
               <SelectInput
                 label="Loan Partner"
-                name="vendor_name"
+                name="vendor_id"
                 placeholder="Select loan partner"
-                value={productFormik.values.vendor_name}
+                value={productFormik.values.vendor_id}
                 onChange={productFormik.handleChange}
                 onBlur={productFormik.handleBlur}
                 options={loanPartnerOptions}
               />
-              <ErrorText name="vendor_name" />
+              <ErrorText name="vendor_id" />
             </div>
 
             <div>
