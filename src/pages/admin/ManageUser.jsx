@@ -17,6 +17,7 @@ import {
   CreateUsers,
   UpdateUsers,
   GetAllRoles,
+  GetRoleById,
   AssignUserToOrganization,
   GetUserOrganizationAssignments,
 } from "../../api/userApi.js";
@@ -125,7 +126,9 @@ const ManageUser = () => {
   const fetchAllRoles = useCallback(async () => {
     try {
       setIsLoading(true);
-      const response = await GetAllRoles();
+      // const response = await GetAllRoles();
+      const id = authData?.role_id;
+      const response = await GetRoleById(id);
       const transformedData = (response?.data || [])
         ?.map((role, index) => ({
           label: role.role_name,
