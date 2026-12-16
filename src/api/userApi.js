@@ -16,6 +16,16 @@ export const GetAllUsers = async (req) => {
     }
 }
 
+export const GetUserByRoleId = async (id) => {
+    try {
+        const response = await api.get(`/Admin/GetUserByRoleId/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("GetUserByRoleId:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
 export const CreateUsers = async (req) => {
     try {
         const response = await api.post("/Admin/CreateUsers", req);

@@ -763,10 +763,10 @@ export const UpdateLoanType = async (req) => {
 
 export const GetAllVendors = async (req) => {
     try {
-        const response = await api.get("/Master/GetAllVendors", req);
+        const response = await api.get("/Master/GetAllBCPartner", req);
         return response.data;
     } catch (error) {
-        console.error("GetAllVendors:", error.response?.data || error.message);
+        console.error("GetAllBCPartner:", error.response?.data || error.message);
         throw error;
     }
 }

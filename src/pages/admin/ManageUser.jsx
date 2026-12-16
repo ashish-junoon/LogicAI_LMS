@@ -20,6 +20,7 @@ import {
   GetRoleById,
   AssignUserToOrganization,
   GetUserOrganizationAssignments,
+  GetUserByRoleId,
 } from "../../api/userApi.js";
 import {
   GetAllBranches,
@@ -302,8 +303,8 @@ const ManageUser = () => {
   const fetchAllUsers = useCallback(async () => {
     try {
       setIsLoading(true);
-
-      const response = await GetAllUsers();
+      const id = authData?.role_id;
+      const response = await GetUserByRoleId(id);
 
       const transformedData = (response?.data || []).map((user, index) => ({
         ...user,

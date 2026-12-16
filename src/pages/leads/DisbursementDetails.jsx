@@ -78,6 +78,7 @@ const DisbursementDetails = () => {
     };
   }, [customerId, applicationId]);
 
+
   const matchesLead = (record) => {
     const recordCustomerId = record?.customer_id;
     const recordApplicationId =

@@ -126,7 +126,7 @@ const NewLeads = () => {
     // },
     {
       name: "Branch",
-      selector: (row) => row.branch_name,
+      selector: (row) => row.branch_name || "- - -",
       sortable: true,
       width: "200px",
     },

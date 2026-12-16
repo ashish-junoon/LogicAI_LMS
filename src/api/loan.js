@@ -85,3 +85,13 @@ export const GetEMIRepaymentList = async (req) => {
     throw error;
   }
 };
+
+export const GetPreDisbursmentDetails = async (req) => {
+  try {
+    const response = await api.post("/LMS/GetPreDisbursmentDetails", req);
+    return response.data;
+  } catch (error) {
+    console.error("GetPreDisbursmentDetails:", error.response?.data || error.message);
+    throw error;
+  }
+};

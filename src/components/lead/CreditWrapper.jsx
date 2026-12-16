@@ -64,7 +64,7 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
   };
 
   const vendorValidationSchema = Yup.object({
-    vendor_id: Yup.string().required("Please select loan provider"),
+    bc_partner_id: Yup.string().required("Please select loan provider"),
     remark: Yup.string()
       .trim()
       .min(10, "Remarks must be at least 10 characters")
@@ -74,7 +74,7 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
 
   const vendorFormik = useFormik({
     initialValues: {
-      vendor_id: "",
+      bc_partner_id: "",
       remark: "",
     },
     validationSchema: vendorValidationSchema,
@@ -85,11 +85,11 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
 
   const switchProviderFormik = useFormik({
     initialValues: {
-      vendor_id: "",
+      bc_partner_id: "",
       remark: "",
     },
     validationSchema: Yup.object({
-      vendor_id: Yup.string().required("Please select loan provider"),
+      bc_partner_id: Yup.string().required("Please select loan provider"),
       remark: Yup.string()
         .trim()
         .min(10, "Remarks must be at least 10 characters")
@@ -108,7 +108,7 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
       const req = {
         customer_id: customerId,
         application_id: applicationId,
-        vendor_id: values.vendor_id,
+        bc_partner_id: values.bc_partner_id,
         remark: values.remark.trim(),
         company_id: import.meta.env.VITE_COMPANY_ID,
         product_name: import.meta.env.VITE_PRODUCT_NAME,
@@ -379,22 +379,22 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
               options={vendorList}
               label="Select Loan Provider"
               placeholder="Select Loan Provider"
-              value={switchProviderFormik.values.vendor_id}
+              value={switchProviderFormik.values.bc_partner_id}
               onChange={(value) =>
                 switchProviderFormik.setFieldValue(
-                  "vendor_id",
+                  "bc_partner_id",
                   value?.value ?? value?.target?.value ?? value,
                 )
               }
               onBlur={() =>
-                switchProviderFormik.setFieldTouched("vendor_id", true)
+                switchProviderFormik.setFieldTouched("bc_partner_id", true)
               }
             />
 
-            {switchProviderFormik.touched.vendor_id &&
-              switchProviderFormik.errors.vendor_id && (
+            {switchProviderFormik.touched.bc_partner_id &&
+              switchProviderFormik.errors.bc_partner_id && (
                 <p className="text-xs text-red-500 mt-1">
-                  {switchProviderFormik.errors.vendor_id}
+                  {switchProviderFormik.errors.bc_partner_id}
                 </p>
               )}
           </div>

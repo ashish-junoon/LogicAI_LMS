@@ -13,6 +13,7 @@ import {
 import { showValidationError } from "../utils/common";
 import MaskedValue from "../utils/MaskedValue";
 import { GetAllCompanyBankName, GetAllPaymentMode } from "../../api/mastersApi";
+import { GetPreDisbursmentDetails } from "../../api/loan";
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
@@ -97,9 +98,9 @@ const Disbursement = ({ data }) => {
 
   const disbursementData = {
     // loanAmount: `₹${loanData?.loan_amount || "-"}`,
-    loanAmount: `₹${disbursementData2?.sanction_amount || "-"}`, //
-    disbursementAmount: `₹${disbursementData2?.disbursement_amount || "-"}`, //
-    broken_period_amount: `₹${disbursementData2?.broken_period_amount || "-"}`, //
+    loanAmount: `₹${disbursementData2?.getDisbursmentDetails?.sanction_amount || "-"}`, //
+    disbursementAmount: `₹${disbursementData2?.getDisbursmentDetails?.disbursement_amount || "-"}`, //
+    broken_period_amount: `₹${disbursementData2?.getDisbursmentDetails?.broken_period_amount || "0"}`, //
     // approvedBy: "Rajesh Khanna",
     bankName: bankData?.bank_name || "-",
     accountNumber: bankData?.account_number || "-",
@@ -112,8 +113,9 @@ const Disbursement = ({ data }) => {
     emiAmount: `₹${loanData?.emi_amount || "-"}`,
     emiTenure: `${loanData?.tenure || "-"} Months`,
     // interestRate: `${loanData?.interest_rate || "-"}%`,
-    interestRate: `₹${disbursementData2?.interest_amount || "-"}`, //
-    processing_fee_amount: `₹${disbursementData2?.processing_fee_amount || "-"}`, //
+    interestRate: `₹${disbursementData2?.getDisbursmentDetails?.interest_amount || "-"}`, //
+    insurance_amount: `₹${disbursementData2?.getDisbursmentDetails?.insurance_amount || "-"}`, //
+    processing_fee_amount: `₹${disbursementData2?.getDisbursmentDetails?.processing_fee_amount || "-"}`, //
     loan_type: `${loanData?.loan_type || "-"}`,
     // insurance_fee: `₹${loanData?.insurance_fee ?? "-"}`,
     insurance_fee: `₹${loanData?.insurinsurance_amountance_fee ?? "-"}`,
@@ -122,7 +124,7 @@ const Disbursement = ({ data }) => {
   };
 
   const SelectedVendor = data?.vendorMappings?.[0];
-  const vendorId = SelectedVendor?.vendor_id;
+  const vendorId = SelectedVendor?.bc_partner_id;
 
   // useEffect(() => {
   //   const fetchMasters = async () => {
@@ -210,23 +212,23 @@ const Disbursement = ({ data }) => {
           application_id: applicationId,
           customer_id: customerId,
         }
-        // const response = await GetDisbursmentDetails(req);
-        const response = {
-          "status": true,
-          "message": "Disbursement details fetched successfully.",
-          "loan_id_": "LN_100245",
-          "getDisbursmentDetails": {
-            "sanction_amount": 500000.00,
-            "disbursement_amount": 475000.00,
-            "broken_period_amount": 1250.50,
-            "interest_amount": 8500.00,
-            "processing_fee_amount": 10000.00,
-            "insurance_amount": 5250.00
-          }
-        };
+        const response = await GetPreDisbursmentDetails(req);
+        // const response = {
+        //   "status": true,
+        //   "message": "Disbursement details fetched successfully.",
+        //   "loan_id_": "LN_100245",
+        //   "getDisbursmentDetails": {
+        //     "sanction_amount": 500000.00,
+        //     "disbursement_amount": 475000.00,
+        //     "broken_period_amount": 1250.50,
+        //     "interest_amount": 8500.00,
+        //     "processing_fee_amount": 10000.00,
+        //     "insurance_amount": 5250.00
+        //   }
+        // };
 
         if (response?.status) {
-          setDisbursementData2(response?.getDisbursmentDetails)
+          setDisbursementData2(response?.data)
         } else {
           toast.info(response?.message || "Unable to get disbursement details");
         }
@@ -250,7 +252,7 @@ const Disbursement = ({ data }) => {
       bank_name: "",
       payment_mode: "",
       disbursement_date: "",
-      disbursement_amount: "",
+      disbursement_amount: disbursementData2?.getDisbursmentDetails?.disbursement_amount || 0,
       broken_period_amount: "",
       confirmed: false,
       // remarks: "",
@@ -299,7 +301,7 @@ const Disbursement = ({ data }) => {
 
           loan_id: "", // to be bound
           updated_by: authData?.user_id,
-          vendor_id: String(SelectedVendor?.vendor_id),
+          vendor_id: String(SelectedVendor?.bc_partner_id),
           company_id: import.meta.env.VITE_COMPANY_ID,
           product_name: import.meta.env.VITE_PRODUCT_NAME,
         };
@@ -331,6 +333,7 @@ const Disbursement = ({ data }) => {
       }
     },
   });
+  
 
   const handleDisburse = () => 
   {
@@ -502,12 +505,20 @@ const Disbursement = ({ data }) => {
                       {disbursementData.emiTenure}
                     </p>
                   </div>
-                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                  {/* <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
                     <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
                       Interest
                     </p>
                     <p className="text-xs font-semibold text-slate-800">
                       {disbursementData.interestRate}
+                    </p>
+                  </div> */}
+                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
+                    <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
+                      Insurance Amount
+                    </p>
+                    <p className="text-xs font-semibold text-slate-800">
+                      {disbursementData.insurance_amount}
                     </p>
                   </div>
                   <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
@@ -540,14 +551,6 @@ const Disbursement = ({ data }) => {
                     </p>
                     <p className="text-xs font-semibold text-slate-800">
                       {disbursementData.broken_period_amount}
-                    </p>
-                  </div>
-                  <div className="bg-linear-to-br from-primary/5 to-primary/10 rounded-md px-2 py-1.5 text-center">
-                    <p className="text-[8px] text-slate-500 font-medium uppercase tracking-wider">
-                      Disbursement Date
-                    </p>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {"13/12/2026"}
                     </p>
                   </div>
                 </div>
