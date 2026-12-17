@@ -221,8 +221,7 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
         {/* Loan Summary / Journey Stepper */}
         <div className="-mt-8 px-5 pb-5 sm:px-6">
           <div className="rounded-xl bg-white">
-            {["active", "closed", "npa", "due", "overdue"].includes(
-              (lead?.status || lead?.loan_status || "").toLowerCase(),
+            {[8].includes(Number((lead?.app_form_status)),
             ) ? (
               <div>
                 <LoanStatusSummary lead={lead} />

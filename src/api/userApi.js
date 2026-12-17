@@ -16,6 +16,16 @@ export const GetAllUsers = async (req) => {
     }
 }
 
+export const GetUserByRoleId = async (id) => {
+    try {
+        const response = await api.get(`/Admin/GetUserByRoleId/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("GetUserByRoleId:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
 export const CreateUsers = async (req) => {
     try {
         const response = await api.post("/Admin/CreateUsers", req);
@@ -70,6 +80,16 @@ export const GetAllRoles = async (req) => {
     }
 }
 
+export const GetRoleById = async (id) => {
+    try {
+        const response = await api.get(`/Admin/GetRoleById/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("GetRoleById:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
 export const CreateRole = async (req) => {
     try {
         const response = await api.post("/Admin/CreateRole", req);
@@ -89,6 +109,30 @@ export const UpdateRole = async (req) => {
         throw error;
     }
 }
+
+
+export const GetRoleWisePagePermission = async (req) => {
+    try {
+        const response = await api.post("/Admin/GetRoleWisePagePermission", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetRoleWisePagePermission:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+
+export const SetRoleWisePagePermission = async (req) => {
+    try {
+        const response = await api.post("/Admin/SetRoleWisePagePermission", req);
+        return response.data;
+    } catch (error) {
+        console.error("SetRoleWisePagePermission:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
+
 
 
 

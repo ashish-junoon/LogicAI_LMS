@@ -167,6 +167,7 @@ const BADGE_STATUS = {
   5: "Credit Analysis",
   6: "Telecalling / Bookings",
   7: "Disbursement",
+  8: "Active",
 };
 
 export const convertFileToBase64 = (file) => {

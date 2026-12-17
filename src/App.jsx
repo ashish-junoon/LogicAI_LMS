@@ -74,6 +74,7 @@ import CountryMaster from "./pages/master/CountryMaster";
 import CompanyBankMaster from "./pages/master/CompanyBank";
 import PaymentModeMaster from "./pages/master/PaymentModeMaster";
 import LoanInfo from "./components/forms/LoanInfo";
+import RoleWisePagePermission from "./pages/admin/RoleWisePagePermission";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -147,6 +148,7 @@ const routeComponents = {
   "/admin/manage-page": PageManagement,
   "/admin/manage-group": GroupManagement,
   "/admin/manage-permission": PagePermission,
+  "/admin/manage-role-permission": RoleWisePagePermission,
 
   // Leads
   "/lead-management/leads-draft": DraftLeads,
@@ -177,6 +179,7 @@ const routeComponents = {
 const noPermissionRequired = [
   "/profile",
   "/admin/manage-permission",
+  "/admin/manage-role-permission",
   "/admin/manage-user",
   "/lead-center/all-leads",
   "/master/district-master",

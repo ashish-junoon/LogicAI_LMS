@@ -5,7 +5,7 @@ function SelectInput({ label, icon, name, id, options, onChange, onBlur, value, 
     return (
         <div>
             <label htmlFor={id} className="block mb-0.5 text-sm font-medium text-gray-700">
-                {label}{required ? <span className="text-danger text-sm">*</span> : ""}
+                {label}{required ? <span className="text-red-600 text-sm">*</span> : ""}
             </label>
             <div className="relative">
                 {icon &&

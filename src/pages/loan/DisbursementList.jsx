@@ -86,7 +86,7 @@ const DisbursementList = () => {
   const columns = [
      {
       name: "Action",
-      center: true,
+      // center: true,
       cell: (row) => (
         <Link
           to={`/disbursement-detail`}
@@ -97,7 +97,7 @@ const DisbursementList = () => {
               applicationId: row.application_id,
             },
           }}
-          className={`p-1.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center`}
+          className={`p-1.5 px-2 rounded-sm text-xs font-medium bg-primary flex w-fit gap-1 text-white items-center`}
         >
           <Icon name="FaRegEye" size={15} color={"white"} />
           View

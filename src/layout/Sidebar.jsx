@@ -171,10 +171,21 @@ export default function Sidebar({
   // ---------------------------------------------------------
   // Check Active Group
   // ---------------------------------------------------------
+  // const isGroupActive = (item) =>
+  //   item.children?.some(
+  //     (child) => normalizePath(child.path) === normalizePath(location.pathname),
+  //   );
+
   const isGroupActive = (item) =>
-    item.children?.some(
-      (child) => normalizePath(child.path) === normalizePath(location.pathname),
+  item.children?.some((child) => {
+    if (Array.isArray(child.children)) {
+      return isGroupActive(child);
+    }
+
+    return (
+      normalizePath(child.path) === normalizePath(location.pathname)
     );
+  });
 
   // ---------------------------------------------------------
   // Check Direct Dashboard Link
