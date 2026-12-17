@@ -1,13 +1,9 @@
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/utils/Icon";
-import { IoPerson } from "react-icons/io5";
-import DataTable from "react-data-table-component";
-import { branchData, allLoansData } from "../../content/masterData";
 import Table from "../../components/Table";
-import Modal from "../../components/utils/Modal";
-import TextInput from "../../components/fields/TextInput";
-import { Link, useNavigate } from "react-router-dom";
+import { Link} from "react-router-dom";
 import { GetActiveLoans } from "../../api/loan";
+import { toast } from "react-toastify";
 
 const AllLoans = () => {
   const [loans, setLoans] = useState([]);
@@ -17,14 +13,15 @@ const AllLoans = () => {
     const fetchLoans = async () => {
       setLoading(true);
       try {
-        const res = await GetActiveLoans({
+        const req ={
           "search_text": "",
           "from_date": "",
           "to_date": "",
           "page_number": 0,
           "page_size": 0
-        });
+        }
 
+        const res = await GetActiveLoans(req);
         if (!res?.status) {
           toast.info(res?.message || "Unable to fetch active loans.");
           return;
@@ -77,42 +74,31 @@ const AllLoans = () => {
       selector: (row) => row.loan_id,
       sortable: true,
     },
-    {
-      name: "Customer ID",
-      selector: (row) => row.customer_id,
-      sortable: true,
-    },
-    {
-      name: "Application ID",
-      selector: (row) => row.application_id,
-      sortable: true,
-    },
+    // {
+    //   name: "Customer ID",
+    //   selector: (row) => row.customer_id,
+    //   sortable: true,
+    // },
+    // {
+    //   name: "Application ID",
+    //   selector: (row) => row.application_id,
+    //   sortable: true,
+    // },
     {
       name: "Full Name",
       selector: (row) => row.full_name ?? "-",
       sortable: true,
     },
-    // {
-    //   name: "Disbursement Amt",
-    //   selector: (row) => row.disbursement_amount ? `₹${row.disbursement_amount}`: "-",
-    //   sortable: true,
-    // },
     {
       name: "Disbursement Date",
       selector: (row) => row.disbursement_date || "-",
       sortable: true,
     },
-    // {
-    //   name: "Mode",
-    //   selector: (row) => row.payment_mode ?? "-",
-    //   sortable: true,
-    // },
-    // {
-    //   name: "Loan Amount",
-    //   selector: (row) => `₹${row.loanAmount.toLocaleString()}`,
-    //   sortable: true,
-    //   right: true,
-    // },
+    {
+      name: "Disbursement Amount",
+      selector: (row) => `₹${row.disbursement_amount.toLocaleString()}`,
+      sortable: true,
+    },
     {
       name: "Status",
       selector: (row) => row.loan_status,

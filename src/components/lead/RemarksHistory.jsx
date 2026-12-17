@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   RiChatHistoryLine,
   RiTimeLine,
@@ -10,31 +10,48 @@ import Button from "../utils/Button";
 import Modal from "../utils/Modal";
 import TextInput from "../fields/TextInput";
 import SelectInput from "../fields/SelectInput";
-import { SaveAdditionalRemark } from "../../api/application";
+import { GetFlowHistory, SaveAdditionalRemark } from "../../api/application";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuthData } from "../../context/authContext";
+import { showValidationError } from "../utils/common";
 
 const RemarksHistory = ({
-  remarks = [],
   className = "",
   maxHeight = "400px",
   permission = false,
   remarkOptions,
-  fetchData
+  fetchData,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [open, setOpen] = useState(false);
-  // const [searchParams] = useSearchParams();
-  // const applicationId = searchParams?.get("application_id");
-    const location = useLocation();
-    const { customerId, applicationId } = location.state?.pera || {};
+  const [remarks, setRemarks] = useState([]);
+  const location = useLocation();
+  const { customerId, applicationId } = location.state?.pera || {};
+  const { authData } = useAuthData();
 
+  const fetchRemarksData = async () => {
+    try {
+      const req = {
+        customer_id: customerId,
+        application_id: applicationId,
+        role: authData?.role,
+        created_by: authData?.user_id,
+      };
+      const response = await GetFlowHistory(req);
+      if (response.status) {
+        setRemarks(response.data);
+      }
+    } catch (error) {
+      showValidationError(error);
+    }
+  };
 
-
-  const {authData} = useAuthData()
+  useEffect(() => {
+    fetchRemarksData();
+  }, []);
 
   const formik = useFormik({
     initialValues: {
@@ -61,14 +78,14 @@ const RemarksHistory = ({
 
       try {
         const response = await SaveAdditionalRemark(payload);
-        if(response.status){
+        if (response.status) {
           toast.success(response?.message || "Remark saved successfully");
           resetForm();
           setOpen(false);
-          await fetchData?.()
+          await fetchData?.();
         }
       } catch (error) {
-        console.log(error)
+        console.log(error);
         toast.error(error?.response?.data?.message || "Failed to save remark");
       }
     },
@@ -76,8 +93,24 @@ const RemarksHistory = ({
 
   // Use passed options when available; otherwise, use local defaults
   const defaultRemarkOptions = [
-    { label: "Remark 1", value: "Remark 1" },
-    { label: "Remark 2", value: "Remark 2" },
+    { label: "Payment Received", value: "Payment Received" },
+    { label: "EMI Pending", value: "EMI Pending" },
+    { label: "Customer Not Reachable", value: "Customer Not Reachable" },
+    {
+      label: "Customer Requested Extension",
+      value: "Customer Requested Extension",
+    },
+    {
+      label: "Payment Commitment Received",
+      value: "Payment Commitment Received",
+    },
+    { label: "Follow-up Required", value: "Follow-up Required" },
+    { label: "Partial Payment Received", value: "Partial Payment Received" },
+    { label: "Payment Delayed", value: "Payment Delayed" },
+    { label: "Customer Disputed Amount", value: "Customer Disputed Amount" },
+    { label: "Cheque Bounce", value: "Cheque Bounce" },
+    { label: "Loan Closed", value: "Loan Closed" },
+    { label: "Other", value: "Other" },
   ];
 
   const finalRemarkOptions =
@@ -191,7 +224,7 @@ const RemarksHistory = ({
           </thead>
 
           <tbody className="bg-white divide-y divide-gray-200">
-            {filteredRemarks.length === 0 ? (
+            {filteredRemarks?.length === 0 ? (
               <tr>
                 <td
                   colSpan="5"
@@ -202,7 +235,7 @@ const RemarksHistory = ({
                 </td>
               </tr>
             ) : (
-              filteredRemarks.map((remark) => (
+              filteredRemarks?.map((remark) => (
                 <tr
                   key={remark.id}
                   className="hover:bg-gray-50 transition-colors"

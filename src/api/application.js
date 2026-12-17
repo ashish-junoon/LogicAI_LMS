@@ -17,6 +17,26 @@ export const GetAllApplications = async (req) => {
     }
 };
 
+export const GetFlowHistory = async (req) => {
+    try {
+        const response = await api.post("/CommonLoan/GetFlowHistory", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetFlowHistory:", error.response?.data || error.message);
+        throw error;
+    }
+};
+
+export const GetApplicantDocumentDetails = async (req) => {
+    try {
+        const response = await api.post("/CommonLoan/GetApplicantDocumentDetails", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetApplicantDocumentDetails:", error.response?.data || error.message);
+        throw error;
+    }
+};
+
 export const SettingApplicationStep = async (req) => {
     try {
         const response = await api.post("/CommonLoan/SettingApplicationStep", req);

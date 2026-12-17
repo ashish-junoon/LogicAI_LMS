@@ -9,7 +9,8 @@ import { formatDate, mask } from "../utils/common";
 
 const PersonalInfocard = ({ permission, onEdit }) => {
   const { singleLoanDetails } = useLoanDetails();
-
+  const DOB = new Date(singleLoanDetails?.dob).toLocaleDateString();
+  
   const details = [
     {
       label: "Customer Name",
@@ -21,7 +22,7 @@ const PersonalInfocard = ({ permission, onEdit }) => {
     },
     {
       label: "Date of Birth",
-      value: mask(formatDate(singleLoanDetails?.dob)),
+      value: mask(DOB),
     },
     {
       label: "Mobile Number",

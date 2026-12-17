@@ -7,6 +7,7 @@ import UserHeader from "../../components/utils/UserHeader";
 import { CustomerDetails } from "../../api/application";
 import { useLocation } from "react-router-dom";
 import { useAuthData } from "../../context/authContext";
+import CustomerHeader from "../../components/utils/CustomerHeader";
 
 const LoanManagement = () => {
   const [customerDetails, setCustomerDetails] = useState(null);
@@ -75,24 +76,24 @@ const LoanManagement = () => {
     fetchCustomerDetails();
   }, []);
 
-    const marketSurvey = customerDetails?.marketSurvey?.[0];
-  const personalKyc = customerDetails?.personalKyc?.[0];
-  const loanDetails = customerDetails?.loanDetails?.[0];
+  //   const marketSurvey = customerDetails?.marketSurvey?.[0];
+  // const personalKyc = customerDetails?.personalKyc?.[0];
+  // const loanDetails = customerDetails?.loanDetails?.[0];
 
-    const lead = {
-    // ...routeLead,
-    customer_name:
-      personalKyc?.full_name ||
-      marketSurvey?.business_owner_name ,
-      // ||
-      // routeLead?.business_owner_name,
-    loan_id: loanId,
-    product_code: loanDetails?.product_code || loanDetails?.loan_type,
-    loan_amount: loanDetails?.loan_amount,
-    // loan_status: routeLead?.status || "Disbursement",
-    stage: "disbursement",
-    app_form_status: customerDetails?.workflowNodes?.[0]?.app_form_status,
-  };
+  //   const lead = {
+  //   // ...routeLead,
+  //   customer_name:
+  //     personalKyc?.full_name ||
+  //     marketSurvey?.business_owner_name ,
+  //     // ||
+  //     // routeLead?.business_owner_name,
+  //   loan_id: loanId,
+  //   product_code: loanDetails?.product_code || loanDetails?.loan_type,
+  //   loan_amount: loanDetails?.loan_amount,
+  //   // loan_status: routeLead?.status || "Disbursement",
+  //   stage: "disbursement",
+  //   app_form_status: customerDetails?.workflowNodes?.[0]?.app_form_status,
+  // };
 
 
   return (
@@ -104,9 +105,8 @@ const LoanManagement = () => {
           { label: applicationId },
         ]}
       />
-      <UserHeader
+      <CustomerHeader
         data={customerDetails}
-        lead={lead}
       />
       <LoanWrapper fetchCustomerDetails={fetchCustomerDetails} permisions={permisions} customerDetails={customerDetails} />
     </div>

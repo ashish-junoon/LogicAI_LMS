@@ -163,6 +163,9 @@ const DOT_STYLES = {
 };
 
 const BADGE_STATUS = {
+  1: "Pending Application",
+  2: "Pre PD",
+  3: "PD",
   4: "New Leads",
   5: "Credit Analysis",
   6: "Telecalling / Bookings",

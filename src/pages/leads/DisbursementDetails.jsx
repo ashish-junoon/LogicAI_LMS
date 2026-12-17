@@ -1,22 +1,17 @@
 import { useEffect, useState } from "react";
 import DisbursementWrapper from "../../components/lead/DisbursementWrapper";
 import Breadcrumbs from "../../components/utils/Breadcrumbs";
-import UserHeader from "../../components/utils/UserHeader";
 import Loader from "../../components/utils/Loader";
 import { CustomerDetails } from "../../api/application";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuthData } from "../../context/authContext";
+import CustomerHeader from "../../components/utils/CustomerHeader";
 
 const DisbursementDetails = () => {
   const location = useLocation();
   const navigate = useNavigate()
-  // const [searchParams] = useSearchParams();
-  const routeLead = location.state?.lead;
 
   const {authData} = useAuthData()
-
-  // const customerId = searchParams.get("customer_id") || routeLead?.customer_id;
-  // const applicationId = searchParams.get("application_id") || routeLead?.application_id;
   const { customerId, applicationId } = location.state?.pera || {};  
 
   if(!customerId && !applicationId){
@@ -70,49 +65,12 @@ const DisbursementDetails = () => {
 
   useEffect(() => {
     let isCurrent = true;
-
     fetchCustomerDetails(isCurrent);
-
     return () => {
       isCurrent = false;
     };
   }, [customerId, applicationId]);
 
-
-  const matchesLead = (record) => {
-    const recordCustomerId = record?.customer_id;
-    const recordApplicationId =
-      record?.application_id || record?.applicantion_id;
-
-    return (
-      (!recordCustomerId || recordCustomerId === customerId) &&
-      (!recordApplicationId || recordApplicationId === applicationId)
-    );
-  };
-  const scopedDetails = customerDetails
-    ? Object.fromEntries(
-        Object.entries(customerDetails).map(([key, value]) => [
-          key,
-          Array.isArray(value) ? value.filter(matchesLead) : value,
-        ]),
-      )
-    : null;
-  const marketSurvey = scopedDetails?.marketSurvey?.[0];
-  const personalKyc = scopedDetails?.personalKyc?.[0];
-  const loanDetails = scopedDetails?.loanDetails?.[0];
-  const lead = {
-    ...routeLead,
-    customer_name:
-      personalKyc?.full_name ||
-      marketSurvey?.business_owner_name ||
-      routeLead?.business_owner_name,
-    loan_id: applicationId,
-    product_code: loanDetails?.product_code || loanDetails?.loan_type,
-    loan_amount: loanDetails?.loan_amount,
-    loan_status: routeLead?.status || "Disbursement",
-    stage: "disbursement",
-    app_form_status: scopedDetails?.workflowNodes?.[0]?.app_form_status,
-  };
 
   return (
     <div>
@@ -122,7 +80,9 @@ const DisbursementDetails = () => {
           { label: applicationId || "Disbursement Details" },
         ]}
       />
-      <UserHeader permisssion lead={lead} data={customerDetails} />
+
+      <CustomerHeader data={customerDetails} />
+
       {loading ? (
         <Loader text="Loading customer details..." />
       ) : error ? (
@@ -135,7 +95,7 @@ const DisbursementDetails = () => {
       ) : (
         <DisbursementWrapper
           key={`${customerId}-${applicationId}`}
-          customerDetails={scopedDetails}
+          customerDetails={customerDetails}
           onRefresh={fetchCustomerDetails}
         />
       )}
