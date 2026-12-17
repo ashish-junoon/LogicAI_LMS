@@ -16,6 +16,7 @@ import { GetAllCompanyBankName, GetAllPaymentMode } from "../../api/mastersApi";
 import { GetPreDisbursmentDetails } from "../../api/loan";
 import SelectInput from "../fields/SelectInput";
 import TextInput from "../fields/TextInput";
+import Loader from "../utils/Loader";
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
@@ -83,8 +84,9 @@ const Disbursement = ({ data }) => {
 
   // Generated loan documents (URLs keyed by document type).
   const [loanDocuments, setLoanDocuments] = useState([]);
-  const [disbursementData2, setDisbursementData2] = useState({});
+  const [preDisbursmentData, setpreDisbursmentData] = useState({});
   const [isGeneratingDocs, setIsGeneratingDocs] = useState(false);
+  const [loading, setLoading] = useState(false)
   const hasGeneratedRef = useRef(false);
 
   const navigate = useNavigate();
@@ -98,9 +100,9 @@ const Disbursement = ({ data }) => {
   const { customerId, applicationId } = location.state?.pera || {};
 
   const disbursementData = {
-    loanAmount: `₹${disbursementData2?.getDisbursmentDetails?.sanction_amount || "-"}`,
-    disbursementAmount: `₹${disbursementData2?.getDisbursmentDetails?.disbursement_amount || "-"}`,
-    broken_period_amount: `₹${disbursementData2?.getDisbursmentDetails?.broken_period_amount || "0"}`,
+    loanAmount: `₹${preDisbursmentData?.getDisbursmentDetails?.sanction_amount || "-"}`,
+    disbursementAmount: `₹${preDisbursmentData?.getDisbursmentDetails?.disbursement_amount || "-"}`,
+    broken_period_amount: `₹${preDisbursmentData?.getDisbursmentDetails?.broken_period_amount || "0"}`,
     bankName: bankData?.bank_name || "-",
     accountNumber: bankData?.account_number || "-",
     ifscCode: bankData?.ifsc_code || "-",
@@ -110,18 +112,18 @@ const Disbursement = ({ data }) => {
     emiAmount: `₹${loanData?.emi_amount || "-"}`,
     emiTenure: `${loanData?.tenure || "-"} Months`,
     interestRate: `${loanData?.interest_rate || "-"}%`,
-    insurance_amount: `₹${disbursementData2?.getDisbursmentDetails?.insurance_amount || 0}`,
-    processing_fee_amount: `₹${disbursementData2?.getDisbursmentDetails?.processing_fee_amount || "-"}`,
+    insurance_amount: `₹${preDisbursmentData?.getDisbursmentDetails?.insurance_amount || 0}`,
+    processing_fee_amount: `₹${preDisbursmentData?.getDisbursmentDetails?.processing_fee_amount || "-"}`,
     loan_type: `${loanData?.loan_type || "-"}`,
     insurance_fee: `₹${loanData?.insurinsurance_amountance_fee ?? "-"}`,
     login_fee: `₹${loanData?.login_fee ?? "-"}`,
     repayment_frequency: `${loanData?.repayment_frequency?.toUpperCase() || "-"}`,
-    gst_amount: `₹${disbursementData2?.getDisbursmentDetails?.gst_amount || "-"}`,
-    disbursement_amount: `₹${disbursementData2?.getDisbursmentDetails?.disbursement_amount || "-"}`,
+    gst_amount: `₹${preDisbursmentData?.getDisbursmentDetails?.gst_amount || "-"}`,
+    disbursement_amount: `₹${preDisbursmentData?.getDisbursmentDetails?.disbursement_amount || "-"}`,
   };
 
-  const SelectedVendor = data?.vendorMappings?.[0];
-  const vendorId = SelectedVendor?.bc_partner_id;
+  const VendorId = data?.vendorMappings?.[0]?.bc_partner_id;
+  const vendorName = data?.vendorMappings?.[0]?.bc_partner_name;
 
   /* ---------- Generate loan documents (once, when ids are available) ------ */
   useEffect(() => {
@@ -136,7 +138,7 @@ const Disbursement = ({ data }) => {
         const response = await GenerateLoanDocuments({
           application_id: applicationId,
           customer_id: customerId,
-          vender_name: SelectedVendor?.vendor_name || "VIRIDIAN",
+          vender_name: vendorName,
           created_by: authData?.user_id,
           document_type: "",
           document_url: "",
@@ -156,14 +158,14 @@ const Disbursement = ({ data }) => {
     };
 
     generateDocuments();
-  }, [customerId, applicationId, vendorId, authData?.user_id]);
+  }, [customerId, applicationId, authData?.user_id]);
 
   /* ---------- Get Disbursement Details ------ */
   useEffect(() => {
     if (!customerId || !applicationId) return;
 
     const getDisbursementDetails = async () => {
-      // loading?
+      setLoading(true)
       try {
         const req = {
           application_id: applicationId,
@@ -171,7 +173,7 @@ const Disbursement = ({ data }) => {
         };
         const response = await GetPreDisbursmentDetails(req);
         if (response?.status) {
-          setDisbursementData2(response?.data);
+          setpreDisbursmentData(response?.data);
         } else {
           toast.info(response?.message || "Unable to get disbursement details");
         }
@@ -179,7 +181,7 @@ const Disbursement = ({ data }) => {
         console.error("Disbursement details error:", err);
         showValidationError(err);
       } finally {
-        // loading?
+        setLoading(false)
       }
     };
 
@@ -212,7 +214,7 @@ const Disbursement = ({ data }) => {
         .required("Disbursement amount is required")
         .positive("Amount must be greater than 0")
         .max(
-          disbursementData2?.getDisbursmentDetails?.disbursement_amount,
+          preDisbursmentData?.getDisbursmentDetails?.disbursement_amount,
           "Disbursment amount must be less than loan amount",
         ),
 
@@ -240,11 +242,11 @@ const Disbursement = ({ data }) => {
           disbursement_amount: Number(values.disbursement_amount),
           disbursement_date: values.disbursement_date,
           broken_period_amount:
-            disbursementData2?.getDisbursmentDetails?.broken_period_amount,
+            preDisbursmentData?.getDisbursmentDetails?.broken_period_amount,
           bank_name: values.bank_name,
-          loan_id: disbursementData2?.loan_id_,
+          loan_id: preDisbursmentData?.loan_id_,
           updated_by: authData?.user_id,
-          bc_partner_id: String(SelectedVendor?.bc_partner_id),
+          bc_partner_id: String(VendorId),
           company_id: import.meta.env.VITE_COMPANY_ID,
           product_name: import.meta.env.VITE_PRODUCT_NAME,
         };
@@ -309,7 +311,7 @@ const Disbursement = ({ data }) => {
     setIsModalOpen(true);
     formik.setFieldValue(
       "disbursement_amount",
-      disbursementData2?.getDisbursmentDetails?.disbursement_amount,
+      preDisbursmentData?.getDisbursmentDetails?.disbursement_amount,
     );
   };
 
@@ -535,7 +537,6 @@ const Disbursement = ({ data }) => {
       </div>
 
       {/* Modal — Formik-managed with UTR fields */}
-
       <Modal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

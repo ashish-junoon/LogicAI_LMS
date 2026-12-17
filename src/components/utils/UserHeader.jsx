@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { useLoanDetails } from "../../provider/loanContext";
 import Button from "./Button";
 import Avatar, { StatusBadge } from "./common";
 import JourneyStepper from "./JourneyStepper";
-import LoanStatusSummary from "./LoanStatusSummary";
 import { toast } from "react-toastify";
-import { GenerateLoanId, SettingApplicationStep } from "../../api/application.js";
+import { SettingApplicationStep } from "../../api/application.js";
 import Loader from "./Loader";
 import { useAuthData } from "../../context/authContext";
-import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Modal from "./Modal.jsx";
+import CustomerLoanSummary from "./CustomerLoanSummary.jsx";
 
 const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -17,19 +16,11 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
   const [remark, setRemark] = useState("");
   const [isRejecting, setIsRejecting] = useState(false);
 
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const routeLead = location.state?.lead;
-
-  // const customerId = searchParams.get("customer_id") || routeLead?.customer_id;
-  // const applicationId = searchParams.get("application_id") || routeLead?.application_id;
-    const { customerId, applicationId } = location.state?.pera || {};
-  // console.log("idsss", customerId, applicationId)
-
+  const { customerId, applicationId } = location.state?.pera || {};
   const { authData } = useAuthData();
-
   const CUSTOMER_SELFIE = data?.documents?.find((doc) => doc.document_type == "CUSTOMER_SELFIE")?.document_path
 
   const handleOpenConfirmModal = () => {
@@ -75,9 +66,7 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
 
       // call subsequent api fx
       await onSuccess?.();
-      
       toast.success(response?.message || "Application submitted successfully.");
-
       setShowConfirmModal(false);
       setRemark("");
 
@@ -102,7 +91,6 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
     }
 
     setLoading(true);
-
     try {
       const response = await SettingApplicationStep({
         customer_id: customerId,
@@ -123,10 +111,8 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
       }
 
       toast.success(response?.message || "Application rejected successfully.");
-
       setShowConfirmModal(false);
       setRemark("");
-
       navigate(-1);
     } catch (error) {
       toast.error(error?.response?.data?.message || "Something went wrong.");
@@ -147,7 +133,7 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <Avatar
-                name={lead?.customer_name || lead?.business_owner_name}
+                name={lead?.customer_name}
                 // image={CUSTOMER_SELFIE}
                 size="lg"
                 ring
@@ -164,20 +150,13 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
                   <StatusBadge
                     label={lead?.loan_status}
                     app_status={lead?.app_form_status}
-                    variant={
-                      lead?.loan_status === "rejected"
-                        ? "danger"
-                        : lead?.stage === "draft"
-                          ? "neutral"
-                          : "primary"
-                    }
                   />
                 </div>
 
                 <p className="text-sm text-white/75">
                   {lead?.loan_id || lead?.application_id || "-"}
-                  &middot; {lead?.product_code || "-"}
-                  &middot;{" "}
+                  { } &middot; {lead?.product_code || "-"}
+                  { } &middot;{" "}
                   {lead?.loan_amount != null
                     ? `₹${Number(lead.loan_amount).toLocaleString("en-IN")}`
                     : "-"}
@@ -223,7 +202,7 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
             {[8].includes(Number((lead?.app_form_status)),
             ) ? (
               <div>
-                <LoanStatusSummary lead={lead} />
+                <CustomerLoanSummary lead={lead} />
               </div>
             ) : (
               <div className="rounded-xl border border-surface-border p-4 shadow-raised">
