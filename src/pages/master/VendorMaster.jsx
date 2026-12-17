@@ -6,9 +6,9 @@ import TextInput from "../../components/fields/TextInput";
 import TogleInput from "../../components/fields/TogleInput";
 import Button from "../../components/utils/Button";
 import {
-  GetAllVendors,
-  CreateVendor,
-  UpdateVendor,
+  GetAllBCPartner,
+  CreateBCPartner,
+  UpdateBCPartner,
 } from "../../api/mastersApi";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
@@ -30,7 +30,7 @@ const VendorMaster = () => {
     try {
       setIsLoading(true);
 
-      const response = await GetAllVendors();
+      const response = await GetAllBCPartner();
 
       const transformedData =
         response?.data?.map((item, index) => ({
@@ -50,10 +50,11 @@ const VendorMaster = () => {
   // =========================================================
   // FORMIK
   // =========================================================
-  const vendorFormik = useFormik({
+  const partnerFormik = useFormik({
     initialValues: {
       index: "",
-      vendor_name: "",
+      bc_partner_name: "",
+      // bc_partner_code: "",
       is_active: true,
     },
 
@@ -72,27 +73,34 @@ const VendorMaster = () => {
         )
         .required("Index is required"),
 
-      vendor_name: Yup.string()
+      bc_partner_name: Yup.string()
         .trim()
-        .required("Vendor name is required")
-        .min(2, "Vendor name must be at least 2 characters")
-        .max(100, "Vendor name cannot exceed 100 characters"),
+        .required("BC Partner name is required")
+        .min(2, "BC Partner name must be at least 2 characters")
+        .max(100, "BC Partner name cannot exceed 100 characters"),
+
+      // bc_partner_code: Yup.string()
+      //   .trim()
+      //   .required("BC Partner code is required")
+      //   .min(2, "BC Partner code must be at least 2 characters")
+      //   .max(100, "BC Partner code cannot exceed 10 characters"),
     }),
 
     onSubmit: async (values, { resetForm }) => {
       try {
         const req = {
           display_index: Number(values.index),
-          vendor_name: values.vendor_name.trim(),
+          bc_partner_name: values.bc_partner_name.trim(),
+          // bc_partner_code: values.bc_partner_code.trim(),
           is_active: values.is_active,
         };
 
         const response = isEdit
-          ? await UpdateVendor({
+          ? await UpdateBCPartner({
               id: editingVendorId,
               ...req,
             })
-          : await CreateVendor(req);
+          : await CreateBCPartner(req);
 
         if (response?.status) {
           await fetchAllVendors();
@@ -140,9 +148,9 @@ const VendorMaster = () => {
     setIsEdit(false);
     setEditingVendorId(null);
 
-    vendorFormik.resetForm({
+    partnerFormik.resetForm({
       values: {
-        ...vendorFormik.initialValues,
+        ...partnerFormik.initialValues,
         index: vendorList?.length + 1,
       },
     });
@@ -157,9 +165,10 @@ const VendorMaster = () => {
     setIsEdit(true);
     setEditingVendorId(row?.id);
 
-    vendorFormik.setValues({
+    partnerFormik.setValues({
       index: row?.display_index ?? "",
-      vendor_name: row?.vendor_name || "",
+      bc_partner_name: row?.bc_partner_name || "",
+      // bc_partner_code: row?.bc_partner_code || "",
       is_active:
         typeof row?.is_active === "boolean"
           ? row.is_active
@@ -191,11 +200,11 @@ const VendorMaster = () => {
       const req = {
         id: row?.id,
         display_index: Number(row?.display_index) || 0,
-        vendor_name: row?.vendor_name,
+        bc_partner_name: row?.bc_partner_name,
         is_active: nextStatus,
       };
 
-      const response = await UpdateVendor(req);
+      const response = await UpdateBCPartner(req);
 
       if (response?.status) {
         toast.success(
@@ -254,8 +263,8 @@ const VendorMaster = () => {
     setIsEdit(false);
     setEditingVendorId(null);
 
-    vendorFormik.resetForm({
-      values: { ...vendorFormik.initialValues },
+    partnerFormik.resetForm({
+      values: { ...partnerFormik.initialValues },
     });
   };
 
@@ -280,8 +289,15 @@ const VendorMaster = () => {
     },
 
     {
-      name: "Vendor Name",
-      selector: (row) => row?.vendor_name || "-",
+      name: "Partner Name",
+      selector: (row) => row?.bc_partner_name || "-",
+      sortable: true,
+      grow: 1,
+    },
+
+    {
+      name: "Partner Code",
+      selector: (row) => row?.bc_partner_code || "-",
       sortable: true,
       grow: 1,
     },
@@ -341,11 +357,11 @@ const VendorMaster = () => {
         <div className="flex justify-between items-center px-4">
           <div>
             <h2 className="text-md font-medium text-slate-800">
-              Vendor Master
+              BC Partner Master
             </h2>
 
             <p className="text-[11px] text-slate-400">
-              Manage vendors
+              Manage BC Partners
             </p>
           </div>
 
@@ -372,7 +388,7 @@ const VendorMaster = () => {
               color="white"
             />
 
-            Add Vendor
+            Add Partner
           </button>
         </div>
 
@@ -386,12 +402,12 @@ const VendorMaster = () => {
 
       {/* ADD / EDIT MODAL */}
       <Modal
-        title={isEdit ? "Update Vendor" : "Add Vendor"}
+        title={isEdit ? "Update Partner" : "Add Partner"}
         isOpen={isModalOpen}
         onClose={closeModal}
       >
         <form
-          onSubmit={vendorFormik.handleSubmit}
+          onSubmit={partnerFormik.handleSubmit}
           className="pt-2"
         >
           <div className="grid grid-cols-2 gap-3 mt-4">
@@ -402,36 +418,54 @@ const VendorMaster = () => {
                 type="number"
                 step="1"
                 placeholder="Enter index"
-                value={vendorFormik.values.index}
-                onChange={vendorFormik.handleChange}
-                onBlur={vendorFormik.handleBlur}
+                value={partnerFormik.values.index}
+                onChange={partnerFormik.handleChange}
+                onBlur={partnerFormik.handleBlur}
               />
 
-              {vendorFormik.touched.index &&
-                vendorFormik.errors.index && (
+              {partnerFormik.touched.index &&
+                partnerFormik.errors.index && (
                   <p className="mt-1 text-xs text-red-500">
-                    {vendorFormik.errors.index}
+                    {partnerFormik.errors.index}
                   </p>
                 )}
             </div>
 
             <div>
               <TextInput
-                label="Vendor Name"
-                name="vendor_name"
-                placeholder="Enter vendor name"
-                value={vendorFormik.values.vendor_name}
-                onChange={vendorFormik.handleChange}
-                onBlur={vendorFormik.handleBlur}
+                label="Partner Name"
+                name="bc_partner_name"
+                placeholder="Enter BC Partner name"
+                value={partnerFormik.values.bc_partner_name}
+                onChange={partnerFormik.handleChange}
+                onBlur={partnerFormik.handleBlur}
               />
 
-              {vendorFormik.touched.vendor_name &&
-                vendorFormik.errors.vendor_name && (
+              {partnerFormik.touched.bc_partner_name &&
+                partnerFormik.errors.bc_partner_name && (
                   <p className="mt-1 text-xs text-red-500">
-                    {vendorFormik.errors.vendor_name}
+                    {partnerFormik.errors.bc_partner_name}
                   </p>
                 )}
             </div>
+
+            {/* <div>
+              <TextInput
+                label="Partner Code"
+                name="bc_partner_code"
+                placeholder="Enter BC Partner code"
+                value={partnerFormik.values.bc_partner_code}
+                onChange={partnerFormik.handleChange}
+                onBlur={partnerFormik.handleBlur}
+              />
+
+              {partnerFormik.touched.bc_partner_code &&
+                partnerFormik.errors.bc_partner_code && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {partnerFormik.errors.bc_partner_code}
+                  </p>
+                )}
+            </div> */}
           </div>
 
           <div className="flex justify-end gap-2 mt-5">
@@ -448,7 +482,7 @@ const VendorMaster = () => {
 
             <Button
               btnName={
-                vendorFormik.isSubmitting
+                partnerFormik.isSubmitting
                   ? "Please wait..."
                   : isEdit
                     ? "Update"
@@ -456,8 +490,7 @@ const VendorMaster = () => {
               }
               type="submit"
               disabled={
-                !vendorFormik.isValid ||
-                vendorFormik.isSubmitting
+                partnerFormik.isSubmitting
               }
               style="
                 bg-primary

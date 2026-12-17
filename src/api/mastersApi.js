@@ -758,35 +758,35 @@ export const UpdateLoanType = async (req) => {
 
 
 // ?===========================
-// * VENDOR MASTER API'S
+// * GetAllBCPartner MASTER API'S
 // ?===========================
 
-export const GetAllVendors = async (req) => {
+export const GetAllBCPartner = async (req) => {
     try {
-        const response = await api.get("/Master/GetAllVendors", req);
+        const response = await api.get("/Master/GetAllBCPartner", req);
         return response.data;
     } catch (error) {
-        console.error("GetAllVendors:", error.response?.data || error.message);
+        console.error("GetAllBCPartner:", error.response?.data || error.message);
         throw error;
     }
 }
 
-export const UpdateVendor = async (req) => {
+export const UpdateBCPartner = async (req) => {
     try {
-        const response = await api.put("/Master/UpdateVendor", req);
+        const response = await api.put("/Master/UpdateBCPartner", req);
         return response.data;
     } catch (error) {
-        console.error("UpdateVendor:", error.response?.data || error.message);
+        console.error("UpdateBCPartner:", error.response?.data || error.message);
         throw error;
     }
 }
 
-export const CreateVendor = async (req) => {
+export const CreateBCPartner = async (req) => {
     try {
-        const response = await api.post("/Master/CreateVendor", req);
+        const response = await api.post("/Master/CreateBCPartner", req);
         return response.data;
     } catch (error) {
-        console.error("CreateVendor:", error.response?.data || error.message);
+        console.error("CreateBCPartner:", error.response?.data || error.message);
         throw error;
     }
 }

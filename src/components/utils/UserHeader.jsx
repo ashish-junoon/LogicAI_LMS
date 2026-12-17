@@ -22,6 +22,7 @@ const UserHeader = ({ lead, permisssion, manualBtn, data, onSuccess }) => {
   const location = useLocation();
 
   const routeLead = location.state?.lead;
+  console.log("routeLead", routeLead)
 
   // const customerId = searchParams.get("customer_id") || routeLead?.customer_id;
   // const applicationId = searchParams.get("application_id") || routeLead?.application_id;
