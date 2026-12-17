@@ -7,45 +7,20 @@ import LoanDetails from "./LoanDetails";
 import DocumentsList from "./DocumentsList";
 import LeadForm from "../../pages/formPages/LeadForm";
 import Variations from "./Variations";
+import LeadFormDetails from "../../pages/formPages/LeadFormDetails";
+import DocumentVault from "../utils/DocumentVault";
+import { useLocation } from "react-router-dom";
+import { useAuthData } from "../../context/authContext";
 
-const LoanWrapper = ({ loanData, userData, onAction }) => {
+const LoanWrapper = ({
+  loanData,
+  userData,
+  onAction,
+  customerDetails,
+  permisions,
+  fetchCustomerDetails
+}) => {
   const [activeSection, setActiveSection] = useState("loan");
-
-  // Mock data
-  const mockLoanData = {
-    loanId: "L-2024-001234",
-    applicationDate: "2024-01-15",
-    loanAmount: 500000,
-    interestRate: 8.5,
-    tenure: 60,
-    monthlyEMI: 10256,
-    totalInterest: 115360,
-    totalPayable: 615360,
-    purpose: "Home Renovation",
-    status: "Pending",
-    disbursementDate: null,
-    nextPaymentDate: "2024-02-01",
-    remainingAmount: 410240,
-    overdueDays: 0,
-  };
-
-  const mockUserData = {
-    name: "Rahul Kumar",
-    email: "rahul.kumar@email.com",
-    phone: "+91 98765 43210",
-    address:
-      "123, Green Valley Apartments, Electronic City, Bangalore - 560100",
-    pan: "ABCDE1234F",
-    aadhar: "XXXX-XXXX-XXXX-1234",
-    dateOfBirth: "15 May 1990",
-    employmentType: "Salaried",
-    annualIncome: 1200000,
-    creditScore: 765,
-  };
-
-  const loanInfo = loanData || mockLoanData;
-  const userInfo = userData || mockUserData;
-
   const sections = [
     { id: "loan", label: "Loan Management", icon: "RiShieldCheckLine" },
     { id: "remarks", label: "Remarks History", icon: "PiBookOpenTextDuotone" },
@@ -54,17 +29,38 @@ const LoanWrapper = ({ loanData, userData, onAction }) => {
     { id: "variations", label: "Variations", icon: "PiGraph" },
   ];
 
+  
+    const location = useLocation()
+      const { customerId, applicationId, loanId } = location.state?.pera || {};    
+      const {authData} = useAuthData()
+
   const renderSection = () => {
     switch (activeSection) {
       case "loan":
         return <LoanDetails />;
       case "remarks":
-        return <RemarksHistory permission={true} />;
+        return <RemarksHistory remarks={customerDetails?.history} permission={true} />;
       case "user":
-        return <LeadForm />;
+        // return <LeadForm />;
+        return (
+          <LeadFormDetails
+            permisions={permisions}
+            customerDetails={customerDetails}
+          />
+        );
       case "documents":
-        return <DocumentsList permission={true} />;
-        case "variations":
+        // return <DocumentsList permission={true} />;
+        return <DocumentVault
+            documents={customerDetails?.documents ?? EMPTY_DOCUMENTS}
+            customerDetails={customerDetails}
+            customerId={customerId}
+            applicationId={applicationId}
+            userId={authData?.user_id}
+            onDocumentsUploaded={fetchCustomerDetails}
+            onSubmitForm={() => {}}
+            submittingForm={true}
+          />
+      case "variations":
         return <Variations permission={true} />;
       default:
         return null;

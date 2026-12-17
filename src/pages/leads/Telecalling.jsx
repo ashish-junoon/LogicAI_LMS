@@ -74,9 +74,9 @@ const Telecalling = () => {
   
         const response = await SettingApplicationStep(payload);
   
-        if (!response?.status) {
-          toast.info(response.message || "Error in submitting form!");
-        }
+        // if (!response?.status) {
+        //   toast.info(response.message || "Error in submitting form!");
+        // }
       } catch (error) {
         console.error("Failed to submit application:", error);
         showValidationError(error);

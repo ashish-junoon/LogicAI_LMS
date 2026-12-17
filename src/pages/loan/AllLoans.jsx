@@ -42,17 +42,41 @@ const AllLoans = () => {
     fetchLoans();
   }, []);
 
+  const LOAN_STATUS = {
+    "active" : "bg-blue-100 text-blue-500",
+    "closed" : "bg-green-100 text-green-500"
+  }
+
   const columns = [
     {
+      name: "Actions",
+      selector: (row) => row.status,
+      sortable: true,
+      center: true,
+      cell: (row) => (
+        <Link
+          to="/loan-detail"
+          state={{
+            lead: row?.raw,
+            pera: {
+              customerId: row?.customer_id,
+              applicationId: row?.application_id,
+              loanId: row?.loan_id,
+            },
+          }}
+          className={`p-1.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center`}
+        >
+          <Icon name="FaRegEye" size={15} color={"white"} />
+          View
+        </Link>
+      ),
+    },
+    {
       name: "Loan ID",
+      width: "200px",
       selector: (row) => row.loan_id,
       sortable: true,
     },
-    // {
-    //   name: "Customer Name",
-    //   selector: (row) => row.customerName,
-    //   sortable: true,
-    // },
     {
       name: "Customer ID",
       selector: (row) => row.customer_id,
@@ -68,21 +92,21 @@ const AllLoans = () => {
       selector: (row) => row.full_name ?? "-",
       sortable: true,
     },
+    // {
+    //   name: "Disbursement Amt",
+    //   selector: (row) => row.disbursement_amount ? `₹${row.disbursement_amount}`: "-",
+    //   sortable: true,
+    // },
     {
-      name: "Mobile",
-      selector: (row) => row.business_owner_mobile_no ?? "-",
+      name: "Disbursement Date",
+      selector: (row) => row.disbursement_date || "-",
       sortable: true,
     },
-    {
-      name: "Disbursement Amt",
-      selector: (row) => row.disbursement_amount ? `₹${row.disbursement_amount}`: "-",
-      sortable: true,
-    },
-    {
-      name: "Mode",
-      selector: (row) => row.payment_mode ?? "-",
-      sortable: true,
-    },
+    // {
+    //   name: "Mode",
+    //   selector: (row) => row.payment_mode ?? "-",
+    //   sortable: true,
+    // },
     // {
     //   name: "Loan Amount",
     //   selector: (row) => `₹${row.loanAmount.toLocaleString()}`,
@@ -96,45 +120,13 @@ const AllLoans = () => {
       center: true,
       cell: (row) => (
         <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${row.loan_status === "Approved"
-            ? "bg-green-100 text-green-700"
-            : row.loan_status === "Pending"
-              ? "bg-yellow-100 text-yellow-700"
-              : row.loan_status === "Rejected"
-                ? "bg-red-100 text-red-700"
-                : row.loan_status === "Disbursed"
-                  ? "bg-blue-100 text-blue-700"
-                  : row.loan_status === "Closed"
-                    ? "bg-gray-100 text-gray-700"
-                    : "bg-orange-100 text-orange-700"
-            }`}
+          className={`px-2 py-2 rounded-full text-xs font-medium ${LOAN_STATUS[row.loan_status?.toLowerCase()]}`}
         >
           {row.loan_status}
         </span>
       ),
     },
-    {
-      name: "Actions",
-      selector: (row) => row.status,
-      sortable: true,
-      center: true,
-      cell: (row) => (
-        <Link
-          to="/loan-detail"
-          state={{
-            lead: row?.raw,
-            pera: {
-              customerId: row?.customer_id,
-              applicationId: row?.application_id,
-            },
-          }}
-          className={`p-1.5 px-2 rounded-sm text-xs font-medium bg-primary flex gap-1 text-white items-center`}
-        >
-          <Icon name="FaRegEye" size={15} color={"white"} />
-          View
-        </Link>
-      ),
-    },
+    
   ];
 
   return (

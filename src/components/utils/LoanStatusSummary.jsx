@@ -9,22 +9,15 @@ import {
 } from "react-icons/ri";
 
 const LoanStatusSummary = ({ lead }) => {
-  const isClosed = ["closed", "settle", "foreclosure"]?.includes(
-    lead?.loan_status?.toLowerCase(),
+  const isClosed = []?.includes(
+    Number(lead?.app_form_status),
   );
-  const isNpa = lead?.stage === "npa";
 
   return (
     <div
-      className={`
-        rounded-xl
-        border  
-        p-4
-        ${
-          isClosed
-            ? "border-emerald-300 bg-emerald-50/30"
-            : isNpa
-              ? "border-red-300 bg-red-50/30"
+      className={`rounded-xl border p-4
+        ${isClosed
+            ? "border-emerald-300 bg-emerald-100/60"
               : "border-blue-300 bg-blue-50"
         }
       `}
@@ -41,16 +34,12 @@ const LoanStatusSummary = ({ lead }) => {
               ${
                 isClosed
                   ? "bg-emerald-100 text-emerald-600"
-                  : isNpa
-                    ? "bg-red-100 text-red-600"
                     : "bg-blue-100 text-blue-600"
               }
             `}
           >
             {isClosed ? (
               <RiCheckboxCircleLine size={24} />
-            ) : isNpa ? (
-              <RiCloseCircleLine size={24} />
             ) : (
               <GiTakeMyMoney size={24} />
             )}
@@ -60,11 +49,9 @@ const LoanStatusSummary = ({ lead }) => {
             <p className="text-[11px] font-medium text-slate-400">
               Loan Status
             </p>
-
             <h3 className="text-sm font-semibold text-slate-800">
               {isClosed ? "Loan Closed" : "Loan Active"}
             </h3>
-
             <p className="mt-0.5 text-[10px] text-slate-500">
               {isClosed
                 ? "This loan has been successfully closed."
@@ -75,23 +62,13 @@ const LoanStatusSummary = ({ lead }) => {
 
         {/* DETAILS */}
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2">
           {/* LOAN AMOUNT */}
-
-          <div
-            className="
-              rounded-lg
-              border border-slate-200
-              bg-white
-              px-3 py-2
-            "
-          >
+          <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
             <div className="flex items-center gap-1.5">
               <RiMoneyRupeeCircleLine size={14} className="text-primary" />
-
               <span className="text-[10px] text-slate-400">Loan Amount</span>
             </div>
-
             <p className="mt-1 text-xs font-semibold text-slate-700">
               ₹{lead?.loan_amount?.toLocaleString("en-IN") || "0"}
             </p>
@@ -99,45 +76,26 @@ const LoanStatusSummary = ({ lead }) => {
 
           {/* DISBURSEMENT DATE */}
 
-          <div
-            className="
-              rounded-lg
-              border border-slate-200
-              bg-white
-              px-3 py-2
-            "
-          >
+          {/* <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
             <div className="flex items-center gap-1.5">
               <RiCalendarLine size={14} className="text-primary" />
-
               <span className="text-[10px] text-slate-400">Disbursed On</span>
             </div>
 
             <p className="mt-1 text-xs font-semibold text-slate-700">
               {lead?.disbursement_date?.split(" ")[0] || "-"}
             </p>
-          </div>
+          </div> */}
 
           {/* LOAN ID */}
-
-          <div
-            className="
-              col-span-2
-              rounded-lg
-              border border-slate-200
-              bg-white
-              px-3 py-2
-              sm:col-span-1
-            "
-          >
+          <div className="col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 sm:col-span-1">
             <div className="flex items-center gap-1.5">
               <RiFileList3Line size={14} className="text-primary" />
-
               <span className="text-[10px] text-slate-400">Loan ID</span>
             </div>
 
             <p className="mt-1 truncate text-xs font-semibold text-slate-700">
-              {lead?.loan_id || lead?.id || "-"}
+              {lead?.loan_id || "-"}
             </p>
           </div>
         </div>

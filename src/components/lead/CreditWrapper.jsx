@@ -44,7 +44,7 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
       const response = await GetAllVendors();
       if (response.status) {
         const transformedData = response?.data?.map((item) => ({
-          label: item.vendor_name,
+          label: item.bc_partner_name,
           value: item.id,
         }));
         setvendorList(transformedData);
@@ -187,7 +187,7 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
               <div className="flex items-center gap-2">
                 <p className="text-gray-600  font-medium">Current: </p>
                 <p className="text-gray-500">
-                  {customerDetails?.vendorMappings?.[0]?.vendor_name}
+                  {customerDetails?.vendorMappings?.[0]?.bc_partner_name}
                 </p>
               </div>
               <Button
