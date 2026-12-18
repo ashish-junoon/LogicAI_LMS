@@ -196,6 +196,7 @@ const LoanProductMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: row?.display_index,
         product_id: row?.product_id,
         loan_type: Number(row?.loan_type),
         // product_name: row?.product_name,
@@ -397,7 +398,7 @@ const LoanProductMaster = () => {
       apr_rate: "",
       eir_rate: "",
       mrr_rate: "",
-      calculation_method: "Reducing Balance",
+      calculation_method: "Reducing",
       disbursement_charges_rate: "",
       membership_fee: "",
       login_fee: "",
@@ -443,7 +444,6 @@ const LoanProductMaster = () => {
 
         if (isEdit) {
           response = await UpdateLoanProduct({ id: editingProductId, ...req });
-          console.log("response+++++++++", response);
         } else {
           response = await CreateLoanProduct(req);
         }
