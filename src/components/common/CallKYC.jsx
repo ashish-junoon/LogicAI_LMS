@@ -25,6 +25,7 @@ const CallKYC = ({
   customerId,
   applicationId,
   onRefresh,
+  onMoveToNextStage,
   type = "TELECALLING",
 }) => {
   const { authData } = useAuthData();
@@ -35,6 +36,7 @@ const CallKYC = ({
   const [questions, setQuetions] = useState(questionsData ?? [])
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [refreshingDetails, setRefreshingDetails] = useState(false);
+  const [remark, setRemark] = useState("");
 
 
   useEffect(() => {
@@ -83,16 +85,6 @@ const CallKYC = ({
     if (Array.isArray(questionsData)) setQuetions(questionsData);
   }, [questionsData]);
 
-  // =========================================================
-  // SEND LIVE KYC LINK
-  // =========================================================
-
-  const handleSendLink = () => {
-    // TODO:
-    // API call to generate and send Live KYC link
-
-    setKycStatus("link_sent");
-  };
 
   // =========================================================
   // START LIVE KYC
@@ -108,7 +100,6 @@ const CallKYC = ({
   // =========================================================
   // ANSWER QUESTION
   // =========================================================
-
   const handleAnswer = async (answer) => {
     if (savingAnswer) return;
 
@@ -207,7 +198,6 @@ const CallKYC = ({
   // =========================================================
   // COMPLETE KYC
   // =========================================================
-
   const handleCompleteKyc = async () => {
     if (!isAllQuestionsAnswered) return;
 
@@ -252,6 +242,7 @@ const CallKYC = ({
       // }
 
       setKycStatus("pending");
+      setRemark("");
     } catch (error) {
       toast.error(
         error?.message || "Unable to refresh customer details. Please try again.",
@@ -259,6 +250,15 @@ const CallKYC = ({
     } finally {
       setRefreshingDetails(false);
     }
+  };
+
+  const handleMoveToNextStage = () => {
+    if (!remark.trim()) {
+      toast.warning("Please enter remarks before proceeding.");
+      return;
+    }
+
+    onMoveToNextStage?.(remark.trim());
   };
 
   const finalScore = calculateKycScore();
@@ -373,13 +373,6 @@ const CallKYC = ({
                   style="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm"
                   btnName="Start KYC"
                   btnIcon="PiPhone"
-                />
-
-                <Button
-                  onClick={handleSendLink}
-                  style="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors text-sm"
-                  btnName="Send Link"
-                  btnIcon="RiRefreshLine"
                 />
               </div>
             </div>
@@ -593,7 +586,7 @@ const CallKYC = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() =>
@@ -637,175 +630,130 @@ const CallKYC = ({
           COMPLETED - PASSED
       ====================================================== */}
 
-      {kycStatus === "completed" && isKycPassed && (
-        <div className="border border-green-200 bg-green-50 rounded-lg p-5">
-          <div className="flex items-center gap-4">
-            {/* ICON */}
-
-            <div className="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-              <RiCheckLine size={23} className="text-green-600" />
-            </div>
-
-            {/* CONTENT */}
-
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-green-800">
-                Live KYC Verified
-              </p>
-
-              <p className="text-xs text-green-700 mt-0.5">
-                Customer verification has been completed successfully.
-              </p>
-
-              <div className="flex items-center gap-3 mt-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-gray-500">Questions:</span>
-
-                  <span className="text-xs font-semibold text-gray-700">
-                    {questions.length}/{questions.length}
-                  </span>
-                </div>
-
-                <div className="w-px h-4 bg-gray-300" />
-
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-gray-500">Yes:</span>
-
-                  <span className="text-xs font-semibold text-green-600">
-                    {yesCount}
-                  </span>
-                </div>
-
-                <div className="w-px h-4 bg-gray-300" />
-
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-gray-500">No:</span>
-
-                  <span className="text-xs font-semibold text-red-600">
-                    {noCount}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* SCORE */}
-
-            <div className="text-center px-5 border-l border-green-200 min-w-[110px]">
-              <p className="text-[10px] uppercase tracking-wide text-gray-500 font-medium">
-                KYC Score
-              </p>
-
-              <p className="text-3xl font-bold text-green-600 leading-none mt-1">
-                {finalScore}%
-              </p>
-
-              <p className="text-[9px] text-green-600 mt-1 font-medium">
-                PASSED
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* =====================================================
           COMPLETED - FAILED / RE-KYC
       ====================================================== */}
 
-      {kycStatus === "completed" && !isKycPassed && (
-        <div className="border border-red-200 bg-red-50 rounded-lg p-5">
-          <div className="flex items-center gap-4">
-            {/* ICON */}
+      {kycStatus === "completed" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="kyc-result-title"
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-center gap-4">
 
-            <div className="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-              <RiCloseLine size={23} className="text-red-600" />
-            </div>
 
-            {/* CONTENT */}
+              {/* CONTENT */}
+              <div className="flex-1">
+                {/* COMPLETED - PASSED */}
+                {/* COMPLETED - FAILED / RE-KYC */}
+                <p
+                  id="kyc-result-title"
+                  className={`text-sm font-semibold ${isKycPassed ? "text-green-800" : "text-red-800"
+                    }`}
+                >
+                  {isKycPassed ? "Live KYC Verified" : "Re-KYC Required"}
+                </p>
+                <p className="mt-0.5 text-xs text-gray-600">
+                  {isKycPassed
+                    ? "Verification has been completed successfully."
+                    : `The KYC score is below the required ${PASSING_SCORE}% threshold.`}
+                </p>
 
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-red-800">
-                Re-KYC Required
-              </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-gray-500">Questions:</span>
+                    <span className="text-xs font-semibold text-gray-700">
+                      {questions.length}/{questions.length}
+                    </span>
+                  </div>
 
-              <p className="text-xs text-red-700 mt-0.5">
-                The KYC score is below the required
-                {` ${PASSING_SCORE}%`} threshold.
-              </p>
+                  <div className="h-4 w-px bg-gray-300" />
 
-              <div className="flex items-center gap-3 mt-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-gray-500">Questions:</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-gray-500">Yes:</span>
+                    <span className="text-xs font-semibold text-green-600">
+                      {yesCount}
+                    </span>
+                  </div>
 
-                  <span className="text-xs font-semibold text-gray-700">
-                    {questions.length}/{questions.length}
-                  </span>
+                  <div className="h-4 w-px bg-gray-300" />
+
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-gray-500">No:</span>
+                    <span className="text-xs font-semibold text-red-600">
+                      {noCount}
+                    </span>
+                  </div>
                 </div>
+              </div>
 
-                <div className="w-px h-4 bg-gray-300" />
-
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-gray-500">Yes:</span>
-
-                  <span className="text-xs font-semibold text-green-600">
-                    {yesCount}
-                  </span>
-                </div>
-
-                <div className="w-px h-4 bg-gray-300" />
-
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-gray-500">No:</span>
-
-                  <span className="text-xs font-semibold text-red-600">
-                    {noCount}
-                  </span>
-                </div>
+              {/* SCORE */}
+              <div
+                className={`min-w-27.5 border-l px-5 text-center ${isKycPassed ? "border-green-200" : "border-red-200"
+                  }`}
+              >
+                <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                  KYC Score
+                </p>
+                <p
+                  className={`mt-1 text-3xl font-bold leading-none ${isKycPassed ? "text-green-600" : "text-red-600"
+                    }`}
+                >
+                  {finalScore}%
+                </p>
+                <p
+                  className={`mt-1 text-[9px] font-medium ${isKycPassed ? "text-green-600" : "text-red-600"
+                    }`}
+                >
+                  {isKycPassed ? "PASSED" : `BELOW ${PASSING_SCORE}%`}
+                </p>
               </div>
             </div>
 
-            {/* SCORE */}
+            {isKycPassed && <>
+              <label
+                htmlFor="kyc-remark"
+                className="mb-1 mt-2 block text-sm font-medium text-gray-700"
+              >
+                Remark
+              </label>
+              <textarea
+                id="kyc-remark"
+                value={remark}
+                onChange={(event) => setRemark(event.target.value)}
+                rows={3}
+                placeholder="Enter your remark..."
+                className="w-full resize-none rounded-lg mb-2 border border-gray-300 p-3 text-sm outline-primary focus:border-primary focus:ring-2 focus:ring-primary"
+              />
+            </>}
 
-            <div className="text-center px-5 border-l border-red-200 min-w-[110px]">
-              <p className="text-[10px] uppercase tracking-wide text-gray-500 font-medium">
-                KYC Score
-              </p>
+            {/* RETRY */}
+            <div className="mt-1 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleRetryKyc}
+                disabled={refreshingDetails}
+                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {refreshingDetails ?
+                  <RiLoader4Line size={15} className="animate-spin" />
+                  : <RiRefreshLine size={15} />
+                }
 
-              <p className="text-3xl font-bold text-red-600 leading-none mt-1">
-                {finalScore}%
-              </p>
-
-              <p className="text-[9px] text-red-600 mt-1 font-medium">
-                BELOW 80%
-              </p>
+                {refreshingDetails ? "Refreshing..." : "Retry KYC"}
+              </button>
+              {isKycPassed && <button
+                type="button"
+                onClick={handleMoveToNextStage}
+                disabled={!remark.trim()}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Move to Next Stage
+              </button>}
             </div>
-          </div>
-
-          {/* RETRY */}
-
-          <div className="mt-4 pt-4 border-t border-red-200 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-red-800">
-                Customer needs to complete Live KYC again.
-              </p>
-
-              <p className="text-[10px] text-red-600 mt-0.5">
-                A new KYC session will be started.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleRetryKyc}
-              disabled={refreshingDetails}
-              className="px-4 py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {refreshingDetails ? (
-                <RiLoader4Line size={15} className="animate-spin" />
-              ) : (
-                <RiRefreshLine size={15} />
-              )}
-              {refreshingDetails ? "Refreshing..." : "Retry Live KYC"}
-            </button>
           </div>
         </div>
       )}

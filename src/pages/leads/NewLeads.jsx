@@ -18,27 +18,6 @@ const NewLeads = () => {
   const navigate = useNavigate();
   const { authData } = useAuthData();
 
-  // Ordered list of steps used to derive the "Pending Step"
-  const STEP_CHECKS = [
-    { key: "is_cibil_fatched", label: "CIBIL" },
-    { key: "survey_is_completed", label: "Survey" },
-    { key: "persoanl_kyc_is_completed", label: "Personal KYC" },
-    { key: "address_is_completed", label: "Address" },
-    { key: "bank_is_completed", label: "Bank" },
-    { key: "coborrower_is_completed", label: "Co-borrower" },
-    { key: "cashflow_is_completed", label: "Cashflow" },
-    { key: "loaninfo_is_completed", label: "Loan Info" },
-    { key: "document_is_completed", label: "Document" },
-  ];
-
-  const getPendingStep = (row) => {
-    const pendingSteps = STEP_CHECKS.filter(
-      (step) => row[step.key] === false,
-    ).map((step) => step.label);
-
-    return pendingSteps.length ? pendingSteps.at(-1) : "Completed";
-  };
-
   const fetchLeads = async () => {
     try {
       setLoading(true);
