@@ -53,7 +53,7 @@ const VendorMaster = () => {
   const vendorFormik = useFormik({
     initialValues: {
       index: "",
-      vendor_name: "",
+      bc_partner_name: "",
       is_active: true,
     },
 
@@ -72,7 +72,7 @@ const VendorMaster = () => {
         )
         .required("Index is required"),
 
-      vendor_name: Yup.string()
+      bc_partner_name: Yup.string()
         .trim()
         .required("Vendor name is required")
         .min(2, "Vendor name must be at least 2 characters")
@@ -83,7 +83,7 @@ const VendorMaster = () => {
       try {
         const req = {
           display_index: Number(values.index),
-          vendor_name: values.vendor_name.trim(),
+          bc_partner_name: values.bc_partner_name.trim(),
           is_active: values.is_active,
         };
 
@@ -159,7 +159,7 @@ const VendorMaster = () => {
 
     vendorFormik.setValues({
       index: row?.display_index ?? "",
-      vendor_name: row?.vendor_name || "",
+      bc_partner_name: row?.bc_partner_name || "",
       is_active:
         typeof row?.is_active === "boolean"
           ? row.is_active
@@ -191,7 +191,7 @@ const VendorMaster = () => {
       const req = {
         id: row?.id,
         display_index: Number(row?.display_index) || 0,
-        vendor_name: row?.vendor_name,
+        bc_partner_name: row?.bc_partner_name,
         is_active: nextStatus,
       };
 
@@ -281,7 +281,7 @@ const VendorMaster = () => {
 
     {
       name: "Vendor Name",
-      selector: (row) => row?.vendor_name || "-",
+      selector: (row) => row?.bc_partner_name || "-",
       sortable: true,
       grow: 1,
     },
@@ -418,17 +418,17 @@ const VendorMaster = () => {
             <div>
               <TextInput
                 label="Vendor Name"
-                name="vendor_name"
+                name="bc_partner_name"
                 placeholder="Enter vendor name"
-                value={vendorFormik.values.vendor_name}
+                value={vendorFormik.values.bc_partner_name}
                 onChange={vendorFormik.handleChange}
                 onBlur={vendorFormik.handleBlur}
               />
 
-              {vendorFormik.touched.vendor_name &&
-                vendorFormik.errors.vendor_name && (
+              {vendorFormik.touched.bc_partner_name &&
+                vendorFormik.errors.bc_partner_name && (
                   <p className="mt-1 text-xs text-red-500">
-                    {vendorFormik.errors.vendor_name}
+                    {vendorFormik.errors.bc_partner_name}
                   </p>
                 )}
             </div>

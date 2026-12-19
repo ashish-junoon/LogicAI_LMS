@@ -773,20 +773,20 @@ export const GetAllVendors = async (req) => {
 
 export const UpdateVendor = async (req) => {
     try {
-        const response = await api.put("/Master/UpdateVendor", req);
+        const response = await api.put("/Master/UpdateBCPartner", req);
         return response.data;
     } catch (error) {
-        console.error("UpdateVendor:", error.response?.data || error.message);
+        console.error("UpdateBCPartner:", error.response?.data || error.message);
         throw error;
     }
 }
 
 export const CreateVendor = async (req) => {
     try {
-        const response = await api.post("/Master/CreateVendor", req);
+        const response = await api.post("/Master/CreateBCPartner", req);
         return response.data;
     } catch (error) {
-        console.error("CreateVendor:", error.response?.data || error.message);
+        console.error("CreateBCPartner:", error.response?.data || error.message);
         throw error;
     }
 }

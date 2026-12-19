@@ -115,7 +115,7 @@ const TelecallinWrapper = ({ customerDetails, onRefresh }) => {
   );
   const sections = [
     { id: "user", label: "User Details", icon: "PiBookOpenTextDuotone" },
-    { id: "videokyc", label: "Video KYC", icon: "RiShieldCheckLine" },
+    // { id: "videokyc", label: "Video KYC", icon: "RiShieldCheckLine" },
     { id: "teleKyc", label: "Telle KYC", icon: "PiPhone" },
     // { id: "esign", label: "e-Signature", icon: "FaSignature" },
     { id: "remarks", label: "Remarks History", icon: "PiBookOpenTextDuotone" },

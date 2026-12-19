@@ -5,6 +5,7 @@ import MaskedValue from "../../components/utils/MaskedValue";
 import { formatCurrency, formatDate } from "../utils/common";
 import Button from "../utils/Button";
 import { GrClose } from "react-icons/gr";
+import Icon from "../utils/Icon";
 
 const Field = ({ label, value }) => (
   <div>
@@ -256,6 +257,34 @@ const ImageThumb = ({ label, src }) => (
     </div>
   </div>
 );
+
+const DocumentRow = ({ label, icon, url, loading }) => {
+  const disabled = loading || !url;
+
+  return (
+    <div className="flex items-center justify-between gap-2 bg-slate-50 rounded-md px-2 py-1.5">
+      <div className="flex items-center gap-1.5 min-w-0">
+        <Icon name={icon} size={12} color="#64748B" />
+        <p className="text-[11px] font-medium text-slate-700 truncate">
+          {label}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => window.open(url)}
+        className={`text-[10px] font-medium px-2 py-1 rounded border transition-colors ${
+          disabled
+            ? "border-slate-200 text-slate-400 cursor-not-allowed"
+            : "border-primary text-primary hover:bg-primary hover:text-white cursor-pointer"
+        }`}
+      >
+        {loading ? "..." : "View"}
+      </button>
+    </div>
+  );
+};
 
 /* -------------------------------------------------------
    Component
@@ -550,6 +579,7 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
             {/* <PreviewField label="KYC Document" value={data.kycDocumentType} /> */}
             <PreviewField label="KYC Document" value={"AADHAAR/PAN"} />
             <PreviewField label="Aadhaar Number" value={data.kycAadhaar} />
+            <PreviewField label="PAN Number" value={data.pan} />
             <PreviewField
               label="PAN Status"
               value={data.isPanVerified ? "verified" : "-"}
@@ -749,16 +779,48 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
           <PreviewGrid>
             {/* <PreviewField label="Loan Product" value={loan.product_code} /> */}
             <PreviewField label="Loan Type" value={loan.loan_type} />
-            <PreviewField label="Loan Amount" value={`₹${loan.loan_amount || 0}`} />
-            <PreviewField label="Interest Rate" value={loan?.interest_rate || 0 + '%'} />
-            <PreviewField label="Tenure" value={`${loan.tenure || "—"} ${loan.tenure ? "Months" : ""}`} />
-            <PreviewField label="Processing Fee" value={`₹${loan.processing_fee || 0}`} />
-            <PreviewField label="GST (18%)" value={`₹${loan.gst_login_fee || 0}`} />
-            <PreviewField label="EMI Amount" value={`₹${loan.emi_amount || 0}`} />
-            <PreviewField label="Repayment Frequency" value={loan.repayment_frequency} />
-            <PreviewField label="Insurance Fee" value={`₹${loan.insurance_fee || 0}`} />
-            <PreviewField label="Purpose" value={loan.purpose_of_loan} span="lg:col-span-3" />
-            <PreviewField label="Sub-Purpose" value={loan.sub_purpose_of_loan} span="lg:col-span-3" />
+            <PreviewField
+              label="Loan Amount"
+              value={`₹${loan.loan_amount || 0}`}
+            />
+            <PreviewField
+              label="Interest Rate"
+              value={loan?.interest_rate || 0 + "%"}
+            />
+            <PreviewField
+              label="Tenure"
+              value={`${loan.tenure || "—"} ${loan.tenure ? "Months" : ""}`}
+            />
+            <PreviewField
+              label="Processing Fee"
+              value={`₹${loan.processing_fee || 0}`}
+            />
+            <PreviewField
+              label="GST (18%)"
+              value={`₹${loan.gst_login_fee || 0}`}
+            />
+            <PreviewField
+              label="EMI Amount"
+              value={`₹${loan.emi_amount || 0}`}
+            />
+            <PreviewField
+              label="Repayment Frequency"
+              value={loan.repayment_frequency}
+            />
+            <PreviewField
+              label="Insurance Fee"
+              value={`₹${loan.insurance_fee || 0}`}
+            />
+            <PreviewField
+              label="Purpose"
+              value={loan.purpose_of_loan}
+              span="lg:col-span-3"
+            />
+            <PreviewField
+              label="Sub-Purpose"
+              value={loan.sub_purpose_of_loan}
+              span="lg:col-span-3"
+            />
           </PreviewGrid>
         </PreviewSection>
 
@@ -1006,18 +1068,30 @@ const CustomerOverview = ({ data: apiResponse, onClose }) => {
         </PreviewSection>
       </div>
 
-      {/* ------------------------------------------------
-          Submit
-      ------------------------------------------------ */}
-      {/* <div className="mt-4 flex justify-end">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="bg-primary hover:bg-primary-800 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition-colors"
-        >
-          Submit Application
-        </button>
-      </div> */}
+      <div className="mt-2">
+        <PreviewSection title="Customer Documents">
+          <div>
+            {documents?.length > 0 ? (
+              <div className="grid grid-cols-4 gap-1.5">
+                {documents?.map((document, idx) => (
+                  <DocumentRow
+                    key={idx}
+                    label={document?.document_type?.replaceAll("_", " ")}
+                    icon="RiFileList3Line"
+                    url={document?.document_path}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-6 text-center">
+                <p className="text-sm font-medium text-gray-600">
+                  No documents found!
+                </p>
+              </div>
+            )}
+          </div>
+        </PreviewSection>
+      </div>
     </div>
   );
 };

@@ -23,7 +23,7 @@ const AllLoans = () => {
 
         const res = await GetActiveLoans(req);
         if (!res?.status) {
-          toast.info(res?.message || "Unable to fetch active loans.");
+          // toast.info(res?.message || "Unable to fetch loans.");
           return;
         }
 

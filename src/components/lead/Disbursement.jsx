@@ -557,7 +557,7 @@ const Disbursement = ({ data }) => {
               {/* Bank Name */}
               <div>
                 <SelectInput
-                  label="Bank Name"
+                  label="Source Bank"
                   name="bank_name"
                   value={formik.values.bank_name}
                   onChange={formik.handleChange}
