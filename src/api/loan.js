@@ -86,6 +86,7 @@ export const GetEMIRepaymentList = async (req) => {
   }
 };
 
+// get active loan details
 export const GetPreDisbursmentDetails = async (req) => {
   try {
     const response = await api.post("/LMS/GetPreDisbursmentDetails", req);

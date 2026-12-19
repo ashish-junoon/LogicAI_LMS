@@ -19,7 +19,7 @@ import DocumentVault from "../utils/DocumentVault";
 import BSAReportUrl from "./BSAReportUrl";
 import AccountAggregator from "./AccountAggregator";
 import BusinessLoanCAM from "./BusinessLoanCAM";
-import { GetAllVendors } from "../../api/mastersApi";
+import { GetAllBCPartner } from "../../api/mastersApi";
 import { showValidationError } from "../utils/common";
 import { SaveVendorMapping } from "../../api/application";
 import { toast } from "react-toastify";
@@ -41,7 +41,7 @@ const CreditWrapper = ({ customerDetails, onRefresh }) => {
 
   const fetchAllVendors = async () => {
     try {
-      const response = await GetAllVendors();
+      const response = await GetAllBCPartner();
       if (response.status) {
         const transformedData = response?.data?.map((item) => ({
           label: item.bc_partner_name,

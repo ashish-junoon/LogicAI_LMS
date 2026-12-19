@@ -15,15 +15,15 @@ import {
   GetAllLoanProducts,
   UpdateLoanProduct,
   GetAllLoanTypes,
-  GetAllVendors,
+  GetAllBCPartner,
 } from "../../api/mastersApi";
 import { useAuthData } from "../../context/authContext";
 
 const CALCULATION_METHOD_OPTIONS = [
-  { label: "Simple", value: "Simple" },
-  { label: "Compound", value: "Compound" },
-  { label: "Reducing Balance", value: "Reducing Balance" },
-  { label: "Flat", value: "Flat" },
+  // { label: "Simple", value: "Simple" },
+  // { label: "Compound", value: "Compound" },
+  { label: "Reducing", value: "Reducing" },
+  // { label: "Flat", value: "Flat" },
 ];
 
 const REPAYMENT_FREQUENCY_OPTIONS = [
@@ -65,8 +65,7 @@ const LoanProductMaster = () => {
     } catch (error) {
       console.error("Error fetching loan types:", error);
       toast.error(
-        error?.response?.data?.title ||
-        error?.response?.data?.errors?.request?.[0] ||
+        error.response?.data?.message ||
         error?.message ||
         "Failed to load loan types!"
       );
@@ -78,10 +77,10 @@ const LoanProductMaster = () => {
   // =========================================================
   const fetchLoanPartners = async () => {
     try {
-      const response = await GetAllVendors();
+      const response = await GetAllBCPartner();
       // assume response.data is an array of loan type objects
       const options = (response?.data || []).filter((item) => item?.is_active).map((item) => ({
-        label: item?.vendor_name,
+        label: item?.bc_partner_name,
         value: String(item.id),
       }));
       // console.log("options", options)
@@ -89,8 +88,7 @@ const LoanProductMaster = () => {
     } catch (error) {
       console.error("Error fetching loan partners:", error);
       toast.error(
-        error?.response?.data?.title ||
-        error?.response?.data?.errors?.request?.[0] ||
+        error.response?.data?.message ||
         error?.message ||
         "Failed to load loan partners!"
       );
@@ -101,14 +99,6 @@ const LoanProductMaster = () => {
   // Helper to get label from value
   const loanTypeLabel = (val) => {
     const option = loanTypeOptions.find(
-      (o) => Number(o.value) === Number(val)
-    );
-    return option?.label || "-";
-  };
-
-  // Helper to get label from value
-  const loanPartnerLabel = (val) => {
-    const option = loanPartnerOptions.find(
       (o) => Number(o.value) === Number(val)
     );
     return option?.label || "-";
@@ -129,10 +119,10 @@ const LoanProductMaster = () => {
         setProductList(transformedData);
         // console.log("transformedData", transformedData)
       } else {
-        toast.info(response?.msg || "Unable to fetch loan products");
+        toast.info(response?.message || "Unable to fetch loan products");
       }
     } catch (error) {
-      toast.error(error?.message || "Something went wrong!");
+      toast.error(error.response?.data?.message || "Something went wrong!");
     } finally {
       setIsLoading(false);
     }
@@ -162,7 +152,7 @@ const LoanProductMaster = () => {
       index: row.display_index ?? "",
       product_id: row.product_id || "",
       // product_name: row.product_name || "",
-      vendor_id: row.vendor_id || "",
+      bc_partner_id: row.bc_partner_id || "",
       product_type: row.product_type || "",
       loan_type: String(row.loan_type ?? ""),
       principle_amount: row.principle_amount ?? "",
@@ -206,10 +196,11 @@ const LoanProductMaster = () => {
     try {
       const req = {
         id: row?.id,
+        display_index: row?.display_index,
         product_id: row?.product_id,
         loan_type: Number(row?.loan_type),
         // product_name: row?.product_name,
-        vendor_id: row?.vendor_id,
+        bc_partner_id: row?.bc_partner_id,
         product_type: row?.product_type,
         principle_amount: Number(row?.principle_amount),
         min_amount: Number(row?.min_amount),
@@ -234,7 +225,7 @@ const LoanProductMaster = () => {
       const response = await UpdateLoanProduct(req);
 
       if (response?.status) {
-        toast.success(response?.msg || "Status updated successfully!");
+        toast.success(response?.message || "Status updated successfully!");
       } else {
         // Revert on failure
         setProductList((prev) =>
@@ -242,7 +233,7 @@ const LoanProductMaster = () => {
             p.id !== row?.id ? p : { ...p, is_active: row?.is_active }
           )
         );
-        toast.info(response?.msg || "Unable to update status!");
+        toast.info(response?.message || "Unable to update status!");
       }
     } catch (error) {
       // Revert on error
@@ -255,8 +246,7 @@ const LoanProductMaster = () => {
       console.error("Error toggling product status:", error);
 
       toast.error(
-        error?.response?.data?.title ||
-        error?.response?.data?.errors?.request?.[0] ||
+        error.response?.data?.message ||
         error?.message ||
         "Something went wrong!"
       );
@@ -269,17 +259,6 @@ const LoanProductMaster = () => {
   const validationSchema = useMemo(
     () =>
       Yup.object({
-        // product_id: Yup.string()
-        //   .trim()
-        //   .required("Product ID is required")
-        //   .max(50, "Product ID cannot exceed 50 characters"),
-
-        // product_name: Yup.string()
-        //   .trim()
-        //   .required("Product name is required")
-        //   .min(2, "Product name must be at least 2 characters")
-        //   .max(100, "Product name cannot exceed 100 characters"),
-
         index: Yup.number()
           .typeError("Index must be a number")
           .integer("Index must be a whole number")
@@ -290,7 +269,7 @@ const LoanProductMaster = () => {
           )
           .required("Index is required"),
 
-        vendor_id: Yup.string()
+        bc_partner_id: Yup.string()
           .trim()
           .required("Loan partner is required"),
 
@@ -306,10 +285,6 @@ const LoanProductMaster = () => {
             (value) => loanTypeOptions.some((o) => o.value === value)
           ),
 
-        principle_amount: Yup.number()
-          .typeError("Principle amount must be a number")
-          .positive("Principle amount must be positive")
-          .required("Principle amount is required"),
         min_amount: Yup.number()
           .typeError("Minmum amount must be a number")
           .positive("Minmum amount must be positive")
@@ -318,6 +293,19 @@ const LoanProductMaster = () => {
           .typeError("Maximun amount must be a number")
           .positive("Maximun amount must be positive")
           .required("Maximun amount is required"),
+
+        principle_amount: Yup.number()
+          .typeError("Principle amount must be a number")
+          .positive("Principle amount must be positive")
+          .required("Principle amount is required")
+          .test("min-check", "Cannot be less than minimum loan amount", function (value) {
+            const min = Number(this.parent?.min_amount);
+            return value == null || !Number.isFinite(min) || min <= 0 || value >= min;
+          })
+          .test("max-check", "Cannot be more than maximum loan amount", function (value) {
+            const max = Number(this.parent?.max_amount);
+            return value == null || !Number.isFinite(max) || max <= 0 || value <= max;
+          }),
 
         repayment_frequency: Yup.string()
           .required("Repayment frequency is required"),
@@ -395,7 +383,7 @@ const LoanProductMaster = () => {
       index: "",
       product_id: "",
       // product_name: "",
-      vendor_id: "",
+      bc_partner_id: "",
       product_type: "",
       loan_type: "",
       principle_amount: "",
@@ -410,7 +398,7 @@ const LoanProductMaster = () => {
       apr_rate: "",
       eir_rate: "",
       mrr_rate: "",
-      calculation_method: "",
+      calculation_method: "Reducing",
       disbursement_charges_rate: "",
       membership_fee: "",
       login_fee: "",
@@ -429,7 +417,7 @@ const LoanProductMaster = () => {
           product_id: values.product_id.trim(),
           loan_type: Number(values.loan_type),
           // product_name: values.product_name.trim(),
-          vendor_id: values.vendor_id.trim(),
+          bc_partner_id: values.bc_partner_id,
           product_type: values.product_type.trim(),
           principle_amount: Number(values.principle_amount),
           min_amount: Number(values.min_amount),
@@ -463,7 +451,7 @@ const LoanProductMaster = () => {
         if (response?.status) {
           fetchAllProducts();
           toast.success(
-            response.msg ||
+            response.message ||
             (isEdit
               ? "Loan product updated successfully!"
               : "Loan product created successfully!")
@@ -473,25 +461,25 @@ const LoanProductMaster = () => {
           setIsEdit(false);
           setEditingProductId(null);
         } else {
+
           toast.info(
-            response?.msg ||
+            response?.message ||
             (isEdit
               ? "Unable to update loan product!"
               : "Unable to add loan product!")
           );
         }
       } catch (error) {
+        // console.log("error+++",error.response?.data?.message);
         console.error(
           isEdit
-            ? "Error in updating loan product"
+            ? "Error in updating loan product++"
             : "Error in creating loan product",
           error
         );
 
         toast.error(
-          error?.response?.data?.title ||
-          error?.response?.data?.errors?.request?.[0] ||
-          error?.message ||
+          error.response?.data?.message ||
           "Something went wrong!"
         );
       }
@@ -554,7 +542,7 @@ const LoanProductMaster = () => {
     // },
     {
       name: "Loan Partner",
-      selector: (row) => row?.vendor_name || "-",
+      selector: (row) => row?.bc_partner_name || "-",
       sortable: true,
     },
     {
@@ -579,24 +567,12 @@ const LoanProductMaster = () => {
       sortable: true,
       right: true,
     },
-    // {
-    //   name: "LPF",
-    //   selector: (row) => formatPercentage(row?.lpf),
-    //   sortable: true,
-    //   center: true,
-    // },
     {
       name: "ROI",
       selector: (row) => formatPercentage(row?.interest_rate),
       sortable: true,
       center: true,
     },
-    // {
-    //   name: "Collection Date",
-    //   selector: (row) => formatPercentage(row?.collection_date),
-    //   sortable: true,
-    //   center: true,
-    // },
     {
       name: "Tenure(M)",
       selector: (row) => row?.tenure_months ?? "-",
@@ -760,14 +736,14 @@ const LoanProductMaster = () => {
             <div>
               <SelectInput
                 label="Loan Partner"
-                name="vendor_id"
+                name="bc_partner_id"
                 placeholder="Select loan partner"
-                value={productFormik.values.vendor_id}
+                value={productFormik.values.bc_partner_id}
                 onChange={productFormik.handleChange}
                 onBlur={productFormik.handleBlur}
                 options={loanPartnerOptions}
               />
-              <ErrorText name="vendor_id" />
+              <ErrorText name="bc_partner_id" />
             </div>
 
             <div>
@@ -801,18 +777,6 @@ const LoanProductMaster = () => {
 
             <div>
               <TextInput
-                label="Principle Amount (₹)"
-                name="principle_amount"
-                type="number"
-                placeholder="Enter principle amount"
-                value={productFormik.values.principle_amount}
-                onChange={productFormik.handleChange}
-                onBlur={productFormik.handleBlur}
-              />
-              <ErrorText name="principle_amount" />
-            </div>
-            <div>
-              <TextInput
                 label="Minimum Loan Amount (₹)"
                 name="min_amount"
                 type="number"
@@ -834,6 +798,19 @@ const LoanProductMaster = () => {
                 onBlur={productFormik.handleBlur}
               />
               <ErrorText name="max_amount" />
+            </div>
+
+            <div>
+              <TextInput
+                label="Principle Amount (₹)"
+                name="principle_amount"
+                type="number"
+                placeholder="Enter principle amount"
+                value={productFormik.values.principle_amount}
+                onChange={productFormik.handleChange}
+                onBlur={productFormik.handleBlur}
+              />
+              <ErrorText name="principle_amount" />
             </div>
 
             <div>

@@ -758,10 +758,10 @@ export const UpdateLoanType = async (req) => {
 
 
 // ?===========================
-// * VENDOR MASTER API'S
+// * GetAllBCPartner MASTER API'S
 // ?===========================
 
-export const GetAllVendors = async (req) => {
+export const GetAllBCPartner = async (req) => {
     try {
         const response = await api.get("/Master/GetAllBCPartner", req);
         return response.data;
@@ -771,7 +771,7 @@ export const GetAllVendors = async (req) => {
     }
 }
 
-export const UpdateVendor = async (req) => {
+export const UpdateBCPartner = async (req) => {
     try {
         const response = await api.put("/Master/UpdateBCPartner", req);
         return response.data;
@@ -781,7 +781,7 @@ export const UpdateVendor = async (req) => {
     }
 }
 
-export const CreateVendor = async (req) => {
+export const CreateBCPartner = async (req) => {
     try {
         const response = await api.post("/Master/CreateBCPartner", req);
         return response.data;
