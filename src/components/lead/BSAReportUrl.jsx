@@ -3,11 +3,6 @@ import Icon from "../../components/utils/Icon";
 
 import { useAuthData } from "../../context/authContext";
 import { toast } from "react-toastify";
-import {
-  RiArrowRightBoxFill,
-  RiFileChartLine,
-  RiRefreshLine,
-} from "react-icons/ri";
 
 import {
   BSA_FlowGet,
@@ -52,9 +47,7 @@ const BSAReportUrl = ({
   const [isFetched, setIsFetched] = useState(false);
   const [BSA_Report, setBSAReport] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [verifying, setVerifying] = useState(false);
   const [filePassword, setFilePassword] = useState("");
-  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const { authData } = useAuthData();
 
@@ -319,33 +312,6 @@ const BSAReportUrl = ({
   const pendingReports = reportList.filter(
     (item) => item?.bsaStatus?.toUpperCase() !== "SUCCESS",
   );
-
-  const handleBSAVerified = async () => {
-    try {
-      setVerifying(true);
-      const req = {
-        customer_id: customerId,
-        application_id: applicationId,
-        type: "BSA",
-        status: true,
-        created_by: authData?.user_id,
-        company_id: import.meta.VITE_COMPANY_ID,
-        product_name: import.meta.VITE_PRODUCT_NAME,
-      };
-
-      const response = await SettingStatus(req);
-      if (response.status) {
-        toast.success(response.message || "Application Procceds.");
-        fetchData?.();
-      } else {
-        toast.info(response.message || "Unable to Proceed!");
-      }
-    } catch (error) {
-      showValidationError(error);
-    } finally {
-      setVerifying(false);
-    }
-  };
 
   const closeFetchModal = () => {
     if (isFetching) return;
@@ -915,27 +881,6 @@ const BSAReportUrl = ({
             </div>
           </div>
         )}
-      </div>
-
-      <div className="flex justify-end mt-2">
-        <button
-          type="button"
-          onClick={handleBSAVerified}
-          disabled={verifying}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {verifying ? (
-            <>
-              <RiRefreshLine size={17} className="animate-spin" />
-              Proceeding...
-            </>
-          ) : (
-            <>
-              Proceed Next
-              <RiArrowRightBoxFill size={17} />
-            </>
-          )}
-        </button>
       </div>
     </>
   );

@@ -16,7 +16,11 @@ import CallKYC from "../common/CallKYC";
 
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
 
-const TelecallinWrapper = ({ customerDetails, onRefresh }) => {
+const TelecallinWrapper = ({
+  customerDetails,
+  onRefresh,
+  onMoveToNextStage,
+}) => {
   const [activeSection, setActiveSection] = useState("user");
   const [videoFile, setVideoFile] = useState(null);
   const [videoUploading, setVideoUploading] = useState(false);
@@ -127,72 +131,72 @@ const TelecallinWrapper = ({ customerDetails, onRefresh }) => {
     switch (activeSection) {
       case "user":
         return <LeadFormDetails permisions={permisions} customerDetails={customerDetails} />;
-      case "videokyc":
-        return (
-          <div className="space-y-4">
-            <section className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <div className="mb-3">
-                <h3 className="text-sm font-semibold text-slate-800">Upload Video KYC</h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Select a video file up to 100 MB.
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <input
-                  type="file"
-                  accept="video/*"
-                  disabled={videoUploading}
-                  onChange={(event) => {
-                    setVideoUploadError("");
-                    setVideoFile(event.currentTarget.files?.[0] || null);
-                  }}
-                  className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700 file:mr-3 file:rounded file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary disabled:opacity-60"
-                />
-                <button
-                  type="button"
-                  onClick={handleVideoUpload}
-                  disabled={videoUploading || !videoFile}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {videoUploading ? "Uploading..." : "Upload video"}
-                </button>
-              </div>
-              {videoFile && (
-                <p className="mt-2 truncate text-xs text-slate-500">
-                  Selected: {videoFile.name} · {(videoFile.size / (1024 * 1024)).toFixed(1)} MB
-                </p>
-              )}
-              {videoUploadError && (
-                <p role="alert" className="mt-2 text-xs text-rose-600">
-                  {videoUploadError}
-                </p>
-              )}
-              {(uploadedVideo || existingVideoKyc) && (
-                <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-emerald-800">Video KYC uploaded</p>
-                    <p className="truncate text-[11px] text-emerald-700">
-                      {(uploadedVideo || existingVideoKyc)?.file_name ||
-                        (uploadedVideo || existingVideoKyc)?.document_path ||
-                        "VIDEO_KYC"}
-                    </p>
-                  </div>
-                  {(uploadedVideo || existingVideoKyc)?.document_path && (
-                    <a
-                      href={(uploadedVideo || existingVideoKyc).document_path}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 rounded px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                    >
-                      View video
-                    </a>
-                  )}
-                </div>
-              )}
-            </section>
-            <LiveKYC />
-          </div>
-        );
+      // case "videokyc":
+      //   return (
+      //     <div className="space-y-4">
+      //       <section className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+      //         <div className="mb-3">
+      //           <h3 className="text-sm font-semibold text-slate-800">Upload Video KYC</h3>
+      //           <p className="mt-1 text-xs text-slate-500">
+      //             Select a video file up to 100 MB.
+      //           </p>
+      //         </div>
+      //         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      //           <input
+      //             type="file"
+      //             accept="video/*"
+      //             disabled={videoUploading}
+      //             onChange={(event) => {
+      //               setVideoUploadError("");
+      //               setVideoFile(event.currentTarget.files?.[0] || null);
+      //             }}
+      //             className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700 file:mr-3 file:rounded file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary disabled:opacity-60"
+      //           />
+      //           <button
+      //             type="button"
+      //             onClick={handleVideoUpload}
+      //             disabled={videoUploading || !videoFile}
+      //             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+      //           >
+      //             {videoUploading ? "Uploading..." : "Upload video"}
+      //           </button>
+      //         </div>
+      //         {videoFile && (
+      //           <p className="mt-2 truncate text-xs text-slate-500">
+      //             Selected: {videoFile.name} · {(videoFile.size / (1024 * 1024)).toFixed(1)} MB
+      //           </p>
+      //         )}
+      //         {videoUploadError && (
+      //           <p role="alert" className="mt-2 text-xs text-rose-600">
+      //             {videoUploadError}
+      //           </p>
+      //         )}
+      //         {(uploadedVideo || existingVideoKyc) && (
+      //           <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2">
+      //             <div className="min-w-0">
+      //               <p className="text-xs font-semibold text-emerald-800">Video KYC uploaded</p>
+      //               <p className="truncate text-[11px] text-emerald-700">
+      //                 {(uploadedVideo || existingVideoKyc)?.file_name ||
+      //                   (uploadedVideo || existingVideoKyc)?.document_path ||
+      //                   "VIDEO_KYC"}
+      //               </p>
+      //             </div>
+      //             {(uploadedVideo || existingVideoKyc)?.document_path && (
+      //               <a
+      //                 href={(uploadedVideo || existingVideoKyc).document_path}
+      //                 target="_blank"
+      //                 rel="noopener noreferrer"
+      //                 className="shrink-0 rounded px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+      //               >
+      //                 View video
+      //               </a>
+      //             )}
+      //           </div>
+      //         )}
+      //       </section>
+      //       <LiveKYC />
+      //     </div>
+      //   );
       case "teleKyc":
         return (
           <div className="space-y-4">
@@ -204,6 +208,7 @@ const TelecallinWrapper = ({ customerDetails, onRefresh }) => {
               customerId={customerId}
               applicationId={applicationId}
               onRefresh={onRefresh}
+              onMoveToNextStage={onMoveToNextStage}
             />
           </div>
         );

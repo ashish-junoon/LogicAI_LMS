@@ -57,7 +57,7 @@ const Telecalling = () => {
   };
 
   
-    const confirmSubmit = async () => {
+    const confirmSubmit = async (stageRemark = remark) => {
       try {
         const payload = {
           customer_id: customerId,
@@ -66,7 +66,7 @@ const Telecalling = () => {
           to_step: 7,
           role: authData?.role,
           reason: "Booking & Telecalling Verified",
-          remark: "Booking & Telecalling Verified",
+          remark: stageRemark.trim(),
           created_by: authData?.user_id,
           company_id: import.meta.env.VITE_COMPANY_ID,
           product_name: import.meta.env.VITE_PRODUCT_NAME,
@@ -84,7 +84,7 @@ const Telecalling = () => {
     };
 
 
-  const handleTelecallingVerified = async () => {
+  const handleTelecallingVerified = async (stageRemark = remark) => {
     try {
       setLoading(true);
       const req = {
@@ -99,7 +99,7 @@ const Telecalling = () => {
 
       const response = await SettingStatus(req);
       if (response.status) {
-        await confirmSubmit()
+        await confirmSubmit(stageRemark)
         toast.success(response.message || "Application Procceds.");
         // fetchData?.();
         navigate(-1)
@@ -214,7 +214,7 @@ const Telecalling = () => {
   const handleTelecalling = () => {
     return (
       <>
-        <div>
+        {/* <div>
           <Button
             variant="secondary"
             style="!border-white/0 !bg-white !text-primary hover:!bg-white/90 rounded-md text-sm font-medium"
@@ -222,7 +222,7 @@ const Telecalling = () => {
           >
             Move to Next Stage
           </Button>
-        </div>
+        </div> */}
       </>
     );
   };
@@ -255,6 +255,7 @@ const Telecalling = () => {
           key={`${customerId}-${applicationId}`}
           customerDetails={scopedDetails}
           onRefresh={refreshCustomerDetails}
+          onMoveToNextStage={handleTelecallingVerified}
         />
       )}
 

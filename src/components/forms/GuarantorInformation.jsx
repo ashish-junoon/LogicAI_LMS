@@ -307,6 +307,7 @@ const GuarantorInformation = ({
                   onBlur={formik.handleBlur}
                   maxLength={10}
                   disabled={!isEditing}
+                  masked
                 />
 
                 <ErrorMsg
@@ -350,6 +351,7 @@ const GuarantorInformation = ({
                   onBlur={formik.handleBlur}
                   maxLength={10}
                   disabled={!isEditing}
+                  masked
                 />
 
                 <ErrorMsg
@@ -371,6 +373,7 @@ const GuarantorInformation = ({
                   onBlur={formik.handleBlur}
                   maxLength={12}
                   disabled={!isEditing}
+                  masked
                 />
 
                 <ErrorMsg
@@ -382,7 +385,6 @@ const GuarantorInformation = ({
               </div>
 
               {/* ADDRESS */}
-
               <div>
                 <TextInput
                   label="Address"
@@ -408,9 +410,7 @@ const GuarantorInformation = ({
           ================================================== */}
 
           <div>
-
             {/* SECTION HEADER */}
-
             <div
               className="
                 mb-4
@@ -437,7 +437,6 @@ const GuarantorInformation = ({
             </div>
 
             {/* FIELDS */}
-
             <div
               className="
                 grid
@@ -450,7 +449,6 @@ const GuarantorInformation = ({
             >
 
               {/* NAME */}
-
               <div>
                 <TextInput
                   label="Name"
@@ -470,7 +468,6 @@ const GuarantorInformation = ({
               </div>
 
               {/* MOBILE */}
-
               <div>
                 <TextInput
                   label="Mobile Number"
@@ -480,6 +477,7 @@ const GuarantorInformation = ({
                   onBlur={formik.handleBlur}
                   maxLength={10}
                   disabled={!isEditing}
+                  masked
                 />
 
                 <ErrorMsg
@@ -491,7 +489,6 @@ const GuarantorInformation = ({
               </div>
 
               {/* RELATION */}
-
               <div>
                 <SelectInput
                   label="Relation"
@@ -513,7 +510,6 @@ const GuarantorInformation = ({
               </div>
 
               {/* PAN */}
-
               <div>
                 <TextInput
                   label="PAN Number"
@@ -523,6 +519,7 @@ const GuarantorInformation = ({
                   onBlur={formik.handleBlur}
                   maxLength={10}
                   disabled={!isEditing}
+                  masked
                 />
 
                 <ErrorMsg
@@ -534,7 +531,6 @@ const GuarantorInformation = ({
               </div>
 
               {/* AADHAAR */}
-
               <div>
                 <TextInput
                   label="Aadhaar Number"
@@ -544,6 +540,7 @@ const GuarantorInformation = ({
                   onBlur={formik.handleBlur}
                   maxLength={12}
                   disabled={!isEditing}
+                  masked
                 />
 
                 <ErrorMsg
@@ -555,7 +552,6 @@ const GuarantorInformation = ({
               </div>
 
               {/* ADDRESS */}
-
               <div>
                 <TextInput
                   label="Address"
@@ -579,7 +575,6 @@ const GuarantorInformation = ({
           {/* =================================================
               ACTIONS
           ================================================== */}
-
           {permission && isEditing && (
             <div
               className="

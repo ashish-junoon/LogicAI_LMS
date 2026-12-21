@@ -10,11 +10,11 @@ const BankInfoSection = ({ bankData, isVerified }) => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div className="px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
           <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Name</p>
-          <p className="text-xs font-semibold text-gray-800 mt-0.5 truncate">{readableValue(bankData?.account_holder_name)}</p>
+          <p className="text-xs font-semibold text-gray-800 mt-0.5 truncate">{bankData?.account_holder_name}</p>
         </div>
         <div className="px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
           <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Bank</p>
-          <p className="text-xs font-semibold text-gray-800 mt-0.5 truncate">{readableValue(bankData?.bank_name)}</p>
+          <p className="text-xs font-semibold text-gray-800 mt-0.5 truncate">{bankData?.bank_name}</p>
         </div>
         <div className="px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
           <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Account</p>
