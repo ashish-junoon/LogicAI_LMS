@@ -26,32 +26,64 @@ const RemarksHistory = ({
   fetchData,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [loading, setLoading] = useState(false);
+
   const [open, setOpen] = useState(false);
   const [remarks, setRemarks] = useState([]);
   const location = useLocation();
   const { customerId, applicationId } = location.state?.pera || {};
   const { authData } = useAuthData();
 
+  // ?===============
+  //* Debouncing
+  // ?===============
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setPageNumber(1);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
   const fetchRemarksData = async () => {
     try {
+      setLoading(true);
+
       const req = {
         customer_id: customerId,
         application_id: applicationId,
         role: authData?.role,
         created_by: authData?.user_id,
+        search_text: debouncedSearch,
+        page_number: pageNumber,
+        page_size: pageSize,
       };
+
       const response = await GetFlowHistory(req);
+
       if (response.status) {
-        setRemarks(response.data);
+        setRemarks(response.data || []);
+
+        // API response ke according adjust karein
+        setTotalRecords(response.total_records || 0);
+      }else{
+        setRemarks([])
       }
     } catch (error) {
       showValidationError(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchRemarksData();
-  }, []);
+  }, [debouncedSearch, pageNumber, pageSize]);
 
   const formik = useFormik({
     initialValues: {
@@ -128,37 +160,7 @@ const RemarksHistory = ({
     processedOn: item.updated_date || "-",
   }));
 
-  // Filter and search remarks
-  const getFilteredRemarks = () => {
-    let filtered = remarkData;
-
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-
-      filtered = filtered.filter(
-        (r) =>
-          String(r.status || "")
-            .toLowerCase()
-            .includes(term) ||
-          String(r.step || "")
-            .toLowerCase()
-            .includes(term) ||
-          String(r.remark || "")
-            .toLowerCase()
-            .includes(term) ||
-          String(r.description || "")
-            .toLowerCase()
-            .includes(term) ||
-          String(r.processedBy || "")
-            .toLowerCase()
-            .includes(term),
-      );
-    }
-
-    return filtered;
-  };
-
-  const filteredRemarks = getFilteredRemarks();
+  const filteredRemarks = remarkData;
 
   return (
     <div className={`space-y-4 ${className}`}>
@@ -196,7 +198,7 @@ const RemarksHistory = ({
       {/* Table */}
       <div
         className="overflow-auto rounded-lg border border-gray-200 no-scrollbar"
-        style={{ maxHeight }}
+        // style={{ maxHeight }}
       >
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50 sticky top-0 z-10">
@@ -280,6 +282,57 @@ const RemarksHistory = ({
             )}
           </tbody>
         </table>
+
+        <div className="flex flex-wrap justify-between items-center gap-3 mt-3 p-4">
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <span>Rows per page:</span>
+
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPageNumber(1);
+              }}
+              className="border rounded px-2 py-1 outline-none"
+            >
+              {[10, 20, 50, 100, 150, 200, 250, 300].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+
+            <span>
+              Showing {totalRecords === 0 ? 0 : (pageNumber - 1) * pageSize + 1}
+              {" - "}
+              {Math.min(pageNumber * pageSize, totalRecords)}
+              {" of "}
+              {totalRecords}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              btnName="Previous"
+              disabled={pageNumber === 1 || loading}
+              onClick={() => setPageNumber((prev) => prev - 1)}
+              style={"bg-primary text-white text-xs"}
+            />
+
+            <span className="text-xs">
+              {pageNumber} of {Math.max(1, Math.ceil(totalRecords / pageSize))}
+            </span>
+
+            <Button
+              btnName="Next"
+              disabled={
+                loading || pageNumber >= Math.ceil(totalRecords / pageSize)
+              }
+              onClick={() => setPageNumber((prev) => prev + 1)}
+              style={"bg-primary text-white text-xs"}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Footer */}

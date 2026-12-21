@@ -4,21 +4,25 @@ import Table from "../../components/Table";
 import { Link} from "react-router-dom";
 import { GetActiveLoans } from "../../api/loan";
 import { toast } from "react-toastify";
+import { useAuthData } from "../../context/authContext";
 
 const AllLoans = () => {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(false);
+  const {authData} = useAuthData()
 
   useEffect(() => {
     const fetchLoans = async () => {
       setLoading(true);
       try {
         const req ={
-          "search_text": "",
-          "from_date": "",
-          "to_date": "",
-          "page_number": 0,
-          "page_size": 0
+          search_text: "",
+          from_date: "",
+          to_date: "",
+          page_number: 0,
+          page_size: 0,
+          role_id : authData?.role_id,
+          branch_id: 0,
         }
 
         const res = await GetActiveLoans(req);

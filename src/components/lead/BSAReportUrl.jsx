@@ -122,7 +122,7 @@ const BSAReportUrl = ({
   };
 
   const hasBsaResultData = (response) => {
-    const accounts = response?.data?.data?.data?.depositAccounts?.accounts;
+    const accounts = response?.data?.data?.depositAccounts?.accounts;
 
     return Array.isArray(accounts) && accounts.length > 0;
   };

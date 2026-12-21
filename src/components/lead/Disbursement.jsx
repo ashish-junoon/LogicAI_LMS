@@ -138,7 +138,7 @@ const Disbursement = ({ data }) => {
         const response = await GenerateLoanDocuments({
           application_id: applicationId,
           customer_id: customerId,
-          vender_name: vendorName,
+          bc_partner_name: vendorName,
           created_by: authData?.user_id,
           document_type: "",
           document_url: "",
