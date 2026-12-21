@@ -6,18 +6,18 @@ import {
   RiSaveLine,
 } from "react-icons/ri";
 import { toast } from "react-toastify";
-import {
-  GetAllLoanTypes,
-  GetAllLoanPurposes,
-  GetAllLoanProducts,
-  GetAllLoanSubPurposes,
-} from "../../api/mastersApi.js";
-import { SaveLoanInfo } from "../../api/application.js";
+
 import { useAuthData } from "../../context/authContext";
+import DataTable from "react-data-table-component";
+import { formatDateStr, formatINR, formatNumber } from "../utils/common";
+import { GetRepaymentSchedule, SaveLoanInfo } from "../../api/application";
+import { GetAllLoanProducts, GetAllLoanPurposes, GetAllLoanSubPurposes, GetAllLoanTypes } from "../../api/mastersApi";
+
+const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
 // Resolve a raw ID to its label from a master list.
 const makeResolver =
-  (list, idKey, labelKey, fallback = "0") =>
+  (list, idKey, labelKey, fallback = "N/A") =>
     (value) => {
       if (value === null || value === undefined || value === "") return fallback;
       const found = list.find((x) => String(x[idKey]) === String(value));
@@ -26,14 +26,12 @@ const makeResolver =
 
 // Products can be referenced by either product_id (string) or id (number).
 const makeProductResolver = (products) => (value) => {
-  if (value === null || value === undefined || value === "") return "0";
+  if (value === null || value === undefined || value === "") return "N/A";
   const found = products.find(
     (p) =>
-      String(p.product_id) === String(value) ||
-      String(p.id) === String(value) ||
-      String(p.product_name) === String(value),
+      String(p.product_id) === String(value) || String(p.id) === String(value),
   );
-  return found ? found.product_name || found.product_id : "0";
+  return found ? found.product_id : "N/A";
 };
 
 // "₹1,00,000 | 12% | 24 Months"
@@ -41,84 +39,102 @@ const formatProductLabel = ({
   principle_amount,
   interest_rate,
   tenure_months,
+  bc_partner_name,
 } = {}) =>
   `₹${Number(principle_amount || 0).toLocaleString("en-IN")} | ${interest_rate ?? "-"
-  }% | ${tenure_months ?? "-"} Months`;
+  }% | ${tenure_months ?? "-"} M | ${bc_partner_name.slice(0,4)}`;
 
-const firstAvailable = (...values) =>
-  values.find((value) => value !== null && value !== undefined && value !== "") ?? 0;
 
-const toLoanProduct = (loanData = {}, products = []) => {
-  const productCode = loanData.product_code ?? loanData.product_id;
-  const masterProduct = products.find(
-    (product) =>
-      [product.product_id, product.id, product.product_name].some(
-        (value) => value != null && String(value) === String(productCode),
-      ),
-  );
-  const insuranceFee = firstAvailable(
-    loanData.insurance_fee,
-    masterProduct?.insurance_fee,
-  );
-  const hasInsurance =
-    loanData.is_insurance != null
-      ? loanData.is_insurance
-      : Number(insuranceFee) > 0;
+/* ---------- Small primitives ---------- */
+const StatBox = ({ label, value, accent }) => (
+  <div className="bg-ink-50 rounded-lg px-3 py-2">
+    <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-400">
+      {label}
+    </p>
+    <p
+      className={`text-xs font-semibold mt-0.5 truncate ${accent || "text-ink-800"
+        }`}
+    >
+      {value}
+    </p>
+  </div>
+);
 
-  return {
-    productType: firstAvailable(
-      loanData.loan_type_id,
-      loanData.loan_type,
-      masterProduct?.loan_type,
-    ),
-    productName:
-      productCode || masterProduct?.product_id || masterProduct?.id || "0",
-    loanAmount: firstAvailable(
-      loanData.loan_amount,
-      masterProduct?.principle_amount,
-    ),
-    interestRate: firstAvailable(
-      loanData.interest_rate,
-      masterProduct?.interest_rate,
-    ),
-    tenure: firstAvailable(loanData.tenure, masterProduct?.tenure_months),
-    repaymentFrequency: firstAvailable(
-      loanData.repayment_frequency,
-      masterProduct?.repayment_frequency,
-    ),
-    emiAmount: firstAvailable(loanData.emi_amount),
-    loginFee: firstAvailable(loanData.login_fee),
-    gstLoginFee: firstAvailable(loanData.gst_login_fee),
-    hasInsurance: hasInsurance ? "true" : "false",
-    insuranceFee,
-    processingFee: firstAvailable(
-      loanData.processing_fee,
-      masterProduct?.lpf,
-    ),
-    purpose: firstAvailable(
-      loanData.loan_purpose_id,
-      loanData.purpose_of_loan,
-    ),
-    subPurpose: firstAvailable(
-      loanData.loan_sub_purpose_id,
-      loanData.sub_purpose_loan,
-    ),
-  };
-};
+const EditBox = ({ label, value, error, ...props }) => (
+  <div className="bg-ink-50 rounded-lg px-3 py-2">
+    <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-400 mb-1">
+      {label}
+    </label>
+    <input
+      type="text"
+      value={value ?? ""}
+      {...props}
+      className="w-full rounded-md border border-ink-200 bg-white px-2 py-1 text-xs font-semibold text-ink-800 focus:outline-none focus:border-primary-500 focus:ring-0 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-500"
+    />
+    {error && <p className="text-red-500 text-xs">{error}</p>}
+  </div>
 
-const LoanAnalysis = ({ data }) => {
-  const loanRecord = data?.loanDetails?.[0];
-  const [savedLoanProduct, setSavedLoanProduct] = useState(null);
+);
+
+const SelectBox = ({ label, value, onChange, options, disabled }) => (
+  <div className="bg-ink-50 rounded-lg px-3 py-2">
+    <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-400 mb-1">
+      {label}
+    </label>
+    <select
+      value={value ?? ""}
+      onChange={onChange}
+      disabled={disabled}
+      className="w-full rounded-md border border-ink-200 bg-white px-2 py-1 text-xs font-semibold text-ink-800 focus:outline-none focus:border-primary-500 focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <option value="">Select</option>
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+  </div>
+);
+
+
+const LoanAnalysis = ({ data, maxLoanAmount, onSave }) => {
+  /* Cap for the product dropdown: only products whose principle_amount is
+     <= this value will be shown. Falls back to the requested loan amount. */
+  const loanAmountCap =
+    maxLoanAmount !== undefined && maxLoanAmount !== null
+      ? Number(maxLoanAmount)
+      : Number(data?.loanDetails?.[0]?.loan_amount ?? 0);
+
+  /* ---------- Loan Product Details ---------- */
+  const [loanProduct, setLoanProduct] = useState({
+    productType: data?.loanDetails?.[0]?.loan_type_id,
+    productName: data?.loanDetails?.[0]?.product_code ?? "N/A",
+    loanAmount: data?.loanDetails?.[0]?.loan_amount,
+    interestRate: data?.loanDetails?.[0]?.interest_rate,
+    tenure: data?.loanDetails?.[0]?.tenure,
+    repaymentFrequency: data?.loanDetails?.[0]?.repayment_frequency,
+    emiAmount: data?.loanDetails?.[0]?.emi_amount,
+    loginFee: data?.loanDetails?.[0]?.login_fee,
+    // gstLoginFee: data?.loanDetails?.[0]?.gst_login_fee,
+    gstLoginFee: round2(
+      (Number(data?.loanDetails?.[0]?.processing_fee) || 0) * 0.18,
+    ),
+    insuranceFee: data?.loanDetails?.[0]?.insurance_fee,
+    processingFee: data?.loanDetails?.[0]?.processing_fee,
+    purpose: data?.loanDetails?.[0]?.loan_purpose_id,
+    subPurpose: data?.loanDetails?.[0]?.loan_sub_purpose_id,
+  });
 
   /* ---------- Master lists ---------- */
   const [loanTypes, setLoanTypes] = useState([]);
   const [loanPurposes, setLoanPurposes] = useState([]);
   const [loanSubPurposes, setLoanSubPurposes] = useState([]);
   const [loanProducts, setLoanProducts] = useState([]);
-  const loanProduct =
-    savedLoanProduct?.source === loanRecord
-      ? savedLoanProduct?.value
-      : toLoanProduct(loanRecord, loanProducts);
+  const [repaymentSchedule, setRepaymentSchedule] = useState(null);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
+  const [scheduleError, setScheduleError] = useState("");
+  const [amountError, setAmountError] = useState("");
 
   const { authData } = useAuthData();
 
@@ -169,6 +185,20 @@ const LoanAnalysis = ({ data }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
 
+  // Load EMI schedule for the initially selected product (once products are available)
+  useEffect(() => {
+    if (!loanProducts.length) return;
+    const product = findProduct(loanProduct.productName);
+    if (!product) return;
+
+    fetchRepaymentSchedule(
+      product.product_id ?? product.id,
+      Number(loanProduct.loanAmount) || Number(product.principle_amount) || 0,
+      "display",
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loanProducts.length]);
+
   const findProduct = (value) =>
     loanProducts.find(
       (p) =>
@@ -189,36 +219,34 @@ const LoanAnalysis = ({ data }) => {
     setSaveError(null);
 
     const loanRecord = data?.loanDetails?.[0] ?? {};
-    const found = findProduct(editForm?.productName);
+    const found = findProduct(editForm.productName);
 
     const payload = {
       id: loanRecord.id ?? 0,
       customer_id: String(
         loanRecord.customer_id ??
-          data?.workflowNodes?.[0]?.customer_id ??
-          data?.personalKyc?.[0]?.customer_id ??
-          "",
+        data?.workflowNodes?.[0]?.customer_id ??
+        data?.personalKyc?.[0]?.customer_id ??
+        "",
       ),
       application_id: String(
         loanRecord.application_id ??
-          data?.workflowNodes?.[0]?.application_id ??
-          "",
+        data?.workflowNodes?.[0]?.application_id ??
+        "",
       ),
-      loan_type: Number(editForm?.productType ?? 0),
-      product_code: String(editForm?.productName ?? ""),
-      loan_amount: Number(editForm?.loanAmount ?? 0),
-      interest_rate: Number(editForm?.interestRate ?? 0),
-      tenure: String(editForm?.tenure ?? "0"),
-      processing_fee: Number(editForm?.processingFee ?? 0),
-      purpose_of_loan: Number(editForm?.purpose ?? 0),
-      sub_purpose_loan: Number(editForm?.subPurpose ?? 0),
-      login_fee: Number(editForm?.loginFee ?? 0),
-      gst_login_fee: Number(editForm?.gstLoginFee ?? 0),
-      repayment_frequency: String(editForm?.repaymentFrequency ?? ""),
-      emi_amount: Number(editForm?.emiAmount ?? 0),
-      insurance_fee: Number(editForm?.insuranceFee ?? 0),
-      is_insurance:
-        editForm?.hasInsurance === "true" || editForm?.hasInsurance === true,
+      loan_type: Number(editForm.productType ?? 0),
+      product_code: String(editForm.productName ?? ""),
+      loan_amount: Number(editForm.loanAmount ?? 0),
+      interest_rate: Number(editForm.interestRate ?? 0),
+      tenure: String(editForm.tenure ?? "0"),
+      processing_fee: Number(editForm.processingFee ?? 0),
+      purpose_of_loan: Number(editForm.purpose ?? 0),
+      sub_purpose_loan: Number(editForm.subPurpose ?? 0),
+      login_fee: Number(editForm.loginFee ?? 0),
+      gst_login_fee: Number(editForm.gstLoginFee ?? 0),
+      repayment_frequency: String(editForm.repaymentFrequency ?? ""),
+      emi_amount: Number(editForm.emiAmount ?? 0),
+      insurance_fee: Number(editForm.insuranceFee ?? 0),
       created_by: authData?.user_id,
       company_id: import.meta.env.VITE_COMPANY_ID,
       product_name: found?.product_name ?? import.meta.env.VITE_PRODUCT_NAME,
@@ -229,9 +257,11 @@ const LoanAnalysis = ({ data }) => {
     try {
       const response = await SaveLoanInfo(payload);
       if (response?.status) {
-        setSavedLoanProduct({ source: loanRecord, value: { ...editForm } });
+        setLoanProduct({ ...editForm });
         setIsEditing(false);
         toast.success(response.message || "Loan details saved successfully!");
+        //call customer details
+        onSave?.();
       } else {
         setSaveError(response?.message || "Unable to save loan details.");
       }
@@ -293,113 +323,136 @@ const LoanAnalysis = ({ data }) => {
       return;
     }
 
+    // lpf is a % → convert to ₹ on the sanctioned principal
+    const principal = Number(product.principle_amount) || 0;
+    const lpfPercent = Number(product.lpf) || 0;
+    const processingFee = round2((principal * lpfPercent) / 100);
+    const gstLoginFee = round2(processingFee * 0.18);
+
     setEditForm((prev) => ({
       ...prev,
       productName: product.product_id ?? product.id,
       loanAmount: product.principle_amount,
       interestRate: product.interest_rate,
       tenure: product.tenure_months,
-      processingFee: product.lpf,
+      processingFee,
+      gstLoginFee,
       insuranceFee: product.insurance_fee,
-      hasInsurance: Number(product.insurance_fee) > 0 ? "true" : "false",
     }));
+    // override
+    fetchRepaymentSchedule(product.product_id ?? product.id, principal, "edit");
   };
 
-  const handleHasInsuranceChange = (e) => {
-    setEditForm((prev) => ({
-      ...prev,
-      hasInsurance: e.target.checked ? "true" : "false",
-    }));
+  const handleLoanAmountBlur = (e) => {
+    const product = findProduct(editForm.productName);
+    if (!product) return;
+
+    fetchRepaymentSchedule(
+      product.product_id ?? product.id,
+      Number(e.target.value) || 0,
+      "edit",
+    );
   };
+
+  const fetchRepaymentSchedule = async (productId, loanAmount, target = "display") => {
+    if (!productId) return;
+    setScheduleLoading(true);
+    setScheduleError("");
+
+    if(loanAmount < amountProduct?.min_amount || loanAmount > amountProduct?.max_amount) {
+      setAmountError(`amount must be between ${formatNumber(amountProduct?.min_amount)} and ${formatNumber(amountProduct?.max_amount)}`)
+    } else {
+      setAmountError("")
+    }
+
+    try {
+      const response = await GetRepaymentSchedule({
+        product_id: productId,
+        loan_amount: loanAmount,
+      });
+
+      if (response?.status && response?.data) {
+        setRepaymentSchedule(response.data);
+
+        // Bind lpf, insurance, gst, emi from API response
+        const updates = {
+          processingFee: response.data.processing_fee_amount,
+          gstLoginFee: response.data.gst_amount,
+          insuranceFee: response.data.insurance_amount,
+          emiAmount: response.data.monthly_emi,
+        };
+
+        if (target === "edit") {
+          setEditForm((prev) => ({ ...prev, ...updates }));
+        } else {
+          setLoanProduct((prev) => ({ ...prev, ...updates }));
+        }
+      } else {
+        setRepaymentSchedule(null);
+        setScheduleError(response?.message || "Unable to load repayment schedule.");
+      }
+    } catch (error) {
+      setRepaymentSchedule(null);
+      setScheduleError(error?.message || "Failed to load repayment schedule.");
+    } finally {
+      setScheduleLoading(false);
+    }
+  };
+
 
   /* ---------- Derived options ---------- */
   const filteredProducts = useMemo(() => {
-    if (!editForm?.productType) return loanProducts;
-    return loanProducts.filter(
-      (p) => String(p.loan_type) === String(editForm?.productType),
-    );
-  }, [editForm?.productType, loanProducts]);
+    let list = loanProducts;
+
+    if (editForm.productType) {
+      list = list.filter(
+        (p) => String(p.loan_type) === String(editForm.productType),
+      );
+    }
+
+    // Only show products whose principle_amount is <= the loan amount cap.
+    if (loanAmountCap > 0) {
+      list = list.filter(
+        (p) => Number(p.principle_amount ?? 0) <= loanAmountCap,
+      );
+    }
+
+    // Keep the currently selected product visible even if it falls outside
+    // the cap (e.g. legacy/sanctioned data), otherwise the select would
+    // lose its value.
+    if (editForm.productName) {
+      const selected = findProduct(editForm.productName);
+      if (selected) {
+        const key = String(selected.product_id ?? selected.id);
+        const alreadyIncluded = list.some(
+          (p) => String(p.product_id ?? p.id) === key,
+        );
+        if (!alreadyIncluded) list = [selected, ...list];
+      }
+    }
+
+    return list;
+  }, [
+    editForm.productType,
+    editForm.productName,
+    loanProducts,
+    loanAmountCap,
+  ]);
 
   const filteredSubPurposes = useMemo(() => {
-    if (!editForm?.purpose) return [];
+    if (!editForm.purpose) return [];
     return loanSubPurposes.filter(
-      (s) => String(s.loan_purpose_id) === String(editForm?.purpose),
+      (s) => String(s.loan_purpose_id) === String(editForm.purpose),
     );
-  }, [editForm?.purpose, loanSubPurposes]);
+  }, [editForm.purpose, loanSubPurposes]);
 
-  /* ---------- Small primitives ---------- */
-  const StatBox = ({ label, value, accent }) => (
-    <div className="bg-ink-50 rounded-lg px-3 py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-400">
-        {label}
-      </p>
-      <p
-        className={`text-xs font-semibold mt-0.5 truncate ${accent || "text-ink-800"
-          }`}
-      >
-        {value}
-      </p>
-    </div>
-  );
+  const amountProduct = findProduct(editForm.productName);
+  const loanAmountLabel = amountProduct
+    ? `Amount ₹(${formatNumber(amountProduct.min_amount)}-${formatNumber(amountProduct.max_amount)})`
+    : "Amount (₹)";
 
-  const EditBox = ({ label, value, onChange, disabled }) => (
-    <div className="bg-ink-50 rounded-lg px-3 py-2">
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-400 mb-1">
-        {label}
-      </label>
-      <input
-        type="text"
-        value={value ?? ""}
-        onChange={onChange}
-        disabled={disabled}
-        className="w-full rounded-md border border-ink-200 bg-white px-2 py-1 text-xs font-semibold text-ink-800 focus:outline-none focus:border-primary-500 focus:ring-0 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-500"
-      />
-    </div>
-  );
-
-  const SelectBox = ({ label, value, onChange, options, disabled }) => (
-    <div className="bg-ink-50 rounded-lg px-3 py-2">
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-400 mb-1">
-        {label}
-      </label>
-      <select
-        value={value ?? ""}
-        onChange={onChange}
-        disabled={disabled}
-        className="w-full rounded-md border border-ink-200 bg-white px-2 py-1 text-xs font-semibold text-ink-800 focus:outline-none focus:border-primary-500 focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <option value="">Select</option>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-
-  const CheckBox = ({ label, checked, onChange, disabled }) => (
-    <div className="bg-ink-50 rounded-lg px-3 py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-400 mb-1">
-        {label}
-      </p>
-      <label className="inline-flex items-center gap-2 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={onChange}
-          disabled={disabled}
-          className="h-4 w-4 rounded border-ink-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
-        />
-        <span className="text-xs font-semibold text-ink-800">
-          {checked ? "Yes" : "No"}
-        </span>
-      </label>
-    </div>
-  );
-
-  /* Fields list keeps StatBox / EditBox / SelectBox / CheckBox pairs in sync.
-     Only productType, productName, purpose, subPurpose, and hasInsurance are editable. */
+  /* Fields list keeps StatBox / EditBox / SelectBox pairs in sync.
+     Only productType, productName, purpose, subPurpose are editable. */
   const productFields = [
     {
       key: "productType",
@@ -417,26 +470,21 @@ const LoanAnalysis = ({ data }) => {
         label: formatProductLabel(p),
       })),
       resolve: makeProductResolver(loanProducts),
-      disabled: !editForm?.productType,
+      disabled: !editForm.productType,
     },
     {
       key: "loanAmount",
       label: "Amount (₹)",
       accent: "text-primary-700 font-bold",
-      disabled: true,
+      // disabled: true,
     },
     { key: "interestRate", label: "Interest (%)", disabled: true },
     { key: "tenure", label: "Tenure (months)", disabled: true },
     { key: "repaymentFrequency", label: "Repayment Frequency", disabled: true },
     { key: "emiAmount", label: "EMI Amount", disabled: true },
     { key: "processingFee", label: "Processing Fee (₹)", disabled: true },
-    { key: "loginFee", label: "Login Fee (₹)", disabled: true },
-    { key: "gstLoginFee", label: "GST on Login Fee (18%)", disabled: true },
-    {
-      key: "hasInsurance",
-      label: "Has Insurance",
-      type: "checkbox",
-    },
+    // { key: "loginFee", label: "Login Fee (₹)", disabled: true },
+    { key: "gstLoginFee", label: "GST (18%)", disabled: true },
     { key: "insuranceFee", label: "Insurance Fee (₹)", disabled: true },
     {
       key: "purpose",
@@ -457,7 +505,7 @@ const LoanAnalysis = ({ data }) => {
         label: s.loan_sub_purpose,
       })),
       resolve: makeResolver(loanSubPurposes, "id", "loan_sub_purpose"),
-      disabled: !editForm?.purpose,
+      disabled: !editForm.purpose,
     },
   ];
 
@@ -465,9 +513,21 @@ const LoanAnalysis = ({ data }) => {
     if (key === "purpose") return handlePurposeChange;
     if (key === "productType") return handleProductTypeChange;
     if (key === "productName") return handleProductChange;
-    if (key === "hasInsurance") return handleHasInsuranceChange;
     return (e) => setEditForm({ ...editForm, [key]: e.target.value });
   };
+
+  const columns = useMemo(
+    () => [
+      { name: "Installment", selector: (row) => row.installment_no, sortable: true, width: "120px" },
+      { name: "Due Date", selector: (row) => row.due_date, format: (row) => formatDateStr(row?.due_date), sortable: true },
+      { name: "Opening Balance", selector: (row) => row.opening_balance, format: (row) => formatINR(row.opening_balance), right: true },
+      { name: "Principal", selector: (row) => row.principal, format: (row) => formatINR(row.principal), right: true },
+      { name: "Interest", selector: (row) => row.interest, format: (row) => formatINR(row.interest), right: true },
+      { name: "EMI", selector: (row) => row.emi_amount, format: (row) => formatINR(row.emi_amount), right: true },
+      { name: "Closing Balance", selector: (row) => row.closing_balance, format: (row) => formatINR(row.closing_balance), right: true },
+    ],
+    [],
+  );
 
   return (
     <>
@@ -541,17 +601,6 @@ const LoanAnalysis = ({ data }) => {
                 {productFields.map(
                   ({ key, label, accent, type, options, resolve, disabled }) => {
                     if (isEditing) {
-                      if (type === "checkbox") {
-                        return (
-                          <CheckBox
-                            key={key}
-                            label={label}
-                            checked={editForm[key] === "true"}
-                            disabled={isSaving}
-                            onChange={fieldOnChange(key)}
-                          />
-                        );
-                      }
                       if (type === "select") {
                         return (
                           <SelectBox
@@ -567,10 +616,12 @@ const LoanAnalysis = ({ data }) => {
                       return (
                         <EditBox
                           key={key}
-                          label={label}
+                          label={key === "loanAmount" ? loanAmountLabel : label}
                           value={editForm[key]}
                           disabled={disabled || isSaving}
                           onChange={fieldOnChange(key)}
+                          onBlur={handleLoanAmountBlur}
+                          error={key === "loanAmount" && amountError}
                         />
                       );
                     }
@@ -580,12 +631,8 @@ const LoanAnalysis = ({ data }) => {
                         label={label}
                         value={
                           resolve
-                            ? resolve(loanProduct?.[key])
-                            : key === "hasInsurance"
-                              ? loanProduct?.[key] === "true"
-                                ? "Yes"
-                                : "No"
-                              : loanProduct?.[key]
+                            ? resolve(loanProduct[key])
+                            : loanProduct[key]
                         }
                         accent={accent}
                       />
@@ -600,6 +647,78 @@ const LoanAnalysis = ({ data }) => {
             <p className="mt-3 text-xs text-rose-600">{saveError}</p>
           )}
         </div>
+      </div>
+
+      {/* ─── EMI Break-down ─────────────────────────────────────────── */}
+      <div className="mt-6 bg-white rounded-xl border border-ink-100 shadow-card">
+        <div className="flex flex-col gap-3 px-4 py-4 border-b border-ink-100">
+          <h3 className="text-lg font-semibold text-ink-900">EMI Break-down</h3>
+
+          {repaymentSchedule && (
+            <div className="rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+              <div className="flex flex-wrap gap-1">
+                <div className="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 transition-colors hover:bg-ink-50/60">
+                  <p className="text-[9px] font-medium uppercase tracking-wide text-ink-500">Monthly EMI</p>
+                  <p className="text-[13px] font-semibold tabular-nums leading-tight text-ink-900">
+                    {formatINR(repaymentSchedule.monthly_emi)}
+                  </p>
+                </div>
+
+                <div className="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 transition-colors hover:bg-ink-50/60">
+                  <p className="text-[9px] font-medium uppercase tracking-wide text-ink-500">Total Interest</p>
+                  <p className="text-[13px] font-semibold tabular-nums leading-tight text-ink-900">
+                    {formatINR(repaymentSchedule.total_interest)}
+                  </p>
+                </div>
+
+                <div className="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 transition-colors hover:bg-ink-50/60">
+                  <p className="text-[9px] font-medium uppercase tracking-wide text-ink-500">Total Disbursement</p>
+                  <p className="text-[13px] font-semibold tabular-nums leading-tight text-ink-900">
+                    {formatINR(repaymentSchedule.disbursement_amount)}
+                  </p>
+                </div>
+
+                <div className="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 transition-colors hover:bg-ink-50/60">
+                  <p className="text-[9px] font-medium uppercase tracking-wide text-ink-500">Total Repayment</p>
+                  <p className="text-[13px] font-semibold tabular-nums leading-tight text-ink-900">
+                    {formatINR(repaymentSchedule.total_repayment)}
+                  </p>
+                </div>
+
+                <div className="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 transition-colors hover:bg-ink-50/60">
+                  <p className="text-[9px] font-medium uppercase tracking-wide text-ink-500">Total Payable</p>
+                  <p className="text-[13px] font-semibold tabular-nums leading-tight text-ink-900">
+                    {formatINR(repaymentSchedule.total_payable)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DataTable
+          columns={columns}
+          data={repaymentSchedule?.schedule || []}
+          progressPending={scheduleLoading}
+          progressComponent={
+            <div className="py-6 text-sm text-ink-500">Loading schedule…</div>
+          }
+          paginationPerPage={12}
+          paginationRowsPerPageOptions={[12, 24, 36, 60]}
+          highlightOnHover
+          pointerOnHover
+          dense
+          responsive
+          striped
+          pagination
+          noDataComponent={
+            <div className="py-6 text-sm text-ink-500">
+              {scheduleError
+                ? <span className="text-red-600">{scheduleError}</span>
+                : "Select a loan product to view the EMI schedule."}
+            </div>
+          }
+        />
       </div>
     </>
   );

@@ -124,6 +124,16 @@ export const SaveLoanInfo = async (req) => {
     }
 }
 
+export const GetRepaymentSchedule = async (req) => {
+    try {
+        const response = await api.post("/Master/GetRepaymentSchedule", req);
+        return response.data;
+    } catch (error) {
+        console.error("GetRepaymentSchedule:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
 export const SaveOtherDocuments = async (req) => {
     try {
         const response = await api.post("/LOS/SaveDocumentDetails", req);
