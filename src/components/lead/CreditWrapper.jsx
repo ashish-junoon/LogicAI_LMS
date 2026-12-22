@@ -26,7 +26,7 @@ import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 
-const CreditWrapper = ({ customerDetails, onRefresh }) => {
+const CreditWrapper = ({ customerDetails, onRefresh, permision }) => {
   const [activeSection, setActiveSection] = useState("user");
   const [switchLoanProvier, setswitchLoanProvier] = useState(false);
   const [vendorList, setvendorList] = useState([]);

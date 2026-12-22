@@ -55,7 +55,7 @@ const CreditLeads = () => {
       const requestBody = {
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "5,8"
+        step_status: "5"
       };
 
       const response = await GetAllApplications(requestBody);

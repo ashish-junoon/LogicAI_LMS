@@ -21,6 +21,7 @@ const AllLoans = () => {
           to_date: "",
           page_number: 0,
           page_size: 0,
+          step_status: "",
           role_id : authData?.role_id,
           branch_id: 0,
         }

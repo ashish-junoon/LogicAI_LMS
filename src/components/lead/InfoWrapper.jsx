@@ -47,38 +47,6 @@ const InfoWrapper = ({ customerDetails, onRefresh, setCustomerDetails }) => {
     { id: "remarks", label: "Remarks History", icon: "PiBookOpenTextDuotone" },
   ];
 
-  //   const fetchCustomerDetails = async () => {
-  //   try {
-  //     setIsLoading(true);
-  //     const request = {
-  //       customer_id: customerId,
-  //       application_id: applicationId,
-  //       role: authData?.role,
-  //       created_by: authData?.user_id,
-  //     };
-  //     const response = await CustomerDetails(request);
-  //     if (response.status) {
-  //       setCustomerDetails(response.data);
-  //       const verificationComplete = areAllVerificationFlagsComplete(
-  //         response.data?.workflowNodes?.[0],
-  //       );
-  //       const workflow = response.data?.workflowNodes?.[0] ?? {};
-  //       // setIsVerificationComplete(verificationComplete);
-  //       setIsAggregatorFetched(
-  //         isWorkflowFlagTrue(workflow.is_aggregator_fetched),
-  //       );
-  //       setIsBsaFetched(isWorkflowFlagTrue(workflow.is_bsa_fetched));
-  //       setIsDocumentVerified(
-  //         isWorkflowFlagTrue(workflow.is_document_verified),
-  //       );
-  //       setTab(getNextWorkflowTab(workflow));
-  //     }
-  //   } catch (error) {
-  //     showValidationError(error);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const renderSection = () => {
     switch (activeSection) {
@@ -97,6 +65,7 @@ const InfoWrapper = ({ customerDetails, onRefresh, setCustomerDetails }) => {
             loanData={customerDetails?.loanDetails?.[0]}
             data={customerDetails}
             applicationId={customerDetails?.loanDetails?.[0]?.application_id}
+            permission={false}
           />
         );
       case "documents":

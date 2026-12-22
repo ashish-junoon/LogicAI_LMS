@@ -106,7 +106,7 @@ const toLoanProduct = (loanData = {}, products = []) => {
   };
 };
 
-const LoanAnalysis = ({ data }) => {
+const LoanAnalysis = ({ data, permission }) => {
   const loanRecord = data?.loanDetails?.[0];
   const [savedLoanProduct, setSavedLoanProduct] = useState(null);
 
@@ -490,7 +490,7 @@ const LoanAnalysis = ({ data }) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {permission && <div className="flex items-center gap-2 shrink-0">
             {isEditing ? (
               <>
                 <button
@@ -521,7 +521,7 @@ const LoanAnalysis = ({ data }) => {
                 Edit
               </button>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Body */}
