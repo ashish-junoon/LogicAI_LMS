@@ -297,3 +297,29 @@ export const LeadStatusBadge = ({ status }) => (
   </span>
 );
 
+export function formatDateStr(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date)) return "—";
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+
+export const formatINR = (n) =>
+  `₹${(Number(n) || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  })}`;
+
+  export function formatNumber(num) {
+  if (num === null || num === undefined || isNaN(num)) return "";
+  const n = Number(num);
+  const abs = Math.abs(n);
+
+  if (abs >= 1e7) return (n / 1e7).toFixed(2).replace(/\.00$/, "") + "Cr";
+  if (abs >= 1e5) return (n / 1e5).toFixed(2).replace(/\.00$/, "") + "L";
+  if (abs >= 1e3) return (n / 1e3).toFixed(2).replace(/\.00$/, "") + "K";
+  return String(n);
+}
