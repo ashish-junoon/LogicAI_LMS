@@ -191,7 +191,7 @@ const CustomerProfile = ({selectedProductsName, dateData}) => {
             <SkeletonLoader />
           )}
         </Panel> */}
-        <LoanSizeChart selectedProductsName={selectedProductsName} type="pie" />
+        <LoanSizeChart dateData={dateData} selectedProductsName={selectedProductsName} type="pie" />
       </div>
 
       {!isLoading?.loading4 ? (

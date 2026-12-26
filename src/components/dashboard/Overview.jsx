@@ -16,6 +16,7 @@ import LoanVolumeBarchart from "./overview/LoanVolumeBarchart";
 
 const Overview = ({ selectedProductsName, dateData }) => {
   const [mainData, setMainData] = useState({});
+  const [totalLoans, setTotalLoans] = useState("");
   const [overViewDescription, setOverViewDescription] = useState({});
 
   const [isLoading, setIsLoading] = useState({
@@ -103,9 +104,9 @@ const Overview = ({ selectedProductsName, dateData }) => {
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
           <KpiCard
             label="Total Loans"
-            value={mainData?.total_loans?.toLocaleString()}
+            value={totalLoans?.toLocaleString() || mainData?.total_loans?.toLocaleString()}
             // sub={`${mainData?.unique_customers?.toLocaleString()} unique customers`}
-            sub={`${mainData?.total_loans?.toLocaleString()} loans by customers`}
+            sub={`${totalLoans?.toLocaleString()} loans by customers`}
             type={1}
           />
           <KpiCard
@@ -234,14 +235,14 @@ const Overview = ({ selectedProductsName, dateData }) => {
 
       {/* Charts row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <LoanStatusPiechart selectedProductsName={selectedProductsName} />
-        <DisbursmentBarchart selectedProductsName={selectedProductsName} />
+        <LoanStatusPiechart setTotalLoans={setTotalLoans} dateData={dateData} selectedProductsName={selectedProductsName} />
+        <DisbursmentBarchart dateData={dateData} selectedProductsName={selectedProductsName} />
       </div>
 
       {/* Charts row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <LoanSizeBarchart selectedProductsName={selectedProductsName} />
-        <LoanVolumeBarchart selectedProductsName={selectedProductsName} />
+        <LoanSizeBarchart dateData={dateData} selectedProductsName={selectedProductsName} />
+        <LoanVolumeBarchart dateData={dateData} selectedProductsName={selectedProductsName} />
       </div>
     </div>
   );
