@@ -4,17 +4,18 @@ import NPABySectorChart from "./sectors/NPABySectorChart";
 import SectorMonthlyLoanCountChart from "./sectors/SectorMonthlyLoanCount";
 import HouseTypeSplitChart from "./sectors/HouseTypeSplitChart";
 
-const SectorsGeography = ({ selectedProductsName }) => {
+const SectorsGeography = ({ selectedProductsName, dateData }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <DisbursementsByStateChart selectedProductsName={selectedProductsName} />
-        <NPABySectorChart selectedProductsName={selectedProductsName} />
+        <DisbursementsByStateChart dateData={dateData} selectedProductsName={selectedProductsName} />
+        {/* <NPABySectorChart dateData={dateData} selectedProductsName={selectedProductsName} /> */}
+        <SectorMonthlyLoanCountChart dateData={dateData} selectedProductsName={selectedProductsName} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <SectorMonthlyLoanCountChart selectedProductsName={selectedProductsName} />
-        <HouseTypeSplitChart selectedProductsName={selectedProductsName} />
+        {/* <SectorMonthlyLoanCountChart dateData={dateData} selectedProductsName={selectedProductsName} /> */}
+        <HouseTypeSplitChart dateData={dateData} selectedProductsName={selectedProductsName} />
       </div>
     </div>
   );

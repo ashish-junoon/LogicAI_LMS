@@ -395,7 +395,7 @@ const Profile = () => {
               </p>
 
               <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-                {user?.full_name || "User"}
+                {user?.full_name || "-"}
               </h2>
 
               <p className="mt-1 text-sm text-white/70">
@@ -405,12 +405,12 @@ const Profile = () => {
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
                   <RiShieldUserLine />
-                  {user?.role || "User"}
+                  {user?.role || "-"}
                 </span>
 
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
                   <RiBuilding2Line />
-                  {user?.branch_name || "Branch"}
+                  {user?.branch_name || "-"}
                 </span>
               </div>
             </div>

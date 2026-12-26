@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-
+import { RiFilter3Line } from "react-icons/ri";
 import Overview from "../../components/dashboard/Overview";
 import PortfolioHealth from "../../components/dashboard/PortfolioHealth";
 import SectorsGeography from "../../components/dashboard/SectorsGeography";
@@ -11,6 +11,7 @@ import { Overview_MainAPI } from "../../api/dashboard";
 import Icon from "../../components/utils/Icon";
 import MultiCheckboxSelect from "../../components/fields/MultiCheckboxSelect";
 import { toast } from "react-toastify";
+import DateInput from "../../components/fields/DateInput";
 
 // NOTE: this redesign assumes 'Inter' (sans) and 'IBM Plex Mono' (tabular
 // data / KPI figures) are available — add once, globally, e.g. in index.html:
@@ -25,8 +26,10 @@ const productOptions = [
   { label: "PaisaUdhar", value: "PU" },
   { label: "EarlyWages", value: "EW" },
   { label: "Instapaise", value: "IP" },
-  { label: "Refyne Term Loan", value: "RFT" },
-  { label: "Refyne Retail OD", value: "RFR" },
+  { label: "SOD", value: "RFT" },
+  // { label: "Refyne Term Loan", value: "RFT" },
+  { label: "Salary Care", value: "RFR" },
+  // { label: "Refyne Retail OD", value: "RFR" },
   { label: "MSME", value: "MSME" },
   { label: "SME", value: "SME" },
   { label: "JLG", value: "JLG" },
@@ -35,20 +38,36 @@ const productOptions = [
 const Dashboard2 = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [mainData, setMainData] = useState({});
+  const [showFilters, setShowFilters] = useState(false);
+  const [dateData, setDateData] = useState({from_date: "", to_date: ""});
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState(
+    productOptions.map((p) => p.value),
+  );  
+
+  const today = new Date().toISOString().split("T")[0];
   const [selectedProducts, setSelectedProducts] = useState(
     productOptions?.map((p) => p.value),
   );
+
   // const formattedSelectedProducts = selectedProducts?.join(",") || "ALL";
-  const formattedSelectedProducts =  selectedProducts?.length === productOptions?.length
+  // const formattedSelectedProducts =
+  //   selectedProducts?.length === productOptions?.length
+  //     ? "ALL"
+  //     : selectedProducts?.join(",");
+
+  const formattedSelectedProducts =
+  selectedProduct.length === productOptions.length
     ? "ALL"
-    : selectedProducts?.join(",");
+    : selectedProduct.join(",");
 
   // =========================================================
   // TABS
   // =========================================================
   const tabs = [
     { id: "overview", label: "Overview", icon: "MdSpaceDashboard" },
-    { id: "portfolio", label: "Portfolio Health", icon: "MdAccountBalance" },
+    // { id: "portfolio", label: "Portfolio Health", icon: "MdAccountBalance" },
     { id: "sectors", label: "Sectors & Geography", icon: "MdPublic" },
     { id: "customers", label: "Customer Profile", icon: "users" },
     // { id: "collection", label: "Collection", icon: "book" },
@@ -63,36 +82,38 @@ const Dashboard2 = () => {
         return (
           <Overview
             mainData={mainData}
+            dateData={dateData}
             selectedProductsName={formattedSelectedProducts}
           />
         );
       case "portfolio":
         return (
-          <PortfolioHealth selectedProductsName={formattedSelectedProducts} />
+          <PortfolioHealth dateData={dateData} selectedProductsName={formattedSelectedProducts} />
         );
       case "sectors":
         return (
-          <SectorsGeography selectedProductsName={formattedSelectedProducts} />
+          <SectorsGeography dateData={dateData} selectedProductsName={formattedSelectedProducts} />
         );
       case "team":
         return (
-          <TeamPerformance selectedProductsName={formattedSelectedProducts} />
+          <TeamPerformance dateData={dateData} selectedProductsName={formattedSelectedProducts} />
         );
       case "customers":
         return (
-          <CustomerProfile selectedProductsName={formattedSelectedProducts} />
+          <CustomerProfile dateData={dateData} selectedProductsName={formattedSelectedProducts} />
         );
       case "collection":
-        return <Collection selectedProductsName={formattedSelectedProducts} />;
+        return <Collection dateData={dateData} selectedProductsName={formattedSelectedProducts} />;
       default:
         return (
           <Overview
             mainData={mainData}
+            dateData={dateData}
             selectedProductsName={formattedSelectedProducts}
           />
         );
     }
-  }, [activeTab, mainData, formattedSelectedProducts]);
+  }, [activeTab, mainData, formattedSelectedProducts, dateData.from_date, dateData.to_date]);
 
   // =========================================================
   // API
@@ -214,7 +235,7 @@ const Dashboard2 = () => {
           </div>
 
           {/* Product filter */}
-          <div className="hidden sm:block w-52.5 shrink-0 py-2">
+          {/* <div className="hidden sm:block w-52.5 shrink-0 py-2">
             <MultiCheckboxSelect
               label=""
               name="products"
@@ -224,15 +245,118 @@ const Dashboard2 = () => {
               value={selectedProducts}
               onChange={(e) => {
                 // check for empty selection
-                if(e.target.value?.length === 0) return toast.info('There must be atleast one product selected')
-                setSelectedProducts(e.target.value)
+                if (e.target.value?.length === 0)
+                  return toast.info(
+                    "There must be atleast one product selected",
+                  );
+                setSelectedProducts(e.target.value);
               }}
             />
+          </div> */}
+
+          {/* Filter Button */}
+          <div className="relative shrink-0 py-2">
+            <button
+              type="button"
+              onClick={() => setShowFilters((prev) => !prev)}
+              className="flex items-center justify-center gap-2 h-10 px-4 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+            >
+              <RiFilter3Line size={18} />
+              <span className="text-sm font-medium">Filters</span>
+            </button>
+
+            {/* Filter Popup */}
+            {showFilters && (
+              <>
+                <div
+                  className="fixed inset-0 z-20"
+                  onClick={() => setShowFilters(false)}
+                />
+
+                <div className="absolute right-0 top-full mt-2 z-30 w-[300px] sm:w-[340px] bg-white rounded-xl border border-gray-200 shadow-xl p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-sm font-semibold text-gray-800">
+                      Filter Dashboard
+                    </h3>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowFilters(false)}
+                      className="text-gray-400 hover:text-gray-700 text-lg cursor-pointer"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <DateInput
+                      label="From Date"
+                      name="fromDate"
+                      value={fromDate}
+                      max={toDate || today}
+                      onChange={(value) =>
+                        setFromDate(value?.target?.value ?? value)
+                      }
+                    />
+
+                    <DateInput
+                      label="To Date"
+                      name="toDate"
+                      value={toDate}
+                      min={fromDate}
+                      max={today}
+                      onChange={(value) =>
+                        setToDate(value?.target?.value ?? value)
+                      }
+                    />
+
+                    <MultiCheckboxSelect
+                      label="Select Products"
+                      name="products"
+                      id="products"
+                      placeholder="Select Products"
+                      options={productOptions}
+                      value={selectedProduct}
+                      onChange={(e) => {
+                        if (e.target.value?.length === 0) {
+                          return toast.info(
+                            "At least one product must be selected",
+                          );
+                        }
+                        setSelectedProduct(e.target.value);
+                      }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 mt-5 pt-4 border-t border-gray-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFromDate("");
+                        setToDate("");
+                        setSelectedProduct(productOptions.map((p) => p.value));
+                      }}
+                      className="text-sm font-medium text-gray-500 hover:text-gray-800 cursor-pointer"
+                    >
+                      Reset
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {setShowFilters(false), setDateData({from_date: fromDate, to_date: toDate})}}
+                      className="px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 cursor-pointer"
+                    >
+                      Apply Filters
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
         {/* Mobile filter */}
-        <div className="px-4 pb-3 sm:hidden">
+        {/* <div className="px-4 pb-3 sm:hidden">
           <MultiCheckboxSelect
             label=""
             name="products-mobile"
@@ -240,13 +364,14 @@ const Dashboard2 = () => {
             placeholder="All Products"
             options={productOptions}
             value={selectedProducts}
-            onChange={(e) =>  {
-                // check for empty selection
-                if(e.target.value?.length === 0) return toast.info('There must be atleast one product selected')
-                setSelectedProducts(e.target.value)
-              }}
+            onChange={(e) => {
+              // check for empty selection
+              if (e.target.value?.length === 0)
+                return toast.info("There must be atleast one product selected");
+              setSelectedProducts(e.target.value);
+            }}
           />
-        </div>
+        </div> */}
       </div>
 
       {/* =====================================================

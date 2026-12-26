@@ -5,7 +5,7 @@ import SkeletonLoader from "../../utils/SkeletonLoader";
 import { SectorGeographic_HouseTypeSplitAPI } from "../../../api/dashboard";
 import { toast } from "react-toastify";
 
-const HouseTypeSplitChart = memo(({ selectedProductsName }) => {
+const HouseTypeSplitChart = memo(({ selectedProductsName, dateData }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [houseChartData, sethouseChartData] = useState({});
 
@@ -25,8 +25,8 @@ const HouseTypeSplitChart = memo(({ selectedProductsName }) => {
     setIsLoading(true);
     try {
       const req = {
-        from_date: "",
-        to_date: "",
+        from_date: dateData?.from_date,
+        to_date: dateData?.to_date,
         product_code: selectedProductsName,
       };
       const response = await SectorGeographic_HouseTypeSplitAPI(req);
@@ -44,7 +44,7 @@ const HouseTypeSplitChart = memo(({ selectedProductsName }) => {
 
   useEffect(() => {
     fetchSectorGeographic_HouseTypeSplit();
-  }, [selectedProductsName]);
+  }, [selectedProductsName, dateData.from_date, dateData.to_date]);
 
   return (
     <Panel title="House Type Split" sub="Owned vs Rented borrowers">

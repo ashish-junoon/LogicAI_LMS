@@ -42,8 +42,10 @@ const LoanStatusPiechart = memo(({ selectedProductsName }) => {
                 product_code: selectedProductsName,
             };
             const response = await Overview_LoanStatusDistributionAPI(req);
+            const transformedData = response?.data?.filter((data)=> data.loan_status != "NPA")
             if (response.status) {
-                setloanStatusDistribution(response.data);
+                // setloanStatusDistribution(response.data);
+                setloanStatusDistribution(transformedData);
             } else {
                 // console.info(response.message || "Something went wrong!");
                 console.log(response?.message + " error in Overview_LoanStatusDistributionAPI")

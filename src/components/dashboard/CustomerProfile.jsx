@@ -11,7 +11,7 @@ import { toast } from "react-toastify";
 import SkeletonLoader from "../utils/SkeletonLoader";
 import LoanSizeChart from "./overview/LoanSizeChart";
 
-const CustomerProfile = ({selectedProductsName}) => {
+const CustomerProfile = ({selectedProductsName, dateData}) => {
   const [CustomerProfileAnalysis, setCustomerProfileAnalysis] = useState({});
   const [csDistribution, setcsDistribution] = useState([]);
   const [LoanSizeDistribution, setLoanSizeDistribution] = useState([]);
@@ -51,7 +51,7 @@ const CustomerProfile = ({selectedProductsName}) => {
   const fetchCustomerProfileAnalysis = async () => {
     setIsLoading((prev) => ({ ...prev, loading1: true }));
     try {
-      const req = { from_date: "", to_date: "", product_code: selectedProductsName };
+      const req = { from_date: dateData.from_date, to_date: dateData.to_date, product_code: selectedProductsName };
       const response = await CustomerProfileAnalysisAPI(req);
       if (response.status) {
         setCustomerProfileAnalysis(response.data);
@@ -68,7 +68,7 @@ const CustomerProfile = ({selectedProductsName}) => {
   const fetchCreditScoreDistribution = async () => {
     setIsLoading((prev) => ({ ...prev, loading2: true }));
     try {
-      const req = { from_date: "", to_date: "", product_code: selectedProductsName };
+      const req = { from_date: dateData.from_date, to_date: dateData.to_date, product_code: selectedProductsName };
       const response = await PortfolioHealth_CreditScoreDistributionAPI(req);
       if (response.status) {
         setcsDistribution(response.data);
@@ -85,7 +85,7 @@ const CustomerProfile = ({selectedProductsName}) => {
   const fetchCustomerProfile_LoanSizeDistribution = async () => {
     setIsLoading((prev) => ({ ...prev, loading3: true }));
     try {
-      const req = { from_date: "", to_date: "", product_code: selectedProductsName };
+      const req = { from_date: dateData.from_date, to_date: dateData.to_date, product_code: selectedProductsName };
       const response = await CustomerProfile_LoanSizeDistributionAPI(req);
       if (response.status) {
         setLoanSizeDistribution(response.data);
@@ -102,7 +102,7 @@ const CustomerProfile = ({selectedProductsName}) => {
   const fetchCustomerProfile_Description = async () => {
     setIsLoading((prev) => ({ ...prev, loading4: true }));
     try {
-      const req = { from_date: "", to_date: "", product_code: selectedProductsName };
+      const req = { from_date: dateData.from_date, to_date: dateData.to_date, product_code: selectedProductsName };
       const response = await CustomerProfile_DescriptionAPI(req);
       if (response.status) {
         setprofileDescription(response.data);
@@ -121,7 +121,7 @@ const CustomerProfile = ({selectedProductsName}) => {
     fetchCreditScoreDistribution();
     fetchCustomerProfile_LoanSizeDistribution();
     fetchCustomerProfile_Description();
-  }, [selectedProductsName]);
+  }, [selectedProductsName, dateData.from_date, dateData.to_date]);
 
   return (
     <div className="space-y-6">

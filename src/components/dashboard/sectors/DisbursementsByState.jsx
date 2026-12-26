@@ -6,7 +6,7 @@ import { fmtCr } from "../utils";
 import { SectorGeographic_DisbursementsbyStateAPI } from "../../../api/dashboard";
 import { toast } from "react-toastify";
 
-const DisbursementsByStateChart = memo(({ selectedProductsName }) => {
+const DisbursementsByStateChart = memo(({ selectedProductsName, dateData }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [disbursementsbyState, setDisbursementsbyState] = useState([]);
 
@@ -31,8 +31,8 @@ const DisbursementsByStateChart = memo(({ selectedProductsName }) => {
     setIsLoading(true);
     try {
       const req = {
-        from_date: "",
-        to_date: "",
+        from_date: dateData?.from_date,
+        to_date: dateData?.to_date,
         product_code: selectedProductsName,
       };
       const response = await SectorGeographic_DisbursementsbyStateAPI(req);
@@ -50,7 +50,7 @@ const DisbursementsByStateChart = memo(({ selectedProductsName }) => {
 
   useEffect(() => {
     fetchDisbursementsbyState();
-  }, [selectedProductsName]);
+  }, [selectedProductsName, dateData.to_date, dateData.from_date]);
 
   return (
     <Panel title="Disbursements by State" sub="Total loan amount (₹)">
