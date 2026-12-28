@@ -23,7 +23,7 @@ const productOptions = [
   // { label: "STPL", value: "Insta Paisa" },
   { label: "STPL", value: "STPL" },
   { label: "SOD", value: "SOD" },
-  { label: "SME", value: "SME" },
+  // { label: "SME", value: "SME" },
   // { label: "Refyne", value: "REFYNE" },
   // { label: "SOD", value: "RFT" },
   // { label: "Salary Care", value: "RFR" },
@@ -180,7 +180,7 @@ const BulkImport = () => {
             <DateInput
               label="Start Date"
               placeholder={"YYYY-MM"}
-              type={"month"}
+              // type={"month"}
               name="startDate"
               value={formik.values.startDate}
               onChange={(value) =>
@@ -195,7 +195,7 @@ const BulkImport = () => {
             <DateInput
               label="End Date"
               name="endDate"
-              type={"month"}
+              // type={"month"}
               value={formik.values.endDate}
               onChange={(value) =>
                 formik.setFieldValue("endDate", value?.target?.value ?? value)
