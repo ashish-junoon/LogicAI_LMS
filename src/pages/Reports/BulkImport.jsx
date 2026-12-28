@@ -19,6 +19,8 @@ const productOptions = [
   // { label: "PaisaUdhar", value: "Paisa Udhar" },
   // { label: "EarlyWages", value: "EarlyWages" },
   // { label: "Instapaise", value: "Insta Paisa" },
+  // { label: "STPL", value: "Paisa Udhar" },
+  // { label: "STPL", value: "Insta Paisa" },
   { label: "STPL", value: "STPL" },
   { label: "SOD", value: "SOD" },
   { label: "SME", value: "SME" },
@@ -64,7 +66,7 @@ const validationSchema = Yup.object({
         maxDate.setFullYear(maxDate.getFullYear() + 1);
 
         return endDate <= maxDate;
-      }
+      },
     ),
 });
 
@@ -72,8 +74,8 @@ const BulkImport = () => {
   const formik = useFormik({
     initialValues: {
       product: "",
-      startDate: "",
-      endDate: "",
+      startDate: "2026-01",
+      endDate: "2026-12",
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -86,10 +88,26 @@ const BulkImport = () => {
           page_size: 0,
         };
 
-        const response = await GetImportedData(payload);
-        const excelData = response?.data;
+        let excelData = [];
 
-        if (!excelData || !excelData.length) {
+        if (values.product === "STPL") {
+          const [p1, p2, p3] = await Promise.all([
+            GetImportedData({ ...payload, product_name: "Paisa Udhar" }),
+            GetImportedData({ ...payload, product_name: "EarlyWages" }),
+            GetImportedData({ ...payload, product_name: "Insta Paisa" }),
+          ]);
+
+          excelData = [
+            ...(p1?.data || []),
+            ...(p2?.data || []),
+            ...(p3?.data || []),
+          ];
+        } else {
+          const response = await GetImportedData(payload);
+          excelData = response?.data || [];
+        }
+
+        if (!excelData.length) {
           toast.info("No data available to export");
           return;
         }
