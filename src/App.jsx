@@ -13,7 +13,7 @@ import AllLoans from "./pages/loan/AllLoans";
 import AdvanceEMI from "./pages/emi/AdvanceEMI";
 import EMIDetails from "./pages/emi/EMIDetails";
 import DisbursementList from "./pages/loan/DisbursementList";
-import Dashboard2 from "./pages/main/Dashboard2";
+import Dashboard from "./pages/main/Dashboard";
 
 import NewLeads from "./pages/leads/NewLeads";
 import LeadDetails from "./pages/leads/LeadDetails";
@@ -76,6 +76,7 @@ import PaymentModeMaster from "./pages/master/PaymentModeMaster";
 import LoanInfo from "./components/forms/LoanInfo";
 import RoleWisePagePermission from "./pages/admin/RoleWisePagePermission";
 import BulkImport from "./pages/Reports/BulkImport";
+import DashboardBK from "./pages/main/Dashboard2";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -177,6 +178,7 @@ const routeComponents = {
   "/product-leads-detail": LeadDetailsOther,
 
   //Reports
+  "/reports/import-report": BulkImport,
   "/reports/export-report": BulkImport
 };
 
@@ -278,7 +280,8 @@ const accessiblePaths = Object.keys(routeComponents).filter((path) => {
                   page?.is_active !== false
                 );
               }) ? (
-              <Dashboard2 />
+              // <Dashboard />
+              <DashboardBK />
             ) : (
               <AccessDenied />
             )

@@ -16,10 +16,12 @@ import Loader from "../../components/utils/Loader";
 // ];
 
 const productOptions = [
-  { label: "PaisaUdhar", value: "Paisa Udhar" },
-  { label: "EarlyWages", value: "EarlyWages" },
-  { label: "Instapaise", value: "Insta Paisa" },
+  // { label: "PaisaUdhar", value: "Paisa Udhar" },
+  // { label: "EarlyWages", value: "EarlyWages" },
+  // { label: "Instapaise", value: "Insta Paisa" },
+  { label: "STPL", value: "STPL" },
   { label: "SOD", value: "SOD" },
+  { label: "SME", value: "SME" },
   // { label: "Refyne", value: "REFYNE" },
   // { label: "SOD", value: "RFT" },
   // { label: "Salary Care", value: "RFR" },
@@ -28,15 +30,42 @@ const productOptions = [
   // { label: "JLG", value: "JLG" },
 ];
 
+// const validationSchema = Yup.object({
+//   product: Yup.string().required("Please select a product"),
+//   startDate: Yup.date()
+//     .required("Start date is required")
+//     .typeError("Invalid start date"),
+//   endDate: Yup.date()
+//     .required("End date is required")
+//     .typeError("Invalid end date")
+//     .min(Yup.ref("startDate"), "End date must be after start date"),
+// });
+
 const validationSchema = Yup.object({
   product: Yup.string().required("Please select a product"),
+
   startDate: Yup.date()
     .required("Start date is required")
     .typeError("Invalid start date"),
+
   endDate: Yup.date()
     .required("End date is required")
     .typeError("Invalid end date")
-    .min(Yup.ref("startDate"), "End date must be after start date"),
+    .min(Yup.ref("startDate"), "End date must be after start date")
+    .test(
+      "max-12-months",
+      "Date range cannot exceed 12 months",
+      function (endDate) {
+        const { startDate } = this.parent;
+
+        if (!startDate || !endDate) return true;
+
+        const maxDate = new Date(startDate);
+        maxDate.setFullYear(maxDate.getFullYear() + 1);
+
+        return endDate <= maxDate;
+      }
+    ),
 });
 
 const BulkImport = () => {
@@ -132,6 +161,8 @@ const BulkImport = () => {
 
             <DateInput
               label="Start Date"
+              placeholder={"YYYY-MM"}
+              type={"month"}
               name="startDate"
               value={formik.values.startDate}
               onChange={(value) =>
@@ -146,6 +177,7 @@ const BulkImport = () => {
             <DateInput
               label="End Date"
               name="endDate"
+              type={"month"}
               value={formik.values.endDate}
               onChange={(value) =>
                 formik.setFieldValue("endDate", value?.target?.value ?? value)

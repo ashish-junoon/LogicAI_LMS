@@ -13,7 +13,8 @@ const DateInput = ({
   disabled,
   max,
   min,
-  error
+  error,
+  type,
 }) => {
   const [selectedDate, setSelectedDate] = useState(value || "");
   const inputRef = useRef(null);
@@ -71,7 +72,7 @@ const DateInput = ({
         </div>
         <input
           ref={inputRef}
-          type="date"
+          type={type ? type : "date"}
           name={name}
           id={id}
           placeholder={placeholder}

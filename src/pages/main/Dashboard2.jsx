@@ -12,11 +12,7 @@ import Icon from "../../components/utils/Icon";
 import MultiCheckboxSelect from "../../components/fields/MultiCheckboxSelect";
 import { toast } from "react-toastify";
 import DateInput from "../../components/fields/DateInput";
-
-// NOTE: this redesign assumes 'Inter' (sans) and 'IBM Plex Mono' (tabular
-// data / KPI figures) are available — add once, globally, e.g. in index.html:
-// <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-// Both fall back to system fonts cleanly if omitted.
+import OverviewBK from "../../components/dashboard/OverviewBK";
 
 // =========================================================
 // PRODUCT OPTIONS
@@ -36,32 +32,144 @@ const productOptions = [
   { label: "JLG", value: "JLG" },
 ];
 
-const Dashboard2 = () => {
+const monthlyData = [
+  {
+    year: "2026",
+    month: "Jan",
+    loan: 72631,
+    disbursed: 41.25,
+    collected: 38.685,
+    pos: 95.375,
+  },
+  {
+    year: "2026",
+    month: "Feb",
+    loan: 82088,
+    disbursed: 33.64,
+    collected: 34.136,
+    pos: 95.803,
+  },
+  {
+    year: "2026",
+    month: "Mar",
+    loan: 49824,
+    disbursed: 33.87,
+    collected: 44.526,
+    pos: 86.017,
+  },
+  {
+    year: "2026",
+    month: "Apr",
+    loan: 48327,
+    disbursed: 37.96,
+    collected: 41.498,
+    pos: 83.11,
+  },
+  {
+    year: "2026",
+    month: "May",
+    loan: 50299,
+    disbursed: 37.77,
+    collected: 37.699,
+    pos: 84.13,
+  },
+  {
+    year: "2026",
+    month: "Jun",
+    loan: 49776,
+    disbursed: 34.59,
+    collected: 40.941,
+    pos: 79.29,
+  },
+  {
+    year: "2026",
+    month: "Jul",
+    loan: 114958,
+    disbursed: 35.78,
+    collected: 35.306,
+    pos: 80.77,
+  },
+  {
+    year: "2026",
+    month: "Aug",
+    loan: 116567,
+    disbursed: 33.14,
+    collected: 33.38,
+    pos: 81.58,
+  },
+  {
+    year: "2026",
+    month: "Sep",
+    loan: 104073,
+    disbursed: 27.78,
+    collected: 29.601,
+    pos: 80.69,
+  },
+  {
+    year: "2026",
+    month: "Oct",
+    loan: 89354,
+    disbursed: 25.96,
+    collected: 30.01,
+    pos: 77.55,
+  },
+  {
+    year: "2026",
+    month: "Nov",
+    loan: 82198,
+    disbursed: 26.07,
+    collected: 22.423,
+    pos: 82.9,
+  },
+  {
+    year: "2026",
+    month: "Dec",
+    loan: 79029,
+    disbursed: 21.37,
+    collected: 21.8294,
+    pos: 83.1,
+  },
+];
+
+const monthOptions = monthlyData.map((item) => ({
+  label: item.month,
+  value: item.month,
+}));
+
+const DashboardBK = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [mainData, setMainData] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-  const [dateData, setDateData] = useState({from_date: "", to_date: ""});
+  const [dateData, setDateData] = useState({ from_date: "", to_date: "" });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(
     productOptions.map((p) => p.value),
-  );  
-
-  const today = new Date().toISOString().split("T")[0];
-  const [selectedProducts, setSelectedProducts] = useState(
-    productOptions?.map((p) => p.value),
   );
 
-  // const formattedSelectedProducts = selectedProducts?.join(",") || "ALL";
-  // const formattedSelectedProducts =
-  //   selectedProducts?.length === productOptions?.length
-  //     ? "ALL"
-  //     : selectedProducts?.join(",");
+  const today = new Date().toISOString().split("T")[0];
+
+  const allMonths = monthlyData.map((item) => item.month);
+
+  const [selectedMonths, setSelectedMonths] = useState(allMonths);
+  const [appliedMonths, setAppliedMonths] = useState(allMonths);
+
+  const filteredMonthlyData = monthlyData.filter((item) =>
+    appliedMonths.includes(item.month),
+  );
+  const [filteredData, setfilteredData] = useState(filteredMonthlyData);
+
+  const kpiData = {
+    totalLoans: filteredData.reduce((sum, item) => sum + item.loan, 0),
+    totalDisbursed: filteredData.reduce((sum, item) => sum + item.disbursed, 0),
+    totalCollected: filteredData.reduce((sum, item) => sum + item.collected, 0),
+    totalPOS: filteredData.reduce((sum, item) => sum + item.pos, 0),
+  };
 
   const formattedSelectedProducts =
-  selectedProduct.length === productOptions.length
-    ? "ALL"
-    : selectedProduct.join(",");
+    selectedProduct.length === productOptions.length
+      ? "ALL"
+      : selectedProduct.join(",");
 
   // =========================================================
   // TABS
@@ -81,30 +189,55 @@ const Dashboard2 = () => {
     switch (activeTab) {
       case "overview":
         return (
-          <Overview
+          // <Overview
+          //   mainData={mainData}
+          //   dateData={dateData}
+          //   selectedProductsName={formattedSelectedProducts}
+          // />
+          <OverviewBK
             mainData={mainData}
             dateData={dateData}
             selectedProductsName={formattedSelectedProducts}
+            kpiData={kpiData}
+            selectedMonthsCount={selectedMonths.length}
+            filteredMonthlyData={filteredData}
           />
         );
       case "portfolio":
         return (
-          <PortfolioHealth dateData={dateData} selectedProductsName={formattedSelectedProducts} />
+          <PortfolioHealth
+            dateData={dateData}
+            selectedProductsName={formattedSelectedProducts}
+          />
         );
       case "sectors":
         return (
-          <SectorsGeography dateData={dateData} selectedProductsName={formattedSelectedProducts} />
+          <SectorsGeography
+            dateData={dateData}
+            selectedProductsName={formattedSelectedProducts}
+          />
         );
       case "team":
         return (
-          <TeamPerformance dateData={dateData} selectedProductsName={formattedSelectedProducts} />
+          <TeamPerformance
+            dateData={dateData}
+            selectedProductsName={formattedSelectedProducts}
+          />
         );
       case "customers":
         return (
-          <CustomerProfile dateData={dateData} selectedProductsName={formattedSelectedProducts} />
+          <CustomerProfile
+            dateData={dateData}
+            selectedProductsName={formattedSelectedProducts}
+          />
         );
       case "collection":
-        return <Collection dateData={dateData} selectedProductsName={formattedSelectedProducts} />;
+        return (
+          <Collection
+            dateData={dateData}
+            selectedProductsName={formattedSelectedProducts}
+          />
+        );
       default:
         return (
           <Overview
@@ -114,7 +247,19 @@ const Dashboard2 = () => {
           />
         );
     }
-  }, [activeTab, mainData, formattedSelectedProducts, dateData.from_date, dateData.to_date]);
+  }, [
+    activeTab,
+    mainData,
+    formattedSelectedProducts,
+    dateData.from_date,
+    dateData.to_date,
+    kpiData,
+    appliedMonths.length,
+    filteredData.length,
+    filteredData,
+    filteredMonthlyData,
+    filteredMonthlyData.length,
+  ]);
 
   // =========================================================
   // API
@@ -176,7 +321,8 @@ const Dashboard2 = () => {
                 className="text-[13px] font-semibold text-[#16202B] tabular-nums"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                {mainData?.total_loans?.toLocaleString() || 0}
+                {/* {mainData?.total_loans?.toLocaleString() || 0} */}
+                {kpiData?.totalLoans?.toLocaleString() || 0}
               </span>
             </div>
             <div className="hidden sm:block w-px h-4 bg-[#DCE1E6]" />
@@ -188,11 +334,15 @@ const Dashboard2 = () => {
                 className="text-[13px] font-semibold text-[#96690F] tabular-nums"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                ₹
+                {/* ₹
                 {mainData?.total_disbursed
                   ? Math.floor(
                       mainData.total_disbursed / 10000000,
                     ).toLocaleString()
+                  : 0} */}
+                ₹
+                {kpiData?.totalDisbursed
+                  ? Math.floor(kpiData.totalDisbursed).toLocaleString()
                   : 0}
                 <span className="ml-0.5 text-[10px] font-medium">Cr</span>
               </span>
@@ -235,26 +385,6 @@ const Dashboard2 = () => {
             </div>
           </div>
 
-          {/* Product filter */}
-          {/* <div className="hidden sm:block w-52.5 shrink-0 py-2">
-            <MultiCheckboxSelect
-              label=""
-              name="products"
-              id="products"
-              placeholder="All Products"
-              options={productOptions}
-              value={selectedProducts}
-              onChange={(e) => {
-                // check for empty selection
-                if (e.target.value?.length === 0)
-                  return toast.info(
-                    "There must be atleast one product selected",
-                  );
-                setSelectedProducts(e.target.value);
-              }}
-            />
-          </div> */}
-
           {/* Filter Button */}
           <div className="relative shrink-0 py-2">
             <button
@@ -290,41 +420,15 @@ const Dashboard2 = () => {
                   </div>
 
                   <div className="space-y-4">
-                    <DateInput
-                      label="From Date"
-                      name="fromDate"
-                      value={fromDate}
-                      max={toDate || today}
-                      onChange={(value) =>
-                        setFromDate(value?.target?.value ?? value)
-                      }
-                    />
-
-                    <DateInput
-                      label="To Date"
-                      name="toDate"
-                      value={toDate}
-                      min={fromDate}
-                      max={today}
-                      onChange={(value) =>
-                        setToDate(value?.target?.value ?? value)
-                      }
-                    />
-
                     <MultiCheckboxSelect
-                      label="Select Products"
-                      name="products"
-                      id="products"
-                      placeholder="Select Products"
-                      options={productOptions}
-                      value={selectedProduct}
+                      label="Select Months"
+                      name="months"
+                      id="months"
+                      placeholder="Select Months"
+                      options={monthOptions}
+                      value={selectedMonths}
                       onChange={(e) => {
-                        if (e.target.value?.length === 0) {
-                          return toast.info(
-                            "At least one product must be selected",
-                          );
-                        }
-                        setSelectedProduct(e.target.value);
+                        setSelectedMonths(e.target.value);
                       }}
                     />
                   </div>
@@ -333,9 +437,9 @@ const Dashboard2 = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        setFromDate("");
-                        setToDate("");
-                        setSelectedProduct(productOptions.map((p) => p.value));
+                        setSelectedMonths(allMonths);
+                        setAppliedMonths(allMonths);
+                        setfilteredData(monthlyData);
                       }}
                       className="text-sm font-medium text-gray-500 hover:text-gray-800 cursor-pointer"
                     >
@@ -344,7 +448,18 @@ const Dashboard2 = () => {
 
                     <button
                       type="button"
-                      onClick={() => {setShowFilters(false), setDateData({from_date: fromDate, to_date: toDate})}}
+                      onClick={() => {
+                        if(selectedMonths == 0){
+                            return toast.info("Please select atleast one month!")
+                        }
+                        const updatedData = monthlyData.filter((item) =>
+                          selectedMonths.includes(item.month),
+                        );
+
+                        setAppliedMonths(selectedMonths);
+                        setfilteredData(updatedData);
+                        setShowFilters(false);
+                      }}
                       className="px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 cursor-pointer"
                     >
                       Apply Filters
@@ -355,24 +470,6 @@ const Dashboard2 = () => {
             )}
           </div>
         </div>
-
-        {/* Mobile filter */}
-        {/* <div className="px-4 pb-3 sm:hidden">
-          <MultiCheckboxSelect
-            label=""
-            name="products-mobile"
-            id="products-mobile"
-            placeholder="All Products"
-            options={productOptions}
-            value={selectedProducts}
-            onChange={(e) => {
-              // check for empty selection
-              if (e.target.value?.length === 0)
-                return toast.info("There must be atleast one product selected");
-              setSelectedProducts(e.target.value);
-            }}
-          />
-        </div> */}
       </div>
 
       {/* =====================================================
@@ -385,4 +482,4 @@ const Dashboard2 = () => {
   );
 };
 
-export default Dashboard2;
+export default DashboardBK;
