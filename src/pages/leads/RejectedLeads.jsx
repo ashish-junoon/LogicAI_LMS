@@ -7,15 +7,21 @@ const RejectedLeads = () => {
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [searchText, setSearchText] = useState("");
 
-  const {authData} = useAuthData()
+  const { authData } = useAuthData()
 
   const fetchRejectedLeads = async () => {
     try {
       const response = await GetAllApplications({
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "8"
+        step_status: "8",
+        page_number: page,
+        page_size: perPage,
+        search_text: searchText,
       })
 
       if (!response?.status || !Array.isArray(response?.data)) {
@@ -62,72 +68,72 @@ const RejectedLeads = () => {
     const fetchTimer = window.setTimeout(fetchRejectedLeads, 0)
 
     return () => window.clearTimeout(fetchTimer)
-  }, [])
+  }, [page, perPage, searchText])
 
   const columns = [
-  {
-    name: "ApplicationID",
-    selector: (row) => row.applicationId,
-    sortable: true,
-  },
-  {
-    name: "Name",
-    selector: (row) => row.name,
-    sortable: true,
-  },
-  {
-    name: "Phone",
-    selector: (row) => row.phone,
-    sortable: true,
-    right: true,
-  },
-  {
-    name: "Branch",
-    selector: (row) => row.branch,
-    sortable: true,
-    right: true,
-  },
-  // {
-  //   name: "Status",
-  //   selector: (row) => row.status,
-  //   sortable: true,
-  //   center: true,
-  //   cell: (row) => (
-  //     <span
-  //       className={`px-2 py-1 rounded-full text-xs font-medium ${
-  //         row.status === "Approved"
-  //           ? "bg-green-100 text-green-700"
-  //           : row.status === "Pending"
-  //           ? "bg-yellow-100 text-yellow-700"
-  //           : row.status === "Rejected"
-  //           ? "bg-red-100 text-red-700"
-  //           : row.status === "Disbursed"
-  //           ? "bg-blue-100 text-blue-700"
-  //           : row.status === "Closed"
-  //           ? "bg-gray-100 text-gray-700"
-  //           : "bg-orange-100 text-orange-700"
-  //       }`}
-  //     >
-  //       {row.status}
-  //     </span>
-  //   ),
-  // },
-  {
-    name: "Remarks",
-    selector: (row) => <span className='text-red-500 font-semibold'>{row.remarks}</span>,
-    sortable: true,
-  },
-  {
-    name: "Rejected On",
-    selector: (row) => row.rejectedOn,
-    sortable: true,
-  },
-  {
-    name: "Rejected By",
-    selector: (row) => row.rejectedBy,
-    sortable: true,
-  },
-];
+    {
+      name: "ApplicationID",
+      selector: (row) => row.applicationId,
+      sortable: true,
+    },
+    {
+      name: "Name",
+      selector: (row) => row.name,
+      sortable: true,
+    },
+    {
+      name: "Phone",
+      selector: (row) => row.phone,
+      sortable: true,
+      right: true,
+    },
+    {
+      name: "Branch",
+      selector: (row) => row.branch,
+      sortable: true,
+      right: true,
+    },
+    // {
+    //   name: "Status",
+    //   selector: (row) => row.status,
+    //   sortable: true,
+    //   center: true,
+    //   cell: (row) => (
+    //     <span
+    //       className={`px-2 py-1 rounded-full text-xs font-medium ${
+    //         row.status === "Approved"
+    //           ? "bg-green-100 text-green-700"
+    //           : row.status === "Pending"
+    //           ? "bg-yellow-100 text-yellow-700"
+    //           : row.status === "Rejected"
+    //           ? "bg-red-100 text-red-700"
+    //           : row.status === "Disbursed"
+    //           ? "bg-blue-100 text-blue-700"
+    //           : row.status === "Closed"
+    //           ? "bg-gray-100 text-gray-700"
+    //           : "bg-orange-100 text-orange-700"
+    //       }`}
+    //     >
+    //       {row.status}
+    //     </span>
+    //   ),
+    // },
+    {
+      name: "Remarks",
+      selector: (row) => <span className='text-red-500 font-semibold'>{row.remarks}</span>,
+      sortable: true,
+    },
+    {
+      name: "Rejected On",
+      selector: (row) => row.rejectedOn,
+      sortable: true,
+    },
+    {
+      name: "Rejected By",
+      selector: (row) => row.rejectedBy,
+      sortable: true,
+    },
+  ];
 
   return (
     <>
@@ -156,7 +162,17 @@ const RejectedLeads = () => {
         )} */}
 
         {/* table data */}
-        <Table data={leads} columns={columns} progressPending={loading} />
+        <Table data={leads} columns={columns} progressPending={loading}
+          serverSideSearch={true}
+          onChangePage={(page) => {
+            setPage(page);
+          }}
+          onChangeRowsPerPage={(perPage) => {
+            setPerPage(perPage);
+          }}
+          onSearchChange={setSearchText}
+          searchText={searchText}
+        />
 
       </div>
     </>

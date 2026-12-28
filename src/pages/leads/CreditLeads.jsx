@@ -22,30 +22,33 @@ const CreditLeads = () => {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [searchText, setSearchText] = useState("");
   const navigate = useNavigate();
 
-  const {authData} = useAuthData()
+  const { authData } = useAuthData()
 
   // Ordered list of steps used to derive the "Pending Step"
-  const STEP_CHECKS = [
-    { key: "is_cibil_fatched", label: "CIBIL" },
-    { key: "survey_is_completed", label: "Survey" },
-    { key: "persoanl_kyc_is_completed", label: "Personal KYC" },
-    { key: "address_is_completed", label: "Address" },
-    { key: "bank_is_completed", label: "Bank" },
-    { key: "coborrower_is_completed", label: "Co-borrower" },
-    { key: "cashflow_is_completed", label: "Cashflow" },
-    { key: "loaninfo_is_completed", label: "Loan Info" },
-    { key: "document_is_completed", label: "Document" },
-  ];
+  // const STEP_CHECKS = [
+  //   { key: "is_cibil_fatched", label: "CIBIL" },
+  //   { key: "survey_is_completed", label: "Survey" },
+  //   { key: "persoanl_kyc_is_completed", label: "Personal KYC" },
+  //   { key: "address_is_completed", label: "Address" },
+  //   { key: "bank_is_completed", label: "Bank" },
+  //   { key: "coborrower_is_completed", label: "Co-borrower" },
+  //   { key: "cashflow_is_completed", label: "Cashflow" },
+  //   { key: "loaninfo_is_completed", label: "Loan Info" },
+  //   { key: "document_is_completed", label: "Document" },
+  // ];
 
-  const getPendingStep = (row) => {
-    const pendingSteps = STEP_CHECKS
-      .filter((step) => row[step.key] === false)
-      .map((step) => step.label);
+  // const getPendingStep = (row) => {
+  //   const pendingSteps = STEP_CHECKS
+  //     .filter((step) => row[step.key] === false)
+  //     .map((step) => step.label);
 
-    return pendingSteps.length ? pendingSteps.at(-1) : "Completed";
-  };
+  //   return pendingSteps.length ? pendingSteps.at(-1) : "Completed";
+  // };
 
   const fetchLeads = async () => {
     try {
@@ -55,14 +58,17 @@ const CreditLeads = () => {
       const requestBody = {
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "5"
+        step_status: "5",
+        page_number: page,
+        page_size: perPage,
+        search_text: searchText,
       };
 
       const response = await GetAllApplications(requestBody);
 
       if (response?.status && Array.isArray(response.data)) {
         const formatted = response.data.map((item, i) => ({
-          index : i+1,
+          index: i + 1,
           ...item,
         }));
         setLeads(formatted);
@@ -73,7 +79,7 @@ const CreditLeads = () => {
     } catch (err) {
       console.error("Error fetching leads:", err);
       setError(err?.response?.data?.message ||
-            err?.message || "Something went wrong while fetching leads.");
+        err?.message || "Something went wrong while fetching leads.");
       setLeads([]);
     } finally {
       setLoading(false);
@@ -82,10 +88,10 @@ const CreditLeads = () => {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [page, perPage, searchText]);
 
   const columns = [
-     {
+    {
       name: "Actions",
       selector: (row) => row.status,
       sortable: true,
@@ -172,7 +178,7 @@ const CreditLeads = () => {
       selector: (row) => row.updated_by,
       sortable: true,
     },
-   
+
   ];
 
   return (
@@ -198,7 +204,17 @@ const CreditLeads = () => {
         )}
 
         {/* table data */}
-        <Table data={leads} columns={columns} progressPending={loading} />
+        <Table data={leads} columns={columns} progressPending={loading}
+          serverSideSearch={true}
+          onChangePage={(page) => {
+            setPage(page);
+          }}
+          onChangeRowsPerPage={(perPage) => {
+            setPerPage(perPage);
+          }}
+          onSearchChange={setSearchText}
+          searchText={searchText}
+        />
       </div>
     </>
   );

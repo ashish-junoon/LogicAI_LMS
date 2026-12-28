@@ -15,6 +15,9 @@ const NewLeads = () => {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [searchText, setSearchText] = useState("");
   const navigate = useNavigate();
   const { authData } = useAuthData();
 
@@ -27,13 +30,16 @@ const NewLeads = () => {
         role_id: authData?.role_id,
         login_user: authData?.user_id,
         step_status: "4",
+        page_number: page,
+        page_size: perPage,
+        search_text: searchText,
       };
 
       const response = await GetAllApplications(requestBody);
 
       if (response?.status && Array.isArray(response.data)) {
         const formatted = response.data.map((item, i) => ({
-          index : i+1,
+          index: i + 1,
           ...item
         }));
         setLeads(formatted);
@@ -52,7 +58,7 @@ const NewLeads = () => {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [page, perPage, searchText]);
 
   const columns = [
     {
@@ -155,7 +161,20 @@ const NewLeads = () => {
         </div>
 
         {/* table data */}
-        <Table data={leads} columns={columns} progressPending={loading} />
+        <Table
+          data={leads}
+          columns={columns}
+          progressPending={loading}
+          serverSideSearch={true}
+          onChangePage={(page) => {
+            setPage(page);
+          }}
+          onChangeRowsPerPage={(perPage) => {
+            setPerPage(perPage);
+          }}
+          onSearchChange={setSearchText}
+          searchText={searchText}
+        />
       </div>
     </>
   );
