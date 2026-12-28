@@ -14,6 +14,9 @@ const DraftLeads = () => {
   const [loading, setLoading] = useState(false);
   const [CustomerDetailsData, setCustomerDetails] = useState(null);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [searchText, setSearchText] = useState("");
   const { authData } = useAuthData();
 
   const STEPFINDER = {
@@ -25,7 +28,7 @@ const DraftLeads = () => {
     6: "TELECALLING & BOOKINGS",
     7: "DISBURSEMENT",
     8: "REJECTED",
-};
+  };
 
   // Ordered list of steps used to derive the "Pending Step"
   const STEP_CHECKS = [
@@ -40,13 +43,13 @@ const DraftLeads = () => {
     { key: "document_is_completed", label: "Document" },
   ];
 
-  const getPendingStep = (row) => {
-    const pendingSteps = STEP_CHECKS.filter(
-      (step) => row[step.key] === false,
-    ).map((step) => step.label);
+  // const getPendingStep = (row) => {
+  //   const pendingSteps = STEP_CHECKS.filter(
+  //     (step) => row[step.key] === false,
+  //   ).map((step) => step.label);
 
-    return pendingSteps.length ? pendingSteps.at(-1) : "Completed";
-  };
+  //   return pendingSteps.length ? pendingSteps.at(-1) : "Completed";
+  // };
 
   const fetchLeads = async () => {
     try {
@@ -57,6 +60,9 @@ const DraftLeads = () => {
         role_id: authData?.role_id,
         login_user: authData?.user_id,
         step_status: "1,2,3",
+        page_number: page,
+        page_size: perPage,
+        search_text: searchText,
       };
 
       const response = await GetAllApplications(requestBody);
@@ -112,7 +118,7 @@ const DraftLeads = () => {
 
       setCustomerDetails(response.data);
       console.log(response);
-      
+
     } catch (fetchError) {
       console.error("Error fetching lead details:", fetchError);
       toast.error(fetchError.message || fetchError.response.message)
@@ -123,7 +129,7 @@ const DraftLeads = () => {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [page, perPage, searchText]);
 
   const columns = [
     {
@@ -176,7 +182,7 @@ const DraftLeads = () => {
     },
     {
       name: "Step Status",
-      width:"200px",
+      width: "200px",
       selector: (row) => row.step_status,
       cell: (row) => <LeadStatusBadge status={STEPFINDER[row.step_status]} />,
       sortable: true,
@@ -207,8 +213,8 @@ const DraftLeads = () => {
     },
   ];
 
-  if(CustomerDetailsData){
-    return <CustomerOverview data={CustomerDetailsData} onClose={()=> setCustomerDetails(null)} />
+  if (CustomerDetailsData) {
+    return <CustomerOverview data={CustomerDetailsData} onClose={() => setCustomerDetails(null)} />
   }
 
   return (
@@ -237,11 +243,18 @@ const DraftLeads = () => {
         )}
 
         {/* table data */}
-        <Table data={leads} columns={columns} progressPending={loading} />
+        <Table data={leads} columns={columns} progressPending={loading}
+          serverSideSearch={true}
+          onChangePage={(page) => {
+            setPage(page);
+          }}
+          onChangeRowsPerPage={(perPage) => {
+            setPerPage(perPage);
+          }}
+          onSearchChange={setSearchText}
+          searchText={searchText}
+        />
       </div>
-      {/* {
-        CustomerDetailsData && <CustomerOverview data={CustomerDetailsData} />
-      } */}
     </>
 
   );

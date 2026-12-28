@@ -19,8 +19,11 @@ const TelecallingLeads = () => {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [searchText, setSearchText] = useState("");
   const navigate = useNavigate();
-  const {authData} = useAuthData()
+  const { authData } = useAuthData()
 
   // Ordered list of steps used to derive the "Pending Step"
   const STEP_CHECKS = [
@@ -51,15 +54,18 @@ const TelecallingLeads = () => {
       const requestBody = {
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "6"
+        step_status: "6",
+        page_number: page,
+        page_size: perPage,
+        search_text: searchText,
       };
 
       const response = await GetAllApplications(requestBody);
-      const transformedResponse = response.data?.filter((lead)=> !lead.telecalling_is_completed)
-      
+      const transformedResponse = response.data?.filter((lead) => !lead.telecalling_is_completed)
+
       if (response?.status && Array.isArray(transformedResponse)) {
         const formatted = transformedResponse?.map((item, i) => ({
-          index: i+1,
+          index: i + 1,
           ...item
         }));
         setLeads(formatted);
@@ -78,7 +84,7 @@ const TelecallingLeads = () => {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [page, perPage, searchText]);
 
   const columns = [
     {
@@ -167,7 +173,7 @@ const TelecallingLeads = () => {
       selector: (row) => row.updated_by,
       sortable: true,
     },
-    
+
   ];
 
   return (
@@ -191,7 +197,17 @@ const TelecallingLeads = () => {
         )}
 
         {/* table data */}
-        <Table data={leads} columns={columns} progressPending={loading} />
+        <Table data={leads} columns={columns} progressPending={loading}
+          serverSideSearch={true}
+          onChangePage={(page) => {
+            setPage(page);
+          }}
+          onChangeRowsPerPage={(perPage) => {
+            setPerPage(perPage);
+          }}
+          onSearchChange={setSearchText}
+          searchText={searchText}
+        />
       </div>
     </>
   );

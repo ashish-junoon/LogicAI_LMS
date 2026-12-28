@@ -9,15 +9,21 @@ const DisbursementList = () => {
   const [disbursementData, setDisbursementData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [searchText, setSearchText] = useState("");
 
-  const {authData} = useAuthData()
+  const { authData } = useAuthData()
 
   const fetchDisbursementLeads = async () => {
     try {
       const response = await GetAllApplications({
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "7"
+        step_status: "7",
+        page_number: page,
+        page_size: perPage,
+        search_text: searchText,
       });
 
       if (!response?.status || !Array.isArray(response?.data)) {
@@ -26,7 +32,7 @@ const DisbursementList = () => {
 
       setDisbursementData(
         response.data.map((item, i) => ({
-          index : i+1,
+          index: i + 1,
           ...item
         })),
       );
@@ -46,10 +52,10 @@ const DisbursementList = () => {
 
   useEffect(() => {
     fetchDisbursementLeads()
-  }, []);
+  }, [page, perPage, searchText]);
 
   const columns = [
-     {
+    {
       name: "Action",
       // center: true,
       cell: (row) => (
@@ -124,7 +130,17 @@ const DisbursementList = () => {
 
         {/* Table data */}
         <div className="">
-          <Table data={disbursementData} columns={columns} progressPending={loading} />
+          <Table data={disbursementData} columns={columns} progressPending={loading}
+            serverSideSearch={true}
+            onChangePage={(page) => {
+              setPage(page);
+            }}
+            onChangeRowsPerPage={(perPage) => {
+              setPerPage(perPage);
+            }}
+            onSearchChange={setSearchText}
+            searchText={searchText}
+          />
         </div>
       </div>
     </>
