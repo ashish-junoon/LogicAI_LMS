@@ -1,7 +1,9 @@
 import React from "react";
 import Icon from "../utils/Icon";
 
-function SelectInput({ label, icon, name, id, options, onChange, onBlur, value, placeholder, required, disabled, readOnly, defaultValue = "" }) {
+function SelectInput({ label, icon, name, id, options, onChange, onBlur, value, placeholder, required, disabled, readOnly, defaultValue = "", error }) {
+    console.log(error);
+    
     return (
         <div>
             <label htmlFor={id} className="block mb-0.5 text-sm font-medium text-gray-700">
@@ -30,6 +32,8 @@ function SelectInput({ label, icon, name, id, options, onChange, onBlur, value, 
                     ))}
                 </select>
             </div>
+
+            {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
         </div>
     );
 }

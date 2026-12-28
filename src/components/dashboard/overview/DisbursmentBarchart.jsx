@@ -5,28 +5,29 @@ import { Panel } from '../Helper';
 import SkeletonLoader from '../../utils/SkeletonLoader';
 import { COLORS, fmtCr } from '../utils';
 
-const DisbursmentBarchart = memo(({ selectedProductsName }) => {
+const DisbursmentBarchart = memo(({ selectedProductsName, dateData }) => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [monthlyDisbursement, setMonthlyDisbursement] = useState([])
 
     useEffect(() => {
         fetchOverview_MonthlyDisbursements();
-    }, [selectedProductsName]);
+    }, [selectedProductsName, dateData.from_date, dateData.to_date]);
 
 
     const fetchOverview_MonthlyDisbursements = async () => {
         setIsLoading(true);
         try {
             const req = {
-                from_date: "",
-                to_date: "",
+                from_date: dateData.from_date,
+                to_date: dateData.to_date,
                 product_code: selectedProductsName,
             };
             const response = await Overview_MonthlyDisbursementsAPI(req);
             if (response.status) {
                 setMonthlyDisbursement(response.data);
             } else {
+                setMonthlyDisbursement([]);
                 // console.info(response.message || "Something went wrong!");
                 console.log(response?.message + " error in Overview_MonthlyDisbursementsAPI")
             }

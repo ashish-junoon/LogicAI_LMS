@@ -13,6 +13,7 @@ const DateInput = ({
   disabled,
   max,
   min,
+  error
 }) => {
   const [selectedDate, setSelectedDate] = useState(value || "");
   const inputRef = useRef(null);
@@ -94,6 +95,8 @@ const DateInput = ({
           aria-label="Open date picker"
         ></div>
       </div>
+
+      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
     </div>
   );
 };

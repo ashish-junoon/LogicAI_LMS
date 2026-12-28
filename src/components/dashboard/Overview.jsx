@@ -14,8 +14,9 @@ import DisbursmentBarchart from "./overview/DisbursmentBarchart";
 import LoanSizeBarchart from "./overview/LoanSizeChart";
 import LoanVolumeBarchart from "./overview/LoanVolumeBarchart";
 
-const Overview = ({ selectedProductsName }) => {
+const Overview = ({ selectedProductsName, dateData }) => {
   const [mainData, setMainData] = useState({});
+  const [totalLoans, setTotalLoans] = useState("");
   const [overViewDescription, setOverViewDescription] = useState({});
 
   const [isLoading, setIsLoading] = useState({
@@ -28,8 +29,8 @@ const Overview = ({ selectedProductsName }) => {
     setIsLoading((prev) => ({ ...prev, loading1: true }));
     try {
       const req = {
-        from_date: "",
-        to_date: "",
+        from_date: dateData?.from_date,
+        to_date: dateData?.to_date,
         product_code: selectedProductsName,
       };
       const response = await Overview_MainAPI(req);
@@ -50,8 +51,8 @@ const Overview = ({ selectedProductsName }) => {
     setIsLoading((prev) => ({ ...prev, loading2: true }));
     try {
       const req = {
-        from_date: "",
-        to_date: "",
+        from_date: dateData?.from_date,
+        to_date: dateData?.to_date,
         product_code: selectedProductsName,
       };
       const response = await Overview_DescriptionAPI(req);
@@ -73,8 +74,8 @@ const Overview = ({ selectedProductsName }) => {
     setIsLoading((prev) => ({ ...prev, loading6: true }));
     try {
       const req = {
-        from_date: "",
-        to_date: "",
+        from_date: dateData?.from_date,
+        to_date: dateData?.to_date,
         product_code: selectedProductsName,
       };
       const response = await PortfolioHealth_NPAbySectorAPI(req);
@@ -94,18 +95,18 @@ const Overview = ({ selectedProductsName }) => {
   useEffect(() => {
     fetchOverview_Main();
     fetchOverview_Description();
-  }, [selectedProductsName]);
+  }, [selectedProductsName, dateData.from_date, dateData.to_date]);
 
   return (
     <div className="space-y-5">
       {/* KPI strip */}
       {!isLoading?.loading1 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
           <KpiCard
             label="Total Loans"
-            value={mainData?.total_loans?.toLocaleString()}
+            value={totalLoans?.toLocaleString() || mainData?.total_loans?.toLocaleString()}
             // sub={`${mainData?.unique_customers?.toLocaleString()} unique customers`}
-            sub={`${mainData?.total_loans?.toLocaleString()} loans by customers`}
+            sub={`${totalLoans?.toLocaleString()} loans by customers`}
             type={1}
           />
           <KpiCard
@@ -153,18 +154,44 @@ const Overview = ({ selectedProductsName }) => {
               </div>
             </div>
           </div> */}
-          <KpiCard
+          {/* <KpiCard
             label="NPA Rate"
             value={`${mainData?.npa_rate}%`}
             sub={`${mainData?.total_npa?.toLocaleString()} loans at risk`}
             type={3}
-          />
-          <KpiCard
+          /> */}
+          {/* <KpiCard
             label="States Covered"
             value={mainData?.states_covered}
             sub="Primarily metro markets"
             type={4}
-          />
+          /> */}
+
+            <div
+            className="bg-white border border-[#DCE1E6] pl-3.5 pr-3 py-3 min-w-0"
+            style={{ borderLeft: `3px solid #96690F` }}
+          >
+            <div className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#8B98A6] truncate">
+              {"STATES"}
+            </div>
+            <div
+              className="mt-1.5 text-[14px] font-semibold text-[#16202B] leading-none tabular-nums truncate"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              {"28 STATES" || 0}
+            </div>
+            <div
+              className="mt-1.5 text-[14px] font-semibold text-[#16202B] leading-none tabular-nums truncate"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              {"8 UNION TERRITORIES" || 0}
+            </div>
+
+            <div className="mt-1.5 text-[11px] text-[#8B98A6] truncate">
+              {"Total 36 States covered"}
+            </div>
+          </div>
+          
           {/* <KpiCard
             label="Collection Rate"
             value={mainData?.collection_rate ? `${mainData.collection_rate}%` : "—"}
@@ -177,7 +204,7 @@ const Overview = ({ selectedProductsName }) => {
       )}
 
       {/* Insights */}
-      {!isLoading?.loading2 ? (
+      {/* {!isLoading?.loading2 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <InsightCard
             type="success"
@@ -204,18 +231,18 @@ const Overview = ({ selectedProductsName }) => {
         </div>
       ) : (
         <div className="text-center py-10 text-[#8B98A6] text-sm">Loading…</div>
-      )}
+      )} */}
 
       {/* Charts row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <LoanStatusPiechart selectedProductsName={selectedProductsName} />
-        <DisbursmentBarchart selectedProductsName={selectedProductsName} />
+        <LoanStatusPiechart setTotalLoans={setTotalLoans} dateData={dateData} selectedProductsName={selectedProductsName} />
+        <DisbursmentBarchart dateData={dateData} selectedProductsName={selectedProductsName} />
       </div>
 
       {/* Charts row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <LoanSizeBarchart selectedProductsName={selectedProductsName} />
-        <LoanVolumeBarchart selectedProductsName={selectedProductsName} />
+        <LoanSizeBarchart dateData={dateData} selectedProductsName={selectedProductsName} />
+        <LoanVolumeBarchart dateData={dateData} selectedProductsName={selectedProductsName} />
       </div>
     </div>
   );

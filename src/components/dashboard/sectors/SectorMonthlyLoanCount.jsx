@@ -5,7 +5,7 @@ import SkeletonLoader from "../../utils/SkeletonLoader";
 import { SectorGeographic_MonthlyLoanCountAPI } from "../../../api/dashboard";
 import { toast } from "react-toastify";
 
-const SectorMonthlyLoanCountChart = memo(({ selectedProductsName }) => {
+const SectorMonthlyLoanCountChart = memo(({ selectedProductsName, dateData }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [monthlyLoanCount, setMonthlyLoanCount] = useState([]);
 
@@ -29,8 +29,8 @@ const SectorMonthlyLoanCountChart = memo(({ selectedProductsName }) => {
     setIsLoading(true);
     try {
       const req = {
-        from_date: "",
-        to_date: "",
+        from_date: dateData?.from_date,
+        to_date: dateData?.to_date,
         product_code: selectedProductsName,
       };
       const response = await SectorGeographic_MonthlyLoanCountAPI(req);
@@ -48,7 +48,7 @@ const SectorMonthlyLoanCountChart = memo(({ selectedProductsName }) => {
 
   useEffect(() => {
     fetchSectorGeographic_MonthlyLoanCount();
-  }, [selectedProductsName]);
+  }, [selectedProductsName, dateData.from_date, dateData. to_date]);
 
   return (
     <Panel title="Monthly Loan Count" sub="Number of loans disbursed per month">

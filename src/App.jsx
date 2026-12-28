@@ -75,6 +75,7 @@ import CompanyBankMaster from "./pages/master/CompanyBank";
 import PaymentModeMaster from "./pages/master/PaymentModeMaster";
 import LoanInfo from "./components/forms/LoanInfo";
 import RoleWisePagePermission from "./pages/admin/RoleWisePagePermission";
+import BulkImport from "./pages/Reports/BulkImport";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -174,6 +175,9 @@ const routeComponents = {
   "/disbursement-detail": DisbursementDetails,
   "/lead-center/all-leads": LeadCenter,
   "/product-leads-detail": LeadDetailsOther,
+
+  //Reports
+  "/reports/export-report": BulkImport
 };
 
 const noPermissionRequired = [

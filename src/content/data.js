@@ -2,6 +2,7 @@ import { RiDashboardLine, RiBankCard2Line } from "react-icons/ri";
 import { FaMoneyBillTransfer, FaRegObjectUngroup } from "react-icons/fa6";
 import { IoSettings } from "react-icons/io5";
 import { MdLeaderboard, MdOutlineAdminPanelSettings } from "react-icons/md";
+import { FaRegFileAlt } from "react-icons/fa";
 
 export const religion = [{ label: "Hindu", value: "Hindu" }];
 
@@ -506,6 +507,15 @@ export const sidebarData = [
   {
     title: "Admin",
     icon: MdOutlineAdminPanelSettings,
+    children: [
+      { title: "Manage Users", path: "/admin/manage-user" },
+      { title: "Manage Page", path: "/admin/manage-page" },
+      { title: "Page Permision", path: "/admin/manage-permission" },
+    ],
+  },
+  {
+    title: "Reports",
+    icon: FaRegFileAlt,
     children: [
       { title: "Manage Users", path: "/admin/manage-user" },
       { title: "Manage Page", path: "/admin/manage-page" },

@@ -18,10 +18,10 @@ const RejectedLeads = () => {
       const response = await GetAllApplications({
         role_id: authData?.role_id,
         login_user: authData?.user_id,
-        step_status: "8",
         page_number: page,
         page_size: perPage,
         search_text: searchText,
+        step_status: "9" // REJECTED LEADS
       })
 
       if (!response?.status || !Array.isArray(response?.data)) {

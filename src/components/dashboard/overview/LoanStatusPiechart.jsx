@@ -5,7 +5,7 @@ import { Overview_LoanStatusDistributionAPI } from '../../../api/dashboard';
 import Chart from '../Chart';
 import { COLORS } from '../utils';
 
-const LoanStatusPiechart = memo(({ selectedProductsName }) => {
+const LoanStatusPiechart = memo(({ selectedProductsName, dateData, setTotalLoans }) => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [loanStatusDistribution, setloanStatusDistribution] = useState([]);
@@ -14,6 +14,11 @@ const LoanStatusPiechart = memo(({ selectedProductsName }) => {
         (acc, val) => val?.loan_count + acc,
         0,
     );
+
+    useEffect(()=>{
+        setTotalLoans(totalLoan)
+    },[totalLoan])
+
     const statusData = {
         labels: loanStatusDistribution?.map((item) => item?.loan_status),
         datasets: [
@@ -31,20 +36,23 @@ const LoanStatusPiechart = memo(({ selectedProductsName }) => {
 
     useEffect(() => {
         fetchOverview_LoanStatusDistribution();
-    }, [selectedProductsName]);
+    }, [selectedProductsName, dateData.from_date, dateData.to_date]);
 
     const fetchOverview_LoanStatusDistribution = async () => {
         setIsLoading(true);
         try {
             const req = {
-                from_date: "",
-                to_date: "",
+                from_date: dateData.from_date,
+                to_date: dateData.to_date,
                 product_code: selectedProductsName,
             };
             const response = await Overview_LoanStatusDistributionAPI(req);
+            const transformedData = response?.data?.filter((data)=> data.loan_status != "NPA")
             if (response.status) {
-                setloanStatusDistribution(response.data);
+                // setloanStatusDistribution(response.data);
+                setloanStatusDistribution(transformedData);
             } else {
+                setloanStatusDistribution([]);
                 // console.info(response.message || "Something went wrong!");
                 console.log(response?.message + " error in Overview_LoanStatusDistributionAPI")
             }
