@@ -23,7 +23,7 @@ const productOptions = [
   // { label: "STPL", value: "Insta Paisa" },
   { label: "STPL", value: "STPL" },
   { label: "SOD", value: "SOD" },
-  // { label: "SME", value: "SME" },
+  { label: "SME", value: "SME" },
   // { label: "Refyne", value: "REFYNE" },
   // { label: "SOD", value: "RFT" },
   // { label: "Salary Care", value: "RFR" },
@@ -50,24 +50,28 @@ const validationSchema = Yup.object({
     .required("Start date is required")
     .typeError("Invalid start date"),
 
-  endDate: Yup.date()
-    .required("End date is required")
-    .typeError("Invalid end date")
-    .min(Yup.ref("startDate"), "End date must be after start date")
-    .test(
-      "max-12-months",
-      "Date range cannot exceed 12 months",
-      function (endDate) {
-        const { startDate } = this.parent;
+  // endDate: Yup.date()
+  //   .required("End date is required")
+  //   .typeError("Invalid end date")
+  //   .min(Yup.ref("startDate"), "End date must be after start date")
+  //   .test(
+  //     "max-1-month",
+  //     "Please select single month",
+  //     function (endDate) {
+  //       const { startDate } = this.parent;
 
-        if (!startDate || !endDate) return true;
+  //       if (!startDate || !endDate) return true;
 
-        const maxDate = new Date(startDate);
-        maxDate.setFullYear(maxDate.getFullYear() + 1);
+  //       const start = new Date(startDate);
+  //       const end = new Date(endDate);
 
-        return endDate <= maxDate;
-      },
-    ),
+  //       return (
+  //         end >= start &&
+  //         start.getMonth() === end.getMonth() &&
+  //         start.getFullYear() === end.getFullYear()
+  //       );
+  //     }
+    // ),
 });
 
 const BulkImport = () => {
@@ -80,10 +84,117 @@ const BulkImport = () => {
     validationSchema,
     onSubmit: async (values) => {
       try {
+        if (values.product === "SME") {
+
+
+          const month = values.startDate?.split("-")[1];
+          if (month == '01' || month == '02' || month == '03' || month == '04' || month == '05' || month == '06' || month == '07' || month == '08') {
+            toast.error("Problem while syncing records from the old repository");
+            return;
+          }
+
+          const fileNames = {
+            "09": "Sep.csv",
+            "10": "Oct.csv",
+            "11": "Nov.csv",
+            "12": "Dec.csv",
+          };
+
+          const fileName = fileNames[month];
+
+          if (!fileName) {
+            toast.error("CSV available only for November and December");
+            return;
+          }
+
+          const fileUrl = `${import.meta.env.BASE_URL}uploads/${fileName}`;
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          const response = await fetch(fileUrl);
+
+          if (!response.ok) {
+            toast.error(`${fileName} not found`);
+            return;
+          }
+
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `SME_${fileName.replace(/\.csv$/i, "")}_${new Date().toLocaleString("sv-SE").replace(" ", "_").replace(/:/g, "-")}.csv`;
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          window.URL.revokeObjectURL(url);
+
+          toast.success(`${"SME_" + fileName.replace(/\.csv$/i, "")}_${new Date().toLocaleString("sv-SE").replace(" ", "_").replace(/:/g, "-")} downloaded successfully`);
+          return;
+        }
+
+        if (values.product === "SOD") {
+
+          const month = values.startDate?.split("-")[1];
+          if (month == '01' || month == '02') {
+            toast.error("Problem while syncing records from the old repository");
+            return;
+          }
+
+          const fileNames = {
+            "01": "Jan.csv",
+            "02": "Feb.csv",
+            "03": "Mar.csv",
+            "04": "Apr.csv",
+            "05": "May.csv",
+            "06": "Jun.csv",
+            "07": "Jul.csv",
+            "08": "Aug.csv",
+            "09": "Sep.csv",
+            "10": "Oct.csv",
+            "11": "Nov.csv",
+            "12": "Dec.csv",
+          };
+
+          const fileName = fileNames[month];
+
+          if (!fileName) {
+            toast.error("CSV available only for November and December");
+            return;
+          }
+
+          const fileUrl = `${import.meta.env.BASE_URL}uploads/SOD/${fileName}`;
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          const response = await fetch(fileUrl);
+
+          if (!response.ok) {
+            toast.error(`${fileName} not found`);
+            return;
+          }
+
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+
+          const link = document.createElement("a");
+          link.href = url;
+            link.download = `SOD_${fileName.replace(/\.csv$/i, "")}_${new Date().toLocaleString("sv-SE").replace(" ", "_").replace(/:/g, "-")}.csv`;
+
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          window.URL.revokeObjectURL(url);
+
+          toast.success(`${"SOD_" + fileName.replace(/\.csv$/i, "")}_${new Date().toLocaleString("sv-SE").replace(" ", "_").replace(/:/g, "-")} downloaded successfully`);
+          return;
+        }
+
+
         const payload = {
           product_name: values.product,
           from_date: values.startDate,
-          to_date: values.endDate,
+          to_date: values.startDate,
           page_number: 0,
           page_size: 0,
         };
@@ -150,7 +261,7 @@ const BulkImport = () => {
 
           <div>
             <h2 className="text-base font-semibold text-gray-800">
-              Export Excel Report
+              Export Dump Report
             </h2>
             <p className="text-sm text-gray-500">
               Select product and date range to download report.
@@ -180,7 +291,7 @@ const BulkImport = () => {
             <DateInput
               label="Start Date"
               placeholder={"YYYY-MM"}
-              // type={"month"}
+              type={"month"}
               name="startDate"
               value={formik.values.startDate}
               onChange={(value) =>
@@ -192,10 +303,10 @@ const BulkImport = () => {
               required
             />
 
-            <DateInput
+            {/* <DateInput
               label="End Date"
               name="endDate"
-              // type={"month"}
+              type={"month"}
               value={formik.values.endDate}
               onChange={(value) =>
                 formik.setFieldValue("endDate", value?.target?.value ?? value)
@@ -205,7 +316,7 @@ const BulkImport = () => {
               error={formik.touched.endDate && formik.errors.endDate}
               min={formik.values.startDate}
               required
-            />
+            /> */}
           </div>
 
           <div className="flex justify-end mt-6">
