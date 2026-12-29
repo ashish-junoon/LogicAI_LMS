@@ -77,6 +77,7 @@ import LoanInfo from "./components/forms/LoanInfo";
 import RoleWisePagePermission from "./pages/admin/RoleWisePagePermission";
 import BulkImport from "./pages/Reports/BulkImport";
 import DashboardBK from "./pages/main/Dashboard2";
+import CollectionImport from "./pages/Reports/CollectionImport";
 
 // Normalize API URL and route URL
 const normalizePath = (path = "") => {
@@ -179,7 +180,8 @@ const routeComponents = {
 
   //Reports
   "/reports/import-report": BulkImport,
-  "/reports/export-report": BulkImport
+  "/reports/export-report": BulkImport,
+  "/reports/collection-report": CollectionImport
 };
 
 const noPermissionRequired = [
