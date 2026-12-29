@@ -44,6 +44,7 @@ import { toast } from "react-toastify";
 // }
 
 import { useState } from "react";
+import axios from "axios";
 
 const PALETTE = [
   "bg-primary",
@@ -323,3 +324,19 @@ export const formatINR = (n) =>
   if (abs >= 1e3) return (n / 1e3).toFixed(2).replace(/\.00$/, "") + "K";
   return String(n);
 }
+
+export const downloadExcelWithUrl = async (filePath, fileName) => {
+  const response = await axios.get(filePath, {
+    responseType: 'blob', 
+  });
+
+  const url = window.URL.createObjectURL(new Blob([response.data]));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `${fileName}.xlsx`);
+  document.body.appendChild(link);
+  link.click();
+  
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};
