@@ -5,12 +5,12 @@ import {
   FiLogOut,
   FiChevronLeft,
   FiChevronRight,
-  FiFolder,
+  // FiFolder,
 } from "react-icons/fi";
-import { sidebarData } from "../content/data";
 import officepulsefav2 from "../assets/img/officepulsefav2.png";
 import { useAuthData } from "../context/authContext";
 import LOGO from "../assets/img/logo.jpeg";
+import Icon from "../components/utils/Icon";
 
 export default function Sidebar({
   collapsed,
@@ -39,24 +39,6 @@ export default function Sidebar({
     return normalized || "/";
   };
 
-  // ---------------------------------------------------------
-  // Find Existing Sidebar Icons
-  // ---------------------------------------------------------
-  const findExistingGroup = (groupName) => {
-    return sidebarData.find(
-      (item) =>
-        item.title?.trim().toLowerCase() === groupName?.trim().toLowerCase(),
-    );
-  };
-
-  const findExistingPage = (pageUrl) => {
-    return sidebarData
-      .flatMap((item) => [
-        ...(item.children || []),
-        ...(!item.children ? [item] : []),
-      ])
-      .find((item) => normalizePath(item.path) === normalizePath(pageUrl));
-  };
 
   // ---------------------------------------------------------
   // Convert API Data into Sidebar Groups
@@ -93,70 +75,131 @@ export default function Sidebar({
   // ).sort((a, b) => a.displayIndex  - b.displayIndex ); // Removed group_display_index
 
   // ! ADDED FOR SUBGROUPING
+  // const dynamicSidebarData = Object.values(
+  //   permissions.reduce((groups, page) => {
+  //     console.log(groups, page);
+  //     const groupKey = page.group_id;
+  //     const isMasters =
+  //       page.group_display_name?.trim().toLowerCase() === "masters";
+
+  //     if (!groups[groupKey]) {
+  //       const existingGroup = findExistingGroup(page.group_display_name);
+        
+  //       groups[groupKey] = {
+  //         id: groupKey,
+  //         title: page.group_display_name,
+  //         icon: page.group_icon || existingGroup?.icon || FiFolder,
+  //         displayIndex: page.group_display_index || 0,
+  //         children: [],
+  //       };
+  //     }
+
+  //     const existingPage = findExistingPage(page.page_url);
+
+  //     const pageItem = {
+  //       pageId: page.page_id,
+  //       title: page.page_display_name,
+  //       path: normalizePath(page.page_url),
+  //       icon: existingPage?.icon,
+  //       set_permission_access: page.set_permission_access,
+  //       r_w_permission: page.r_w_permission,
+  //     };
+
+  //     // Masters ke liye subgroups
+  //     if (isMasters) {
+  //       const subGroupIndex = Number(page.page_display_index);
+
+  //       const subGroupTitle = MASTER_SUB_GROUPS[subGroupIndex] || "Others";
+
+  //       const subGroupKey = MASTER_SUB_GROUPS[subGroupIndex]
+  //         ? subGroupIndex
+  //         : "others";
+
+  //       let subGroup = groups[groupKey].children.find(
+  //         (item) => item.subGroupIndex === subGroupKey,
+  //       );
+
+  //       if (!subGroup) {
+  //         subGroup = {
+  //           id: `master-${subGroupKey}`,
+  //           subGroupIndex: subGroupKey,
+  //           title: subGroupTitle,
+  //           icon: FiFolder,
+  //           children: [],
+  //         };
+
+  //         groups[groupKey].children.push(subGroup);
+  //       }
+
+  //       subGroup.children.push(pageItem);
+  //     } else {
+  //       // Other groups ka existing behavior
+  //       groups[groupKey].children.push(pageItem);
+  //     }
+
+  //     return groups;
+  //   }, {}),
+  // ).sort((a, b) => a.displayIndex - b.displayIndex);
+
+
   const dynamicSidebarData = Object.values(
-    permissions.reduce((groups, page) => {
-      const groupKey = page.group_id;
-      const isMasters =
-        page.group_display_name?.trim().toLowerCase() === "masters";
+  permissions.reduce((groups, page) => {
+    const groupKey = page.group_id;
 
-      if (!groups[groupKey]) {
-        const existingGroup = findExistingGroup(page.group_display_name);
+    const isMasters =
+      page.group_display_name?.trim().toLowerCase() === "masters";
 
-        groups[groupKey] = {
-          id: groupKey,
-          title: page.group_display_name,
-          icon: existingGroup?.icon || FiFolder,
-          displayIndex: page.group_display_index || 0,
+    if (!groups[groupKey]) {
+      groups[groupKey] = {
+        id: groupKey,
+        title: page.group_display_name,
+        icon: page.group_icon || "FiFolder",
+        displayIndex: page.group_display_index || 0,
+        children: [],
+      };
+    }
+
+    const pageItem = {
+      pageId: page.page_id,
+      title: page.page_display_name,
+      path: normalizePath(page.page_url),
+      set_permission_access: page.set_permission_access,
+      r_w_permission: page.r_w_permission,
+    };
+
+    if (isMasters) {
+      const subGroupIndex = Number(page.page_display_index);
+
+      const subGroupTitle =
+        MASTER_SUB_GROUPS[subGroupIndex] || "Others";
+
+      const subGroupKey = MASTER_SUB_GROUPS[subGroupIndex]
+        ? subGroupIndex
+        : "others";
+
+      let subGroup = groups[groupKey].children.find(
+        (item) => item.subGroupIndex === subGroupKey,
+      );
+
+      if (!subGroup) {
+        subGroup = {
+          id: `master-${subGroupKey}`,
+          subGroupIndex: subGroupKey,
+          title: subGroupTitle,
           children: [],
         };
+
+        groups[groupKey].children.push(subGroup);
       }
 
-      const existingPage = findExistingPage(page.page_url);
+      subGroup.children.push(pageItem);
+    } else {
+      groups[groupKey].children.push(pageItem);
+    }
 
-      const pageItem = {
-        pageId: page.page_id,
-        title: page.page_display_name,
-        path: normalizePath(page.page_url),
-        icon: existingPage?.icon,
-        set_permission_access: page.set_permission_access,
-        r_w_permission: page.r_w_permission,
-      };
-
-      // Masters ke liye subgroups
-      if (isMasters) {
-        const subGroupIndex = Number(page.page_display_index);
-
-        const subGroupTitle = MASTER_SUB_GROUPS[subGroupIndex] || "Others";
-
-        const subGroupKey = MASTER_SUB_GROUPS[subGroupIndex]
-          ? subGroupIndex
-          : "others";
-
-        let subGroup = groups[groupKey].children.find(
-          (item) => item.subGroupIndex === subGroupKey,
-        );
-
-        if (!subGroup) {
-          subGroup = {
-            id: `master-${subGroupKey}`,
-            subGroupIndex: subGroupKey,
-            title: subGroupTitle,
-            icon: FiFolder,
-            children: [],
-          };
-
-          groups[groupKey].children.push(subGroup);
-        }
-
-        subGroup.children.push(pageItem);
-      } else {
-        // Other groups ka existing behavior
-        groups[groupKey].children.push(pageItem);
-      }
-
-      return groups;
-    }, {}),
-  ).sort((a, b) => a.displayIndex - b.displayIndex);
+    return groups;
+  }, {}),
+).sort((a, b) => a.displayIndex - b.displayIndex);
 
   // ---------------------------------------------------------
   // Toggle Sidebar Group
@@ -370,7 +413,9 @@ export default function Sidebar({
 
           <ul className="space-y-1.5">
             {dynamicSidebarData.map((item) => {
-              const Icon = item.icon || FiFolder;
+              
+              // const Icon = item.icon || FiFolder;
+              const IconName = item.icon || "FiFolder";
               const active = isGroupActive(item);
 
               // Only Dashboard with exactly one page
@@ -411,7 +456,8 @@ export default function Sidebar({
                             />
                           )}
 
-                          <Icon size={20} className="shrink-0" />
+                          {/* <Icon size={20} className="shrink-0" /> */}
+                          <Icon name={IconName} size={18} className="shrink-0" color={active ? "white" : "#45556c"} />
 
                           {!collapsed && (
                             <span className="truncate">{page.title}</span>
@@ -460,7 +506,7 @@ export default function Sidebar({
                     )}
 
                     <span className="flex min-w-0 items-center gap-3">
-                      <Icon size={20} className="shrink-0" />
+                      <Icon name={IconName} size={18} className="shrink-0" color={active ? "white" : "#45556c"} />
 
                       {!collapsed && (
                         <span className="truncate">{item.title}</span>

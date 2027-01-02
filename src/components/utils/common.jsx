@@ -325,18 +325,32 @@ export const formatINR = (n) =>
   return String(n);
 }
 
-export const downloadExcelWithUrl = async (filePath, fileName) => {
-  const response = await axios.get(filePath, {
-    responseType: 'blob', 
-  });
+// export const downloadExcelWithUrl = async (filePath, fileName) => {
+//   const extention = filePath.split(".").at(-1)
+//   const response = await axios.get(filePath, {
+//     responseType: 'blob', 
+//   });
 
-  const url = window.URL.createObjectURL(new Blob([response.data]));
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', `${fileName}.xlsx`);
+//   const url = window.URL.createObjectURL(new Blob([response.data]));
+//   const link = document.createElement('a');
+//   link.href = url;
+//   link.setAttribute('download', `${fileName}.${extention || "xlsx"}`);
+//   document.body.appendChild(link);
+//   link.click();
+  
+//   link.remove();
+//   window.URL.revokeObjectURL(url);
+// };
+
+export const downloadExcelWithUrl = (filePath, fileName) => {
+  const rawUrl = filePath
+
+  const link = document.createElement("a");
+  link.href = encodeURI(rawUrl);
+  link.setAttribute("download", fileName);
   document.body.appendChild(link);
   link.click();
-  
   link.remove();
-  window.URL.revokeObjectURL(url);
 };
+
+

@@ -94,11 +94,7 @@ export const AuthDataProvider = ({ children }) => {
       });
 
       // Support both direct API response and Axios response
-      const responseData =
-        response?.data?.data ??
-        response?.data ??
-        response?.getPermissions ??
-        [];
+      const responseData = response?.data || [];
 
       // Only pages with set_permission_access === true
       const allowedPages = Array.isArray(responseData)
@@ -109,7 +105,8 @@ export const AuthDataProvider = ({ children }) => {
           )
         : [];
 
-      setPermissions(allowedPages);
+      // setPermissions(allowedPages);
+      setPermissions(responseData);
     } catch (error) {
       console.error("Page Permission Error:", error);
       setPermissions([]);

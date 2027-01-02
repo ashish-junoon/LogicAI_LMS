@@ -12,10 +12,11 @@ import * as Tb from 'react-icons/tb';
 import * as Ti from 'react-icons/ti';
 import * as Hi from 'react-icons/hi';
 import * as Si from 'react-icons/si';
+import * as Fi from 'react-icons/fi';
 // Import other icon sets as needed
 
 const iconLibraries = {
-    Ri, Md, Io, Gi, Pi, Go, Ci, Gr, Fa, Tb, Ti, Hi, Fa, Si
+    Ri, Md, Io, Gi, Pi, Go, Ci, Gr, Fa, Tb, Ti, Hi, Fa, Si, Fi
 };
 
 const Icon = ({ name, size = 24, color = '#5050b8', style = {} , className = {}}) => {
